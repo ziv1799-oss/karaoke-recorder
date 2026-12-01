@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>練唱錄音 · by OZ/P</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%8E%A4%3C/text%3E%3C/svg%3E">
-<!-- version: v4-ozp -->
+<!-- version: v5-finetune-video -->
 <style>
   :root { color-scheme: light; --ink: #2b2d42; --muted: #667085; --accent: #7c6cf0; }
   * { box-sizing: border-box; }
@@ -25,6 +25,22 @@
   button.primary { background: #ef4d5a; color: #fff; font-weight: 600; box-shadow: 0 3px 10px rgba(239,77,90,.3); }
   button.ok { background: #3b82f6; color: #fff; }
   button:disabled { opacity: .4; }
+  button, .file, label, input { touch-action: manipulation; }
+  /* 滑桿左右的微調按鈕 */
+  .srow { display: flex; align-items: center; gap: 8px; margin: 2px 0 6px; }
+  .srow input[type=range] { flex: 1; min-width: 0; margin: 0; height: 32px; }
+  button.step { margin: 0; flex: 0 0 auto; width: 46px; height: 46px; padding: 0; font-size: 24px; line-height: 1; font-weight: 700;
+    border-radius: 12px; background: #f1eefe; color: #5a4fd6; box-shadow: inset 0 0 0 1.5px #d9d3fb;
+    user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+  button.step.txt { font-size: 14px; width: 50px; }
+  button.step.held, button.step:active { background: #d9d1fd; }
+  label.row b.val { display: inline-block; margin-left: 6px; padding: 1px 9px; border-radius: 999px; background: #f1eefe; color: #4b3fc0;
+    font-size: 15px; font-variant-numeric: tabular-nums; }
+  /* 影片匯出 */
+  .export { margin-top: 14px; padding-top: 12px; border-top: 1px dashed #d9d3fb; }
+  .export button.primary { width: 100%; margin: 0 0 6px; font-size: 17px; }
+  .export progress { width: 100%; height: 14px; accent-color: #ef4d5a; }
+  #vxText { margin-top: 4px; }
   input[type=file] { display: none; }
   input[type=checkbox] { accent-color: var(--accent); }
   label.row { display: block; margin: 12px 0 4px; font-size: 15px; }
@@ -38,9 +54,11 @@
   .key button { min-width: 52px; font-size: 20px; padding: 8px 12px; margin: 0; }
   .key button.small { font-size: 15px; min-width: 0; }
   #keyV { min-width: 64px; text-align: center; font-size: 20px; font-weight: 600; }
-  .player { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
-  .player button { margin: 0; min-width: 64px; }
-  .player input { flex: 1; }
+  .player { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
+  .player button { margin: 0; }
+  .player #pvPlay { min-width: 60px; height: 46px; padding: 0 12px; }
+  .player input { flex: 1; min-width: 0; margin: 0; }
+  .pvtime { text-align: right; margin-top: 2px; }
   .gtog.on { background: #22a06b; color: #fff; }
   #pvTime { font-size: 13px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
 
@@ -126,7 +144,7 @@
       <button id="guideToggle" class="gtog" disabled>導唱：關</button>
       <span id="gStatus" class="muted">導唱只會從耳機放出來帶你唱，不會加進錄音和下載的混音。</span>
     </div>
-    <label class="row">導唱音量 <span id="gvolV"></span></label>
+    <label class="row" for="gvol">導唱音量<b id="gvolV" class="val"></b></label>
     <input id="gvol" type="range" min="0" max="100" value="60">
     <p class="muted">建議戴耳機，導唱才不會被麥克風錄進去。沒戴耳機的話，請勾選上面的「開啟回音消除」。</p>
   </div>
@@ -146,22 +164,30 @@
     <p class="muted">按 ▶ 試聽，邊聽邊拉滑桿，聲音會馬上改變。</p>
     <div class="player">
       <button id="pvPlay" class="ok">▶</button>
-      <input id="pvSeek" type="range" min="0" max="1000" value="0">
-      <span id="pvTime">0:00 / 0:00</span>
+      <button id="pvBack" class="step txt" aria-label="倒退 5 秒">−5秒</button>
+      <input id="pvSeek" type="range" min="0" max="1000" value="0" aria-label="試聽位置">
+      <button id="pvFwd" class="step txt" aria-label="前進 5 秒">+5秒</button>
     </div>
-    <label class="row">伴奏音量 <span id="accV"></span></label>
+    <div class="pvtime"><span id="pvTime">0:00 / 0:00</span></div>
+    <label class="row" for="acc">伴奏音量<b id="accV" class="val"></b></label>
     <input id="acc" type="range" min="0" max="150" value="70">
-    <label class="row">人聲音量 <span id="voxV"></span></label>
+    <label class="row" for="vox">人聲音量<b id="voxV" class="val"></b></label>
     <input id="vox" type="range" min="0" max="250" value="110">
-    <label class="row">對齊（人聲提早或延後）<span id="offV"></span></label>
+    <label class="row" for="off">對齊（人聲提早或延後）<b id="offV" class="val"></b></label>
     <input id="off" type="range" min="-300" max="600" step="5" value="0">
     <label id="pvGuideRow" class="muted" hidden><input type="checkbox" id="pvGuide"> 試聽時加入導唱（只當參考，不會下載）</label>
-    <p class="muted">聽起來歌聲比伴奏慢，就把滑桿往右調；歌聲太快就往左調。<br>錄完再改升降調只會改伴奏，你的歌聲不會跟著變。</p>
+    <p class="muted">聽起來歌聲比伴奏慢，就按「＋」或往右調；歌聲太快就按「－」或往左調。按住不放會連續調整。<br>錄完再改升降調只會改伴奏，你的歌聲不會跟著變。</p>
+    <div id="vxBox" class="export" hidden>
+      <button id="dlVid" class="primary">🎬 下載翻唱影片（MP4）</button>
+      <div id="vxProg" hidden><progress id="vxBar" max="100" value="0"></progress><div id="vxText" class="muted"></div></div>
+      <p class="muted">保留原本 MV 的畫面和字幕，聲音換成你調好的伴奏＋歌聲（不含導唱）。</p>
+      <a id="dlVidLink" class="dl" hidden>影片沒有自動下載的話，點這裡</a>
+    </div>
     <div class="flex">
       <button id="dlMix" class="ok">下載混音（WAV）</button>
       <a id="dlVox" class="dl" hidden>只下載人聲</a>
     </div>
-    <a id="dlMixLink" class="dl" hidden>沒有自動下載的話，點這裡</a>
+    <a id="dlMixLink" class="dl" hidden>WAV 沒有自動下載的話，點這裡</a>
   </div>
   <footer class="card foot">
     <p class="hi">💚 歡迎大家一起來練唱！</p>
@@ -253,7 +279,8 @@ const $ = (id) => document.getElementById(id);
 const vid = $('vid'), statusEl = $('status');
 let ctx = null, accBuffer = null, vocalBlob = null, vocalBuffer = null;
 let recorder = null, micStream = null, chunks = [], recStart = 0, playOffset = 0, playOffsetSet = false;
-let mixUrl = null, voxUrl = null, recording = false;
+let mixUrl = null, voxUrl = null, vidUrl = null, recording = false;
+let srcFile = null, srcIsVideo = false, exporting = false;
 
 function setStatus(t, cls) { statusEl.textContent = t; statusEl.className = 'status ' + (cls || 'muted'); }
 function getCtx() { if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)(); return ctx; }
@@ -364,7 +391,7 @@ function applyAcc(buf, k, g) {
   }
   if (pv.playing) pvStart(pvPos());
 }
-function refreshRecBtn() { $('rec').disabled = recording || !accBuffer || shifting; }
+function refreshRecBtn() { $('rec').disabled = recording || !accBuffer || shifting || exporting; }
 
 /* -------- 轉調時：伴奏用 Web Audio 播放，MV 畫面跟著同步 -------- */
 let live = null;
@@ -430,7 +457,7 @@ function updateLabels() {
   $('accV').textContent = $('acc').value + '%';
   $('voxV').textContent = $('vox').value + '%';
   const o = +$('off').value;
-  $('offV').textContent = (o >= 0 ? '+' : '') + o + ' ms';
+  $('offV').textContent = (o > 0 ? '+' : o < 0 ? '−' : '') + Math.abs(o) + ' ms';
   $('gvolV').textContent = $('gvol').value + '%';
 }
 ['acc', 'vox', 'off', 'gvol'].forEach((id) => $(id).addEventListener('input', updateLabels));
@@ -441,6 +468,7 @@ $('pick').addEventListener('change', async (e) => {
   if (!f) return;
   pvPause(); stopLive();
   $('fname').textContent = f.name;
+  srcFile = f; srcIsVideo = false; refreshExportUi();
   vid.src = URL.createObjectURL(f);
   vid.controls = true;
   accBuffer = null; activeAcc = null; activeKey = 0; shiftJob++;
@@ -526,6 +554,7 @@ async function finishRecording() {
   $('off').value = clamp(est, -300, 600);
   updateLabels();
   pv.pos = 0; pvUpdateUi();
+  refreshExportUi();
   $('mixCard').hidden = false;
   setStatus('錄好了！到下方按 ▶ 試聽，邊聽邊調整，滿意再下載。');
   if (vocalBuffer.duration >= 5) countPractice();
@@ -666,7 +695,7 @@ async function renderMix() {
   return toWav(await off.startRendering());
 }
 $('dlMix').addEventListener('click', async () => {
-  if (!vocalBuffer) return;
+  if (!vocalBuffer || exporting) return;
   if (shifting) { setStatus('還在轉調，等一下再下載。'); return; }
   $('dlMix').disabled = true; $('dlMix').textContent = '混音中…';
   try {
@@ -680,8 +709,239 @@ $('dlMix').addEventListener('click', async () => {
   } catch (err) {
     setStatus('混音失敗，請再試一次。', 'rec');
   }
-  $('dlMix').disabled = false; $('dlMix').textContent = '下載混音（WAV）';
+  $('dlMix').disabled = false; $('dlMix').textContent = srcIsVideo ? '只下載混音（WAV 音檔）' : '下載混音（WAV）';
 });
+
+/* ---------------- 滑桿微調按鈕（按一下動一格，按住連續調） ---------------- */
+function holdRepeat(btn, fn, every) {
+  let t1 = null, t2 = null;
+  const stop = () => { clearTimeout(t1); clearInterval(t2); t1 = t2 = null; btn.classList.remove('held'); };
+  btn.addEventListener('pointerdown', (e) => {
+    if (btn.disabled || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    e.preventDefault(); stop(); btn.classList.add('held');
+    try { btn.setPointerCapture(e.pointerId); } catch (err) {}
+    if (fn() === false) return;
+    t1 = setTimeout(() => { t2 = setInterval(() => { if (fn() === false) stop(); }, every || 80); }, 400);
+  });
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((ev) => btn.addEventListener(ev, stop));
+  btn.addEventListener('click', (e) => { if (e.detail === 0) fn(); });   // 鍵盤操作
+  btn.addEventListener('contextmenu', (e) => e.preventDefault());       // 長按不跳選單
+}
+function nudge(inp, dir) {
+  const st = +inp.dataset.nudge || +inp.step || 1;
+  const v = clamp(+inp.value + dir * st, +inp.min, +inp.max);
+  if (v === +inp.value) return false;
+  inp.value = v;
+  inp.dispatchEvent(new Event('input', { bubbles: true }));
+  inp.dispatchEvent(new Event('change', { bubbles: true }));
+  return true;
+}
+function makeStepper(id, name) {
+  const inp = $(id), row = document.createElement('div');
+  row.className = 'srow';
+  inp.parentNode.insertBefore(row, inp);
+  const mk = (txt, dir) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'step'; b.id = id + (dir < 0 ? 'Dn' : 'Up');
+    b.textContent = txt; b.setAttribute('aria-label', name + (dir < 0 ? '減少' : '增加')); holdRepeat(b, () => nudge(inp, dir)); return b; };
+  row.append(mk('－', -1), inp, mk('＋', 1));
+}
+$('acc').dataset.nudge = 1; $('vox').dataset.nudge = 1; $('gvol').dataset.nudge = 1; $('off').dataset.nudge = 5;
+makeStepper('gvol', '導唱音量'); makeStepper('acc', '伴奏音量'); makeStepper('vox', '人聲音量'); makeStepper('off', '對齊');
+function pvJump(d) {
+  const dur = pvDur(); if (!dur) return false;
+  const t = clamp(pvPos() + d, 0, Math.max(0, dur - 0.1));
+  if (pv.playing) pvStart(t); else { pv.pos = t; pvUpdateUi(); }
+  return true;
+}
+holdRepeat($('pvBack'), () => pvJump(-5), 250);
+holdRepeat($('pvFwd'), () => pvJump(5), 250);
+
+/* ---------------- 下載翻唱影片（保留 MV 畫面，換成你的混音） ---------------- */
+vid.addEventListener('loadedmetadata', () => { srcIsVideo = vid.videoWidth > 0; refreshExportUi(); });
+function refreshExportUi() {
+  const show = srcIsVideo && !!vocalBuffer;
+  $('vxBox').hidden = !show;
+  if (!exporting) $('dlMix').textContent = show ? '只下載混音（WAV 音檔）' : '下載混音（WAV）';
+}
+function vxProgress(p, note) {
+  $('vxProg').hidden = false;
+  $('vxBar').value = Math.round(clamp(p, 0, 1) * 100);
+  $('vxText').textContent = '正在製作影片… ' + Math.round(clamp(p, 0, 1) * 100) + '%' + (note ? '　' + note : '');
+}
+let mbPromise = null;
+function loadMediabunny() {
+  if (!mbPromise) {
+    mbPromise = import('./vendor/mediabunny.min.mjs')
+      .catch(() => import('https://cdn.jsdelivr.net/npm/mediabunny@1.66.5/dist/bundles/mediabunny.min.mjs'));
+    mbPromise.catch(() => { mbPromise = null; });
+  }
+  return mbPromise;
+}
+// 依照影片時間軸混音：影片 0 秒 = 伴奏 0 秒；人聲往前移 (playOffset + 對齊)
+async function renderCoverAudio(dur, sr) {
+  const accStart = playOffset + (+$('off').value) / 1000;   // 伴奏在錄音時間軸上的起點
+  const len = Math.max(1, Math.ceil(dur * sr));
+  const off = new OfflineAudioContext(2, len, sr);
+  if (activeAcc) {
+    const a = off.createBufferSource(); a.buffer = activeAcc;
+    const ag = off.createGain(); ag.gain.value = +$('acc').value / 100;
+    a.connect(ag).connect(off.destination); a.start(0);
+  }
+  const v = off.createBufferSource(); v.buffer = vocalBuffer;
+  const vg = off.createGain(); vg.gain.value = +$('vox').value / 100;
+  v.connect(vg).connect(off.destination);
+  if (accStart >= 0) { if (accStart < vocalBuffer.duration) v.start(0, accStart); }
+  else v.start(-accStart);
+  return off.startRendering();
+}
+function sliceBuffer(buf, from, n) {
+  const out = new AudioBuffer({ length: n, numberOfChannels: buf.numberOfChannels, sampleRate: buf.sampleRate });
+  for (let c = 0; c < buf.numberOfChannels; c++) out.copyToChannel(buf.getChannelData(c).subarray(from, from + n), c);
+  return out;
+}
+async function pickAudioCodec(MB) {
+  const o = { numberOfChannels: 2, sampleRate: 48000 };
+  if (!window.__forceOpus && await MB.canEncodeAudio('aac', { ...o, bitrate: 192000 })) return 'aac';
+  if (await MB.canEncodeAudio('opus', { ...o, bitrate: 160000 })) return 'opus';
+  return null;
+}
+// 快速、不重新壓縮畫面：直接複製原影片的畫面資料，只把聲音換掉
+async function exportFast(file, onProg) {
+  const MB = await loadMediabunny();
+  const input = new MB.Input({ source: new MB.BlobSource(file), formats: MB.ALL_FORMATS });
+  const vt = await input.getPrimaryVideoTrack();
+  if (!vt) throw new Error('no video track');
+  const vcodec = vt.codec, dcfg = await vt.getDecoderConfig();
+  if (!vcodec || !dcfg) throw new Error('unknown video codec');
+  const acodec = await pickAudioCodec(MB);
+  if (!acodec) throw new Error('no audio encoder');
+  let fmt = new MB.Mp4OutputFormat({ fastStart: 'in-memory' });
+  if (!fmt.getSupportedCodecs().includes(vcodec)) {
+    fmt = new MB.WebMOutputFormat();
+    if (!fmt.getSupportedCodecs().includes(vcodec) || !fmt.getSupportedCodecs().includes(acodec)) throw new Error('codec not muxable: ' + vcodec);
+  }
+  const t0 = await vt.getFirstTimestamp();
+  const vdur = await vt.computeDuration();
+  const dur = Math.max(0.1, vdur);
+  onProg(0.02, '混音中');
+  const SR = 48000;
+  const mix = await renderCoverAudio(dur, SR);
+  const output = new MB.Output({ format: fmt, target: new MB.BufferTarget() });
+  const vsrc = new MB.EncodedVideoPacketSource(vcodec);
+  output.addVideoTrack(vsrc, vt.rotation ? { rotation: vt.rotation } : undefined);
+  const asrc = new MB.AudioBufferSource({ codec: acodec, bitrate: acodec === 'aac' ? 192000 : 160000 });
+  output.addAudioTrack(asrc);
+  await output.start();
+  let vp = 0, ap = 0;
+  const report = () => onProg(0.08 + 0.9 * (vp * 0.6 + ap * 0.4));
+  const videoTask = (async () => {
+    const sink = new MB.EncodedPacketSink(vt);
+    let first = true;
+    for await (const pkt of sink.packets()) {
+      await vsrc.add(pkt, first ? { decoderConfig: dcfg } : undefined);
+      first = false;
+      vp = clamp((pkt.timestamp - t0) / dur, 0, 1); report();
+    }
+    vsrc.close(); vp = 1;
+  })();
+  const audioTask = (async () => {
+    const step = SR * 4;
+    for (let i = 0; i < mix.length; i += step) {
+      await asrc.add(sliceBuffer(mix, i, Math.min(step, mix.length - i)));
+      ap = Math.min(1, (i + step) / mix.length); report();
+    }
+    asrc.close(); ap = 1;
+  })();
+  await Promise.all([videoTask, audioTask]);
+  await output.finalize();
+  onProg(1);
+  return { blob: new Blob([output.target.buffer], { type: fmt.mimeType }), ext: fmt.fileExtension, vcodec, acodec, mode: 'copy' };
+}
+// 備用：即時錄下畫面（影片多長就要多久）
+async function exportRealtime(file, onProg) {
+  const v = document.createElement('video');
+  v.muted = true; v.playsInline = true; v.preload = 'auto';
+  v.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none';
+  document.body.appendChild(v);
+  const url = URL.createObjectURL(file); v.src = url;
+  try {
+    await new Promise((res, rej) => { v.onloadedmetadata = res; v.onerror = () => rej(new Error('video load')); });
+    const dur = v.duration, w0 = v.videoWidth, h0 = v.videoHeight;
+    if (!w0 || !isFinite(dur)) throw new Error('no video');
+    const sc = Math.min(1, 1280 / Math.max(w0, h0));
+    const cv = document.createElement('canvas'); cv.width = Math.round(w0 * sc / 2) * 2; cv.height = Math.round(h0 * sc / 2) * 2;
+    const g2 = cv.getContext('2d');
+    onProg(0.01, '混音中');
+    const c = getCtx(); await c.resume();
+    const mix = await renderCoverAudio(dur, c.sampleRate);
+    const dest = c.createMediaStreamDestination();
+    const vs = cv.captureStream(30);
+    const stream = new MediaStream([...vs.getVideoTracks(), ...dest.stream.getAudioTracks()]);
+    const mime = ['video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm']
+      .find((m) => MediaRecorder.isTypeSupported(m)) || '';
+    const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 5000000, audioBitsPerSecond: 192000 });
+    const parts = []; rec.ondataavailable = (e) => { if (e.data.size) parts.push(e.data); };
+    const stopped = new Promise((res) => { rec.onstop = res; });
+    let alive = true;
+    const draw = () => { if (!alive) return; g2.drawImage(v, 0, 0, cv.width, cv.height);
+      onProg(v.currentTime / dur, '約需 ' + Math.max(1, Math.ceil((dur - v.currentTime) / 60)) + ' 分鐘，請保持螢幕亮著、不要切換 App');
+      if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(draw); else requestAnimationFrame(draw); };
+    v.currentTime = 0;
+    await new Promise((r) => { v.onseeked = r; setTimeout(r, 1500); });
+    g2.drawImage(v, 0, 0, cv.width, cv.height);
+    rec.start(1000);
+    await v.play();
+    const src = c.createBufferSource(); src.buffer = mix; src.connect(dest);
+    src.start(c.currentTime, Math.min(v.currentTime, Math.max(0, mix.duration - 0.01)));
+    draw();
+    await new Promise((r) => { v.onended = r; });
+    alive = false; try { src.stop(); } catch (e) {} src.disconnect();
+    rec.stop(); await stopped;
+    const type = (rec.mimeType || mime || 'video/webm').split(';')[0];
+    onProg(1);
+    return { blob: new Blob(parts, { type }), ext: type.includes('mp4') ? '.mp4' : '.webm', mode: 'realtime' };
+  } finally { v.pause(); v.remove(); URL.revokeObjectURL(url); }
+}
+function coverName(ext) {
+  const base = (srcFile && srcFile.name ? srcFile.name.replace(/\.[^.]+$/, '') : '練唱') || '練唱';
+  return base + '_我的翻唱' + (activeKey ? '_' + (activeKey > 0 ? '升' : '降') + Math.abs(activeKey) : '') + ext;
+}
+$('dlVid').addEventListener('click', async () => {
+  if (!vocalBuffer || !srcFile || exporting) return;
+  if (shifting) { setStatus('還在轉調，等一下再下載。'); return; }
+  exporting = true; pvPause(); if (!vid.paused) vid.pause();
+  ['dlVid', 'dlMix', 'pick', 'rec'].forEach((id) => $(id).disabled = true);
+  $('dlVid').textContent = '製作中…'; $('dlVidLink').hidden = true;
+  let lock = null; try { if (navigator.wakeLock) lock = await navigator.wakeLock.request('screen'); } catch (e) {}
+  vxProgress(0);
+  let res = null;
+  try {
+    if (window.__forceRealtime) throw new Error('forced');
+    res = await exportFast(srcFile, vxProgress);
+  } catch (err) {
+    console.warn('fast export failed, using realtime', err);
+    window.__fastErr = String(err && err.message || err);
+    try { vxProgress(0, '改用即時錄製'); res = await exportRealtime(srcFile, vxProgress); }
+    catch (err2) { console.warn(err2); res = null; }
+  }
+  if (res) {
+    if (vidUrl) URL.revokeObjectURL(vidUrl);
+    vidUrl = URL.createObjectURL(res.blob);
+    const name = coverName(res.ext);
+    const l = $('dlVidLink'); l.href = vidUrl; l.download = name; l.hidden = false;
+    const a = document.createElement('a'); a.href = vidUrl; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    window.__lastExport = { name, size: res.blob.size, mode: res.mode, vcodec: res.vcodec, acodec: res.acodec };
+    $('vxText').textContent = '影片完成（' + (res.blob.size / 1048576).toFixed(1) + ' MB），已開始下載：' + name;
+    setStatus('翻唱影片做好了，已開始下載。');
+  } else {
+    $('vxProg').hidden = false; $('vxText').textContent = '影片製作失敗，可以先下載 WAV 混音。';
+    setStatus('影片製作失敗，請再試一次，或改下載 WAV 混音。', 'rec');
+  }
+  try { if (lock) lock.release(); } catch (e) {}
+  exporting = false;
+  $('dlVid').textContent = '🎬 下載翻唱影片（MP4）';
+  ['dlVid', 'dlMix', 'pick'].forEach((id) => $(id).disabled = false); refreshRecBtn();
+});
+refreshExportUi();
 
 function toWav(buf) {
   const ch = buf.numberOfChannels, sr = buf.sampleRate, n = buf.length;

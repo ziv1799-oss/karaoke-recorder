@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>練唱錄音</title>
-<!-- version: v2-keyshift-livepreview -->
+<!-- version: v3-guide -->
 <style>
   :root { color-scheme: dark; }
   * { box-sizing: border-box; }
@@ -33,6 +33,7 @@
   .player { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
   .player button { margin: 0; min-width: 64px; }
   .player input { flex: 1; }
+  .gtog.on { background: #2a9d5c; }
   #pvTime { font-size: 13px; color: #aaa; white-space: nowrap; font-variant-numeric: tabular-nums; }
 </style>
 </head>
@@ -56,6 +57,22 @@
     <div id="keyStatus" class="muted">每按一次升或降半音，只改伴奏的音高，速度不變。</div>
     <p class="muted">建議戴有線耳機，錄音會比較乾淨；藍牙耳機延遲較大，錄完可以用下方的「對齊」滑桿修正。</p>
     <label class="muted"><input type="checkbox" id="ec"> 沒戴耳機、直接用喇叭播放（開啟回音消除）</label>
+  </div>
+
+  <div class="card">
+    <div class="flex">
+      <label class="file" for="gpick">選擇導唱音檔（原唱人聲，可不選）</label>
+      <input id="gpick" type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac">
+      <span id="gname" class="muted"></span>
+      <button id="gclear" class="small" hidden>移除導唱</button>
+    </div>
+    <div class="flex">
+      <button id="guideToggle" class="gtog" disabled>導唱：關</button>
+      <span id="gStatus" class="muted">導唱只會從耳機放出來帶你唱，不會加進錄音和下載的混音。</span>
+    </div>
+    <label class="row">導唱音量 <span id="gvolV"></span></label>
+    <input id="gvol" type="range" min="0" max="100" value="60">
+    <p class="muted">建議戴耳機，導唱才不會被麥克風錄進去。沒戴耳機的話，請勾選上面的「開啟回音消除」。</p>
   </div>
 
   <video id="vid" playsinline></video>
@@ -82,6 +99,7 @@
     <input id="vox" type="range" min="0" max="250" value="110">
     <label class="row">對齊（人聲提早或延後）<span id="offV"></span></label>
     <input id="off" type="range" min="-300" max="600" step="5" value="0">
+    <label id="pvGuideRow" class="muted" hidden><input type="checkbox" id="pvGuide"> 試聽時加入導唱（只當參考，不會下載）</label>
     <p class="muted">聽起來歌聲比伴奏慢，就把滑桿往右調；歌聲太快就往左調。<br>錄完再改升降調只會改伴奏，你的歌聲不會跟著變。</p>
     <div class="flex">
       <button id="dlMix" class="ok">下載混音（WAV）</button>
@@ -167,7 +185,7 @@ function __ps(chs, sr, semis, onProg) {
 const $ = (id) => document.getElementById(id);
 const vid = $('vid'), statusEl = $('status');
 let ctx = null, accBuffer = null, vocalBlob = null, vocalBuffer = null;
-let recorder = null, micStream = null, chunks = [], recStart = 0, playOffset = 0;
+let recorder = null, micStream = null, chunks = [], recStart = 0, playOffset = 0, playOffsetSet = false;
 let mixUrl = null, voxUrl = null, recording = false;
 
 function setStatus(t, cls) { statusEl.textContent = t; statusEl.className = 'status ' + (cls || 'muted'); }
@@ -180,6 +198,16 @@ let key = 0;                 // 使用者選的調
 let activeKey = 0;           // 目前實際在用的調（轉好才切換）
 let activeAcc = null;        // 目前使用的伴奏（原調或轉調後）
 let shiftJob = 0, shiftWorker = null, shifting = false, keyTimer = null;
+/* 導唱（只監聽，不錄、不混、不下載） */
+let guideBuffer = null;      // 原調導唱（單聲道）
+let activeGuide = null;      // 目前使用的導唱（跟伴奏同一個調）
+let activeGuideKey = 0;
+let guideOn = false;
+let liveAccGain = null, liveGuideGain = null, pvGuideGain = null;
+function guideVol() { return +$('gvol').value / 100; }
+function liveGuideLevel() { return guideOn ? guideVol() : 0; }
+function pvGuideLevel() { return $('pvGuide').checked ? guideVol() : 0; }
+function guideOk(k) { return !guideBuffer || (!!activeGuide && activeGuideKey === k); }
 const psSource = $('psSrc').textContent;
 
 function keyLabel(k) { return k === 0 ? '原調' : (k > 0 ? '+' : '−') + Math.abs(k); }
@@ -228,22 +256,29 @@ function runShift(buffer, semis, onProg) {
 async function ensureShift() {
   const k = key;
   if (!accBuffer) { activeKey = k; return; }
-  if (k === activeKey && activeAcc) { shifting = false; refreshRecBtn(); $('keyStatus').textContent = k ? '伴奏已轉到 ' + keyLabel(k) + '。' : '原調。'; return; }
+  if (k === activeKey && activeAcc && guideOk(k)) { shifting = false; refreshRecBtn(); $('keyStatus').textContent = k ? '伴奏' + (guideBuffer ? '和導唱' : '') + '已轉到 ' + keyLabel(k) + '。' : '原調。'; return; }
   const job = ++shiftJob;
   if (k === 0) {
     if (shiftWorker) { shiftWorker.terminate(); shiftWorker = null; }
-    shifting = false; applyAcc(accBuffer, 0);
+    shifting = false; applyAcc(accBuffer, 0, guideBuffer);
     $('keyStatus').textContent = '已還原成原調。';
     return;
   }
   shifting = true; refreshRecBtn();
+  const needAcc = !(k === activeKey && activeAcc);
+  const g = guideBuffer;
+  // 進度：伴奏（雙聲道）佔 2 份，導唱（單聲道）佔 1 份
+  const wA = needAcc ? 2 : 0, wG = g ? 1 : 0, tot = (wA + wG) || 1;
+  const prog = (base, w) => (p) => { if (job === shiftJob) $('keyStatus').textContent = '轉調中… ' + Math.round((base + p * w) / tot * 100) + '%'; };
   $('keyStatus').textContent = '轉調中… 0%';
   try {
-    const buf = await runShift(accBuffer, k, (p) => { if (job === shiftJob) $('keyStatus').textContent = '轉調中… ' + Math.round(p * 100) + '%'; });
+    const acc = needAcc ? await runShift(accBuffer, k, prog(0, wA)) : activeAcc;
     if (job !== shiftJob) return;
+    let gs = null;
+    if (g) { gs = await runShift(g, k, prog(wA, wG)); if (job !== shiftJob) return; }
     shifting = false;
-    applyAcc(buf, k);
-    $('keyStatus').textContent = '伴奏已轉到 ' + keyLabel(k) + '，速度不變，可以開始練唱。';
+    applyAcc(acc, k, gs);
+    $('keyStatus').textContent = '伴奏' + (g ? '和導唱' : '') + '已轉到 ' + keyLabel(k) + '，速度不變，可以開始練唱。';
   } catch (err) {
     if (job !== shiftJob) return;
     shifting = false; refreshRecBtn();
@@ -251,10 +286,11 @@ async function ensureShift() {
   }
 }
 
-function applyAcc(buf, k) {
+function applyAcc(buf, k, g) {
   activeAcc = buf; activeKey = k;
+  activeGuide = g || null; activeGuideKey = k;
   refreshRecBtn();
-  // 練唱中的 MV：轉調時用 Web Audio 播放轉好的伴奏，MV 靜音
+  // 練唱中的 MV：轉調或有導唱時，用 Web Audio 播放伴奏（和導唱），MV 靜音
   vid.muted = liveOn();
   if (!recording) {
     if (liveOn() && !vid.paused) startLive(vid.currentTime); else if (!liveOn()) stopLive();
@@ -265,18 +301,35 @@ function refreshRecBtn() { $('rec').disabled = recording || !accBuffer || shifti
 
 /* -------- 轉調時：伴奏用 Web Audio 播放，MV 畫面跟著同步 -------- */
 let live = null;
-function liveOn() { return activeKey !== 0 && !!activeAcc; }
+function liveOn() { return !!activeAcc && (activeKey !== 0 || !!activeGuide); }
+function liveGains() {
+  const c = getCtx();
+  if (!liveAccGain) {
+    liveAccGain = c.createGain(); liveAccGain.connect(c.destination);
+    liveGuideGain = c.createGain(); liveGuideGain.connect(c.destination);
+  }
+  liveGuideGain.gain.value = liveGuideLevel();
+}
 function startLive(pos) {
   stopLive();
   if (!liveOn()) return;
   const c = getCtx(); c.resume();
-  const src = c.createBufferSource(); src.buffer = activeAcc; src.connect(c.destination);
+  liveGains();
+  const src = c.createBufferSource(); src.buffer = activeAcc; src.connect(liveAccGain);
   const lead = 0.03, when = c.currentTime + lead;
   if (pos < activeAcc.duration) src.start(when, Math.max(0, pos));
-  live = { src, startCtx: when, startPos: pos, startPerf: performance.now() + lead * 1000 };
+  let gsrc = null;
+  if (activeGuide) {
+    gsrc = c.createBufferSource(); gsrc.buffer = activeGuide; gsrc.connect(liveGuideGain);
+    if (pos < activeGuide.duration) gsrc.start(when, Math.max(0, pos));
+  }
+  live = { src, gsrc, startCtx: when, startPos: pos, startPerf: performance.now() + lead * 1000 };
 }
 function stopLive() {
-  if (live) { try { live.src.stop(); } catch (e) {} live.src.disconnect(); live = null; }
+  if (live) {
+    [live.src, live.gsrc].forEach((s) => { if (!s) return; try { s.stop(); } catch (e) {} s.disconnect(); });
+    live = null;
+  }
   if (vid.playbackRate !== 1) vid.playbackRate = 1;
 }
 setInterval(() => {
@@ -290,9 +343,12 @@ setInterval(() => {
 
 vid.addEventListener('playing', () => {
   if (recording) {
-    if (!playOffset) {
-      if (liveOn()) { startLive(0); playOffset = (live.startPerf - recStart) / 1000; }
-      else playOffset = (performance.now() - recStart) / 1000;
+    if (!playOffsetSet) {
+      // 從影片目前的位置接上伴奏／導唱，換算回「伴奏 0 秒」在錄音時間軸上的位置
+      playOffsetSet = true;
+      const vpos = vid.currentTime || 0;
+      if (liveOn()) { startLive(vpos); playOffset = (live.startPerf - recStart) / 1000 - vpos; }
+      else playOffset = (performance.now() - recStart) / 1000 - vpos;
     }
     return;
   }
@@ -308,8 +364,9 @@ function updateLabels() {
   $('voxV').textContent = $('vox').value + '%';
   const o = +$('off').value;
   $('offV').textContent = (o >= 0 ? '+' : '') + o + ' ms';
+  $('gvolV').textContent = $('gvol').value + '%';
 }
-['acc', 'vox', 'off'].forEach((id) => $(id).addEventListener('input', updateLabels));
+['acc', 'vox', 'off', 'gvol'].forEach((id) => $(id).addEventListener('input', updateLabels));
 updateLabels();
 
 $('pick').addEventListener('change', async (e) => {
@@ -325,7 +382,9 @@ $('pick').addEventListener('change', async (e) => {
   try {
     const buf = await f.arrayBuffer();
     accBuffer = await getCtx().decodeAudioData(buf);
-    activeAcc = accBuffer; activeKey = 0; vid.muted = false;
+    activeAcc = accBuffer; activeKey = 0;
+    activeGuide = guideBuffer; activeGuideKey = 0;
+    vid.muted = liveOn();
     refreshRecBtn();
     setStatus('準備好了，按「開始錄音」，MV 會從頭播放。');
     if (key !== 0) ensureShift();
@@ -357,10 +416,10 @@ $('rec').addEventListener('click', async () => {
     vid.muted = liveOn();
     try { await vid.play(); } catch (e) {}
   };
-  playOffset = 0;
+  playOffset = 0; playOffsetSet = false;
   recording = true;
   recorder.start(1000);
-  refreshRecBtn(); $('stop').disabled = false; $('pick').disabled = true; setKeyButtons(true);
+  refreshRecBtn(); $('stop').disabled = false; $('pick').disabled = true; $('gpick').disabled = true; $('gclear').disabled = true; setKeyButtons(true);
   $('mixCard').hidden = true;
   setStatus('● 錄音中…唱完或按「停止」結束' + (activeKey ? '（伴奏 ' + keyLabel(activeKey) + '）' : ''), 'rec');
 });
@@ -376,7 +435,7 @@ function stopRecording() {
 $('stop').addEventListener('click', stopRecording);
 
 async function finishRecording() {
-  refreshRecBtn(); $('pick').disabled = false; vid.controls = true; setKeyButtons(false);
+  refreshRecBtn(); $('pick').disabled = false; $('gpick').disabled = false; $('gclear').disabled = false; vid.controls = true; setKeyButtons(false);
   setStatus('處理錄音中…');
   vocalBlob = new Blob(chunks, { type: chunks[0] ? chunks[0].type : 'audio/webm' });
   if (voxUrl) URL.revokeObjectURL(voxUrl);
@@ -409,6 +468,8 @@ function gains() {
   const c = getCtx();
   if (!accGain) { accGain = c.createGain(); accGain.connect(c.destination); voxGain = c.createGain(); voxGain.connect(c.destination); }
   accGain.gain.value = +$('acc').value / 100; voxGain.gain.value = +$('vox').value / 100;
+  if (!pvGuideGain) { pvGuideGain = c.createGain(); pvGuideGain.connect(c.destination); }
+  pvGuideGain.gain.value = pvGuideLevel();
 }
 function pvDur() { return vocalBuffer ? vocalBuffer.duration : 0; }
 function pvPos() { return pv.playing ? clamp(pv.startPos + (getCtx().currentTime - pv.startCtx), 0, pvDur()) : pv.pos; }
@@ -430,6 +491,13 @@ function pvStart(pos) {
     if (accOff >= 0) { if (accOff < acc.duration) a.start(when, accOff); }
     else a.start(when - accOff, 0);
     pv.srcs.push(a);
+    // 導唱只當試聽參考（預設關），跟伴奏同一條時間軸；下載的混音不會有它
+    if (activeGuide) {
+      const g = c.createBufferSource(); g.buffer = activeGuide; g.connect(pvGuideGain);
+      if (accOff >= 0) { if (accOff < activeGuide.duration) g.start(when, accOff); }
+      else g.start(when - accOff, 0);
+      pv.srcs.push(g);
+    }
   }
   pv.startCtx = when; pv.startPos = pos; pv.playing = true;
   pvUpdateUi();
@@ -453,6 +521,61 @@ $('acc').addEventListener('input', () => { if (accGain) accGain.gain.setTargetAt
 $('vox').addEventListener('input', () => { if (voxGain) voxGain.gain.setTargetAtTime(+$('vox').value / 100, getCtx().currentTime, 0.02); });
 let offTimer = null;
 $('off').addEventListener('input', () => { clearTimeout(offTimer); offTimer = setTimeout(() => { if (pv.playing) pvStart(pvPos()); }, 150); });
+
+/* ---------------- 導唱 ---------------- */
+function refreshGuideUi() {
+  const has = !!guideBuffer;
+  $('guideToggle').disabled = !has;
+  $('guideToggle').textContent = '導唱：' + (guideOn && has ? '開' : '關');
+  $('guideToggle').classList.toggle('on', guideOn && has);
+  $('gclear').hidden = !has;
+  $('pvGuideRow').hidden = !has;
+}
+function setGuideLevels() {
+  const t = getCtx().currentTime;
+  if (liveGuideGain) liveGuideGain.gain.setTargetAtTime(liveGuideLevel(), t, 0.02);
+  if (pvGuideGain) pvGuideGain.gain.setTargetAtTime(pvGuideLevel(), t, 0.02);
+}
+function guideChanged() {
+  // 換了導唱：原調直接用，有轉調就重新轉
+  activeGuide = null; activeGuideKey = activeKey;
+  if (!accBuffer) { refreshGuideUi(); return; }
+  if (activeKey === 0) { shiftJob++; if (key === 0) shifting = false; applyAcc(accBuffer, 0, guideBuffer); if (key !== 0) ensureShift(); }
+  else { applyAcc(activeAcc, activeKey, null); ensureShift(); }
+  refreshGuideUi();
+}
+$('gpick').addEventListener('change', async (e) => {
+  const f = e.target.files[0];
+  if (!f) return;
+  $('gname').textContent = '讀取中…';
+  try {
+    const dec = await getCtx().decodeAudioData(await f.arrayBuffer());
+    // 混成單聲道：人聲用不到立體聲，轉調也比較快
+    const n = dec.length, C = dec.numberOfChannels;
+    const mono = getCtx().createBuffer(1, n, dec.sampleRate), m = mono.getChannelData(0);
+    for (let c = 0; c < C; c++) { const x = dec.getChannelData(c); for (let i = 0; i < n; i++) m[i] += x[i] / C; }
+    guideBuffer = mono; guideOn = true;
+    $('gname').textContent = f.name;
+    $('gStatus').textContent = '導唱已載入，播放或錄音時會從耳機帶你唱，不會錄進去。';
+  } catch (err) {
+    $('gname').textContent = '';
+    $('gStatus').textContent = '讀不到這個導唱檔，換一個 MP3、WAV 或 M4A 試試。';
+  }
+  e.target.value = '';
+  guideChanged();
+});
+$('gclear').addEventListener('click', () => {
+  guideBuffer = null; guideOn = false; $('gname').textContent = ''; $('pvGuide').checked = false;
+  $('gStatus').textContent = '導唱已移除。';
+  guideChanged();
+});
+$('guideToggle').addEventListener('click', () => {
+  if (!guideBuffer) return;
+  guideOn = !guideOn; refreshGuideUi(); setGuideLevels();
+});
+$('gvol').addEventListener('input', setGuideLevels);
+$('pvGuide').addEventListener('change', setGuideLevels);
+refreshGuideUi();
 
 /* ---------------- 下載 ---------------- */
 async function renderMix() {

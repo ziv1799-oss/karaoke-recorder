@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>練唱錄音 · by OZ/P</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%8E%A4%3C/text%3E%3C/svg%3E">
-<!-- version: v5-finetune-video -->
+<!-- version: v6-echo -->
 <style>
   :root { color-scheme: light; --ink: #2b2d42; --muted: #667085; --accent: #7c6cf0; }
   * { box-sizing: border-box; }
@@ -36,6 +36,16 @@
   button.step.held, button.step:active { background: #d9d1fd; }
   label.row b.val { display: inline-block; margin-left: 6px; padding: 1px 9px; border-radius: 999px; background: #f1eefe; color: #4b3fc0;
     font-size: 15px; font-variant-numeric: tabular-nums; }
+  /* 回聲（KTV 效果） */
+  .echo h2 { margin: 2px 0 2px; }
+  .echo-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .echo-head button { margin: 0; padding: 10px 14px; }
+  .chips { display: flex; gap: 6px; margin: 8px 0 2px; }
+  .chips button { flex: 1; min-width: 0; margin: 0; padding: 11px 2px; font-size: 15px; font-weight: 600; background: #f1eefe; color: #5a4fd6; box-shadow: inset 0 0 0 1.5px #d9d3fb; }
+  .chips button.sel { background: #7c6cf0; color: #fff; box-shadow: none; }
+  .echo.off .srow, .echo.off label.row { opacity: .5; }
+  #echoPre { margin-top: 12px; }
+  #echoMixSlot > .echo { margin: 14px 0 6px; padding: 12px 0 4px; border-top: 1px dashed #d9d3fb; border-bottom: 1px dashed #d9d3fb; }
   /* 影片匯出 */
   .export { margin-top: 14px; padding-top: 12px; border-top: 1px dashed #d9d3fb; }
   .export button.primary { width: 100%; margin: 0 0 6px; font-size: 17px; }
@@ -151,6 +161,28 @@
 
   <video id="vid" playsinline></video>
 
+  <div id="echoPre" class="card">
+    <div id="echoBox" class="echo">
+      <div class="echo-head">
+        <h2>🎤 回聲（KTV 效果）</h2>
+        <button id="echoToggle" class="gtog on" aria-pressed="true">回聲：開</button>
+      </div>
+      <div class="chips" id="echoChips" role="group" aria-label="回聲風格">
+        <button type="button" data-p="off">關</button>
+        <button type="button" data-p="soft">輕柔</button>
+        <button type="button" data-p="ktv" class="sel">KTV</button>
+        <button type="button" data-p="hall">大廳</button>
+      </div>
+      <label class="row" for="eamt">回聲量<b id="eamtV" class="val"></b></label>
+      <input id="eamt" type="range" min="0" max="100" value="40">
+      <label class="row" for="elen">回聲長度<b id="elenV" class="val"></b></label>
+      <input id="elen" type="range" min="0" max="100" value="50">
+      <p class="muted">回聲只加在你的歌聲上，不會動到伴奏和導唱。錄音檔本身是乾淨的，錄完還能隨時再調，試聽和下載都會套用。</p>
+      <label class="muted"><input type="checkbox" id="emon"> 錄音時耳機也聽到回聲（預設關閉）</label>
+      <p id="emonNote" class="muted" hidden>⚠️ 需要戴有線耳機。手機的麥克風到耳機有延遲，聽起來可能怪怪的；回聲只在你耳機裡聽到，不會錄進檔案。</p>
+    </div>
+  </div>
+
   <div class="card">
     <div class="flex">
       <button id="rec" class="primary" disabled>● 開始錄音</button>
@@ -173,6 +205,7 @@
     <input id="acc" type="range" min="0" max="150" value="70">
     <label class="row" for="vox">人聲音量<b id="voxV" class="val"></b></label>
     <input id="vox" type="range" min="0" max="250" value="110">
+    <div id="echoMixSlot"></div>
     <label class="row" for="off">對齊（人聲提早或延後）<b id="offV" class="val"></b></label>
     <input id="off" type="range" min="-300" max="600" step="5" value="0">
     <label id="pvGuideRow" class="muted" hidden><input type="checkbox" id="pvGuide"> 試聽時加入導唱（只當參考，不會下載）</label>
@@ -180,12 +213,13 @@
     <div id="vxBox" class="export" hidden>
       <button id="dlVid" class="primary">🎬 下載翻唱影片（MP4）</button>
       <div id="vxProg" hidden><progress id="vxBar" max="100" value="0"></progress><div id="vxText" class="muted"></div></div>
-      <p class="muted">保留原本 MV 的畫面和字幕，聲音換成你調好的伴奏＋歌聲（不含導唱）。</p>
+      <p class="muted">保留原本 MV 的畫面和字幕，聲音換成你調好的伴奏＋歌聲＋回聲（不含導唱）。</p>
       <a id="dlVidLink" class="dl" hidden>影片沒有自動下載的話，點這裡</a>
     </div>
     <div class="flex">
       <button id="dlMix" class="ok">下載混音（WAV）</button>
-      <a id="dlVox" class="dl" hidden>只下載人聲</a>
+      <a id="dlVox" class="dl" hidden>只下載人聲（乾聲）</a>
+      <a id="dlVoxEcho" class="dl" href="#" hidden>只下載人聲（含回聲）</a>
     </div>
     <a id="dlMixLink" class="dl" hidden>WAV 沒有自動下載的話，點這裡</a>
   </div>
@@ -193,7 +227,7 @@
     <p class="hi">💚 歡迎大家一起來練唱！</p>
     <p>本工具免費開放使用、沒有廣告，也不蒐集姓名、電話等個人資料。錄音只存在你自己的手機裡，請安心使用。</p>
     <p>🎵 伴奏請自行準備。</p>
-    <div id="countLine" class="count">🎤 目前已有 <b id="cnt">…</b> 人在這裡練唱</div>
+    <div id="countLine" class="count">🎤 已累計練唱 <b id="cnt">…</b> 次</div>
     <div class="credit">Made with <span class="heart">♥</span> by <b>OZ/P</b></div>
   </footer>
 </main>
@@ -281,6 +315,7 @@ let ctx = null, accBuffer = null, vocalBlob = null, vocalBuffer = null;
 let recorder = null, micStream = null, chunks = [], recStart = 0, playOffset = 0, playOffsetSet = false;
 let mixUrl = null, voxUrl = null, vidUrl = null, recording = false;
 let srcFile = null, srcIsVideo = false, exporting = false;
+let takeSeq = 0, countedTake = 0;   // 每錄一次 takeSeq+1；同一次錄音只計一次（重新混音、重新下載都不會再算）
 
 function setStatus(t, cls) { statusEl.textContent = t; statusEl.className = 'status ' + (cls || 'muted'); }
 function getCtx() { if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)(); return ctx; }
@@ -500,6 +535,10 @@ $('rec').addEventListener('click', async () => {
   await getCtx().resume();
   pvPause(); stopLive(); vid.pause();
   chunks = [];
+  // 錄音時耳機監聽回聲（選用）：只聽到「回聲」，不含乾聲；錄音檔仍然是乾淨的
+  if ($('emon').checked && !$('ec').checked) {
+    try { monSrc = getCtx().createMediaStreamSource(micStream); monEcho = echoNew(getCtx().destination, monSrc); } catch (e) { monSrc = null; monEcho = null; }
+  }
   const mime = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4'].find((m) => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || '';
   recorder = new MediaRecorder(micStream, mime ? { mimeType: mime, audioBitsPerSecond: 192000 } : undefined);
   recorder.ondataavailable = (ev) => { if (ev.data.size) chunks.push(ev.data); };
@@ -511,12 +550,12 @@ $('rec').addEventListener('click', async () => {
     vid.muted = liveOn();
     try { await vid.play(); } catch (e) {}
   };
-  playOffset = 0; playOffsetSet = false;
+  playOffset = 0; playOffsetSet = false; takeSeq++;
   recording = true;
   document.body.classList.add('is-rec'); mascotUpdate();
   recorder.start(1000);
   refreshRecBtn(); $('stop').disabled = false; $('pick').disabled = true; $('gpick').disabled = true; $('gclear').disabled = true; setKeyButtons(true);
-  $('mixCard').hidden = true;
+  $('mixCard').hidden = true; placeEcho();
   setStatus('● 錄音中…唱完或按「停止」結束' + (activeKey ? '（伴奏 ' + keyLabel(activeKey) + '）' : ''), 'rec');
 });
 
@@ -526,18 +565,22 @@ function stopRecording() {
   document.body.classList.remove('is-rec'); mascotUpdate();
   vid.pause(); stopLive();
   if (recorder && recorder.state !== 'inactive') recorder.stop();
+  if (monEcho) { echoFree(monEcho, monSrc); monEcho = null; }
+  if (monSrc) { try { monSrc.disconnect(); } catch (e) {} monSrc = null; }
   if (micStream) micStream.getTracks().forEach((t) => t.stop());
   $('stop').disabled = true;
 }
 $('stop').addEventListener('click', stopRecording);
 
 async function finishRecording() {
+  const take = takeSeq;
   refreshRecBtn(); $('pick').disabled = false; $('gpick').disabled = false; $('gclear').disabled = false; vid.controls = true; setKeyButtons(false);
   setStatus('處理錄音中…');
   vocalBlob = new Blob(chunks, { type: chunks[0] ? chunks[0].type : 'audio/webm' });
   if (voxUrl) URL.revokeObjectURL(voxUrl);
   voxUrl = URL.createObjectURL(vocalBlob);
   const ext = vocalBlob.type.includes('mp4') ? 'm4a' : 'webm';
+  $('dlVoxEcho').hidden = true;
   $('dlVox').href = voxUrl; $('dlVox').download = '人聲_' + stamp() + '.' + ext; $('dlVox').hidden = false;
   $('dlMixLink').hidden = true;
   try {
@@ -545,7 +588,7 @@ async function finishRecording() {
   } catch (err) {
     vocalBuffer = null;
     setStatus('錄音解碼失敗，但可以先下載人聲檔。', 'rec');
-    $('mixCard').hidden = false;
+    $('mixCard').hidden = false; placeEcho();
     return;
   }
   // 預設對齊：輸出延遲 + 輸入延遲的估計
@@ -555,10 +598,169 @@ async function finishRecording() {
   updateLabels();
   pv.pos = 0; pvUpdateUi();
   refreshExportUi();
-  $('mixCard').hidden = false;
+  $('mixCard').hidden = false; placeEcho(); echoChanged();
   setStatus('錄好了！到下方按 ▶ 試聽，邊聽邊調整，滿意再下載。');
-  if (vocalBuffer.duration >= 5) countPractice();
+  if (vocalBuffer.duration > COUNT_MIN_SEC) countPractice(take);
 }
+
+/* ---------------- 回聲（KTV 效果，只加在人聲上） ---------------- */
+const ECHO_PRESETS = {
+  soft: { amt: 25, len: 30, ek: 0.35, rv: 1.0 },    // 輕柔：幾乎只有一點空間感
+  ktv:  { amt: 40, len: 50, ek: 1.0,  rv: 0.55 },   // KTV：明顯的來回回聲＋小房間殘響
+  hall: { amt: 45, len: 85, ek: 0.3,  rv: 1.2 },    // 大廳：長殘響
+};
+const echo = { on: true, preset: 'ktv', ek: 1.0, rv: 0.55 };
+function echoParams() {
+  const A = +$('eamt').value / 100, L = +$('elen').value / 100;
+  return {
+    on: echo.on && A > 0,
+    delay: 0.09 + 0.18 * L,                    // 90–270 ms（KTV 預設約 180 ms）
+    fb: 0.2 + 0.25 * L,                        // 回授 0.2–0.45（KTV 預設約 0.33）
+    echoLvl: A * echo.ek * 0.9,
+    revLvl: A * echo.rv * 0.8,
+    decay: Math.round((0.6 + 2.2 * L) * 5) / 5 // 殘響長度 0.6–2.8 秒，以 0.2 秒為一級
+  };
+}
+const irCache = {};
+function makeIR(sr, dec) {          // 產生殘響脈衝響應（固定亂數種子，預覽和下載聽起來一樣）
+  const k = sr + '_' + dec; if (irCache[k]) return irCache[k];
+  const pre = Math.floor(sr * 0.012), n = Math.floor(sr * dec * 1.15);
+  const buf = new AudioBuffer({ length: pre + n, numberOfChannels: 2, sampleRate: sr });
+  for (let ch = 0; ch < 2; ch++) {
+    const d = buf.getChannelData(ch); let seed = 12345 + ch * 977, lp = 0;
+    for (let i = 0; i < n; i++) {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      const r = seed / 2147483648 - 1, t = i / sr;
+      lp += (0.65 * Math.exp(-t / 0.35) + 0.12) * (r - lp);      // 越後面越暗
+      d[pre + i] = lp * Math.exp(-6.9 * t / dec) * Math.min(1, t / 0.02);
+    }
+  }
+  return (irCache[k] = buf);
+}
+// 回聲：200 Hz 高通 → 左右來回的多次回聲（回授內再低通）＋ 殘響 → 4.5 kHz 低通；輸出只有「濕聲」
+function makeEcho(c) {
+  const e = { c, decay: null, slot: 0 };
+  e.input = c.createGain();
+  const hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 200; e.input.connect(hp);
+  e.dA = c.createDelay(1); e.dB = c.createDelay(1);
+  e.fbAB = c.createGain(); e.fbBA = c.createGain();
+  const lA = c.createBiquadFilter(), lB = c.createBiquadFilter();
+  lA.type = lB.type = 'lowpass'; lA.frequency.value = lB.frequency.value = 3600;
+  hp.connect(e.dA);
+  e.dA.connect(lA); lA.connect(e.fbAB); e.fbAB.connect(e.dB);
+  e.dB.connect(lB); lB.connect(e.fbBA); e.fbBA.connect(e.dA);
+  const pA = c.createStereoPanner(), pB = c.createStereoPanner(); pA.pan.value = -0.35; pB.pan.value = 0.35;
+  e.echoLvl = c.createGain(); e.dA.connect(pA); e.dB.connect(pB); pA.connect(e.echoLvl); pB.connect(e.echoLvl);
+  e.conv = [c.createConvolver(), c.createConvolver()]; e.cg = [c.createGain(), c.createGain()];
+  e.cg[0].gain.value = 1; e.cg[1].gain.value = 0;
+  e.revLvl = c.createGain();
+  e.conv.forEach((cv, i) => { hp.connect(cv); cv.connect(e.cg[i]); e.cg[i].connect(e.revLvl); });
+  const wetLP = c.createBiquadFilter(); wetLP.type = 'lowpass'; wetLP.frequency.value = 4500;
+  e.wet = c.createGain(); e.out = c.createGain();
+  e.echoLvl.connect(wetLP); e.revLvl.connect(wetLP); wetLP.connect(e.wet); e.wet.connect(e.out);
+  return e;
+}
+function echoApply(e, p, smooth) {
+  const c = e.c, t = c.currentTime;
+  const set = (par, v, tc) => { if (smooth) par.setTargetAtTime(v, t, tc || 0.03); else par.value = v; };
+  set(e.wet.gain, p.on ? 1 : 0); set(e.echoLvl.gain, p.echoLvl); set(e.revLvl.gain, p.revLvl);
+  set(e.fbAB.gain, p.fb); set(e.fbBA.gain, p.fb);
+  set(e.dA.delayTime, p.delay, 0.08); set(e.dB.delayTime, p.delay, 0.08);
+  if (e.decay === p.decay) return;
+  const swap = () => {
+    e.decay = p.decay;
+    const ns = e.decay === null || !smooth ? e.slot : 1 - e.slot, ir = makeIR(c.sampleRate, p.decay);
+    e.conv[ns].buffer = ir;
+    if (ns !== e.slot) {
+      e.cg[ns].gain.setTargetAtTime(1, c.currentTime, 0.03); e.cg[e.slot].gain.setTargetAtTime(0, c.currentTime, 0.03);
+      e.slot = ns;
+    }
+  };
+  if (!smooth || e.decay === null) swap();            // 第一次、或下載時：直接設定
+  else { clearTimeout(e.irTimer); e.irTimer = setTimeout(swap, 150); }   // 拉滑桿時等停下來再換殘響
+}
+const echoLive = new Set();   // 正在播放／監聽的回聲，滑桿一動就同步更新
+let pvEcho = null, monEcho = null, monSrc = null;
+function echoNew(dest, src) {
+  const c = getCtx(), e = makeEcho(c);
+  echoApply(e, echoParams(), false);
+  if (src) src.connect(e.input);
+  e.out.connect(dest || c.destination);
+  echoLive.add(e); return e;
+}
+function echoFree(e, src) {
+  if (!e) return; echoLive.delete(e); clearTimeout(e.irTimer);
+  try { if (src) src.disconnect(e.input); } catch (x) {}
+  try { e.out.disconnect(); } catch (x) {}
+}
+function pvEchoReset() {      // 暫停、跳轉或重播時，清掉舊的回聲尾巴
+  if (!voxGain) return;
+  echoFree(pvEcho, voxGain);
+  pvEcho = echoNew(getCtx().destination, voxGain);
+}
+function echoChanged() {
+  const p = echoParams();
+  $('eamtV').textContent = $('eamt').value + '%'; $('elenV').textContent = $('elen').value + '%';
+  $('echoToggle').textContent = '回聲：' + (echo.on ? '開' : '關');
+  $('echoToggle').classList.toggle('on', echo.on); $('echoToggle').setAttribute('aria-pressed', echo.on);
+  $('echoBox').classList.toggle('off', !echo.on);
+  document.querySelectorAll('#echoChips button').forEach((b) => b.classList.toggle('sel', echo.on ? b.dataset.p === echo.preset : b.dataset.p === 'off'));
+  echoLive.forEach((e) => echoApply(e, p, true));
+  $('dlVoxEcho').hidden = !(vocalBuffer && p.on);
+}
+function echoSetPreset(name) {
+  if (name === 'off') { echo.on = false; echoChanged(); return; }
+  const pr = ECHO_PRESETS[name]; echo.on = true; echo.preset = name; echo.ek = pr.ek; echo.rv = pr.rv;
+  $('eamt').value = pr.amt; $('elen').value = pr.len; echoChanged();
+}
+document.querySelectorAll('#echoChips button').forEach((b) => b.addEventListener('click', () => echoSetPreset(b.dataset.p)));
+$('echoToggle').addEventListener('click', () => {
+  echo.on = !echo.on;
+  if (echo.on && +$('eamt').value === 0) $('eamt').value = ECHO_PRESETS[echo.preset].amt;
+  echoChanged();
+});
+['eamt', 'elen'].forEach((id) => $(id).addEventListener('input', () => { if (!echo.on) echo.on = true; echoChanged(); }));
+$('eamt').dataset.nudge = 5; $('elen').dataset.nudge = 5;
+function placeEcho() {         // 錄音前放在錄音區；錄完放進試聽區、人聲音量下方
+  const inMix = !!vocalBuffer && !recording && !$('mixCard').hidden;
+  const slot = inMix ? $('echoMixSlot') : $('echoPre');
+  if ($('echoBox').parentNode !== slot) slot.appendChild($('echoBox'));
+  $('echoPre').hidden = inMix;
+}
+$('emon').addEventListener('change', () => { $('emonNote').hidden = !$('emon').checked; });
+$('ec').addEventListener('change', () => { if ($('ec').checked && $('emon').checked) { $('emon').checked = false; $('emonNote').hidden = true; setStatus('用喇叭播放時不能開錄音監聽回聲（會嘯叫），已幫你關掉。'); } });
+function addVocalChain(off, buf, gainVal, ep) {   // 下載用：人聲 → 音量 →（乾聲 ＋ 回聲）
+  const v = off.createBufferSource(); v.buffer = buf;
+  const vg = off.createGain(); vg.gain.value = gainVal;
+  v.connect(vg); vg.connect(off.destination);
+  if (ep.on) { const e = makeEcho(off); echoApply(e, ep, false); vg.connect(e.input); e.out.connect(off.destination); }
+  return v;
+}
+function guardPeak(buf) {       // 疊上回聲後可能爆音：峰值超過 0.98 就整體等比例壓低，避免破音
+  let pk = 0; for (let c = 0; c < buf.numberOfChannels; c++) { const d = buf.getChannelData(c); for (let i = 0; i < d.length; i++) { const a = d[i] < 0 ? -d[i] : d[i]; if (a > pk) pk = a; } }
+  if (pk > 0.98) { const g = 0.98 / pk; for (let c = 0; c < buf.numberOfChannels; c++) { const d = buf.getChannelData(c); for (let i = 0; i < d.length; i++) d[i] *= g; } }
+  return buf;
+}
+function echoTail(ep) { return ep.on ? Math.min(3, ep.decay + 0.4) : 0; }
+async function renderVocalEcho() {
+  const ep = echoParams(), sr = 44100;
+  const off = new OfflineAudioContext(2, Math.ceil((vocalBuffer.duration + echoTail(ep)) * sr), sr);
+  addVocalChain(off, vocalBuffer, 1, ep).start(0);
+  return toWav(guardPeak(await off.startRendering()));
+}
+$('dlVoxEcho').addEventListener('click', async (ev) => {
+  ev.preventDefault();
+  if (!vocalBuffer || exporting) return;
+  const l = $('dlVoxEcho'), old = l.textContent; l.textContent = '處理中…';
+  try {
+    const wav = await renderVocalEcho();
+    const url = URL.createObjectURL(wav);
+    const a = document.createElement('a'); a.href = url; a.download = '人聲含回聲_' + stamp() + '.wav'; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  } catch (err) { setStatus('處理失敗，請再試一次。', 'rec'); }
+  l.textContent = old;
+});
+echoChanged();
 
 /* ---------------- 即時試聽 ---------------- */
 const pv = { playing: false, startCtx: 0, startPos: 0, pos: 0, srcs: [], seeking: false };
@@ -572,7 +774,7 @@ function gains() {
 }
 function pvDur() { return vocalBuffer ? vocalBuffer.duration : 0; }
 function pvPos() { return pv.playing ? clamp(pv.startPos + (getCtx().currentTime - pv.startCtx), 0, pvDur()) : pv.pos; }
-function pvStopSources() { pv.srcs.forEach((s) => { s.onended = null; try { s.stop(); } catch (e) {} s.disconnect(); }); pv.srcs = []; }
+function pvStopSources() { pv.srcs.forEach((s) => { s.onended = null; try { s.stop(); } catch (e) {} s.disconnect(); }); pv.srcs = []; pvEchoReset(); }
 function pvStart(pos) {
   if (!vocalBuffer) return;
   const c = getCtx(); c.resume(); gains();
@@ -677,23 +879,23 @@ $('pvGuide').addEventListener('change', setGuideLevels);
 refreshGuideUi();
 
 /* ---------------- 下載 ---------------- */
-async function renderMix() {
+async function renderMixBuffer() {
   const sr = 44100;
   const accStart = playOffset + (+$('off').value) / 1000;
-  const len = Math.ceil(vocalBuffer.duration * sr);
+  const ep = echoParams(), tail = echoTail(ep), vd = vocalBuffer.duration;
+  const len = Math.ceil((vd + tail) * sr);          // 開了回聲就多留一段尾巴，讓回聲唱完
   const off = new OfflineAudioContext(2, len, sr);
   if (activeAcc) {
     const a = off.createBufferSource(); a.buffer = activeAcc;
     const ag = off.createGain(); ag.gain.value = +$('acc').value / 100;
+    if (tail) { ag.gain.setValueAtTime(ag.gain.value, vd); ag.gain.linearRampToValueAtTime(0, vd + 0.3); }
     a.connect(ag).connect(off.destination);
     if (accStart >= 0) a.start(accStart); else a.start(0, -accStart);
   }
-  const v = off.createBufferSource(); v.buffer = vocalBuffer;
-  const vg = off.createGain(); vg.gain.value = +$('vox').value / 100;
-  v.connect(vg).connect(off.destination);
-  v.start(0);
-  return toWav(await off.startRendering());
+  addVocalChain(off, vocalBuffer, +$('vox').value / 100, ep).start(0);
+  return guardPeak(await off.startRendering());
 }
+async function renderMix() { return toWav(await renderMixBuffer()); }
 $('dlMix').addEventListener('click', async () => {
   if (!vocalBuffer || exporting) return;
   if (shifting) { setStatus('還在轉調，等一下再下載。'); return; }
@@ -745,7 +947,7 @@ function makeStepper(id, name) {
   row.append(mk('－', -1), inp, mk('＋', 1));
 }
 $('acc').dataset.nudge = 1; $('vox').dataset.nudge = 1; $('gvol').dataset.nudge = 1; $('off').dataset.nudge = 5;
-makeStepper('gvol', '導唱音量'); makeStepper('acc', '伴奏音量'); makeStepper('vox', '人聲音量'); makeStepper('off', '對齊');
+makeStepper('gvol', '導唱音量'); makeStepper('acc', '伴奏音量'); makeStepper('vox', '人聲音量'); makeStepper('off', '對齊'); makeStepper('eamt', '回聲量'); makeStepper('elen', '回聲長度');
 function pvJump(d) {
   const dur = pvDur(); if (!dur) return false;
   const t = clamp(pvPos() + d, 0, Math.max(0, dur - 0.1));
@@ -786,12 +988,10 @@ async function renderCoverAudio(dur, sr) {
     const ag = off.createGain(); ag.gain.value = +$('acc').value / 100;
     a.connect(ag).connect(off.destination); a.start(0);
   }
-  const v = off.createBufferSource(); v.buffer = vocalBuffer;
-  const vg = off.createGain(); vg.gain.value = +$('vox').value / 100;
-  v.connect(vg).connect(off.destination);
+  const v = addVocalChain(off, vocalBuffer, +$('vox').value / 100, echoParams());
   if (accStart >= 0) { if (accStart < vocalBuffer.duration) v.start(0, accStart); }
   else v.start(-accStart);
-  return off.startRendering();
+  return guardPeak(await off.startRendering());
 }
 function sliceBuffer(buf, from, n) {
   const out = new AudioBuffer({ length: n, numberOfChannels: buf.numberOfChannels, sampleRate: buf.sampleRate });
@@ -965,7 +1165,7 @@ function stamp() { const d = new Date(); const z = (x) => String(x).padStart(2, 
 const COUNTER = (location.hostname === 'ziv1799-oss.github.io')
   ? 'https://abacus.jasoncameron.dev/%s/ozp-karaoke-recorder/practice'
   : 'https://abacus.jasoncameron.dev/%s/ozp-karaoke-recorder-test/practice';   // 本機測試不動到正式數字
-const COUNTED_KEY = 'ozp_karaoke_counted';
+const COUNT_MIN_SEC = 20;   // 錄音超過 20 秒才算一次練唱；不分裝置，每次錄音 +1
 function counterCall(op) {
   const ac = new AbortController(); const t = setTimeout(() => ac.abort(), 6000);
   return fetch(COUNTER.replace('%s', op), { credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store', signal: ac.signal })
@@ -973,9 +1173,10 @@ function counterCall(op) {
 }
 function showCount(v) { $('cnt').textContent = (typeof v === 'number' && isFinite(v)) ? v.toLocaleString('zh-TW') : '—'; }
 function loadCount() { counterCall('get').then((d) => showCount(d.value)).catch(() => showCount(null)); }
-function countPractice() {
-  try { if (localStorage.getItem(COUNTED_KEY)) return; } catch (e) { return; }
-  counterCall('hit').then((d) => { try { localStorage.setItem(COUNTED_KEY, '1'); } catch (e) {} showCount(d.value); }).catch(() => {});
+function countPractice(take) {
+  if (take === countedTake) return;      // 這一次錄音已經算過了
+  countedTake = take;
+  counterCall('hit').then((d) => showCount(d.value)).catch(() => {});
 }
 loadCount();
 

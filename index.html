@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>練唱錄音 · by OZ/P</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%8E%A4%3C/text%3E%3C/svg%3E">
-<!-- version: v6-echo -->
+<!-- version: v6.1 -->
 <style>
   :root { color-scheme: light; --ink: #2b2d42; --muted: #667085; --accent: #7c6cf0; }
   * { box-sizing: border-box; }
@@ -145,8 +145,8 @@
 
   <div class="card">
     <div class="flex">
-      <label class="file" for="gpick">選擇導唱音檔（原唱人聲，可不選）</label>
-      <input id="gpick" type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac">
+      <label class="file" for="gpick">選擇導唱音檔或影片（原唱人聲，可不選）</label>
+      <input id="gpick" type="file" accept="audio/*,video/*,.mp3,.wav,.m4a,.aac,.ogg,.flac,.mp4,.webm,.mov">
       <span id="gname" class="muted"></span>
       <button id="gclear" class="small" hidden>移除導唱</button>
     </div>
@@ -845,12 +845,42 @@ function guideChanged() {
   else { applyAcc(activeAcc, activeKey, null); ensureShift(); }
   refreshGuideUi();
 }
+async function decodeFileAudio(f) {
+  // 先走 Web Audio（Chrome 通常能直接解 MP4/WebM 裡的音軌），失敗再用 mediabunny，避免成功路徑讀兩次檔
+  try { return await getCtx().decodeAudioData(await f.arrayBuffer()); }
+  catch (e1) {
+    try {
+      const MB = await loadMediabunny();
+      const input = new MB.Input({ source: new MB.BlobSource(f), formats: MB.ALL_FORMATS });
+      const track = await input.getPrimaryAudioTrack();
+      if (!track) throw new Error('no audio track');
+      const dur = await track.computeDuration();
+      const sink = new MB.AudioBufferSink(track);
+      const parts = []; let sr = 0, ch = 0, end = 0;
+      for await (const p of sink.buffers(0, dur)) {
+        sr = p.buffer.sampleRate; ch = p.buffer.numberOfChannels;
+        parts.push(p); end = Math.max(end, p.timestamp + p.duration);
+      }
+      const n = Math.max(1, Math.ceil((end || dur) * sr));
+      const out = getCtx().createBuffer(ch || 1, n, sr || getCtx().sampleRate);
+      for (const p of parts) {
+        const o = Math.round(p.timestamp * sr);
+        for (let c = 0; c < ch; c++) {
+          const src = p.buffer.getChannelData(c), dst = out.getChannelData(c);
+          const k = Math.min(src.length, n - o);
+          if (o >= 0 && k > 0) dst.set(src.subarray(0, k), o);
+        }
+      }
+      return out;
+    } catch (e2) { throw e1; }
+  }
+}
 $('gpick').addEventListener('change', async (e) => {
   const f = e.target.files[0];
   if (!f) return;
   $('gname').textContent = '讀取中…';
   try {
-    const dec = await getCtx().decodeAudioData(await f.arrayBuffer());
+    const dec = await decodeFileAudio(f);
     // 混成單聲道：人聲用不到立體聲，轉調也比較快
     const n = dec.length, C = dec.numberOfChannels;
     const mono = getCtx().createBuffer(1, n, dec.sampleRate), m = mono.getChannelData(0);
@@ -860,7 +890,7 @@ $('gpick').addEventListener('change', async (e) => {
     $('gStatus').textContent = '導唱已載入，播放或錄音時會從耳機帶你唱，不會錄進去。';
   } catch (err) {
     $('gname').textContent = '';
-    $('gStatus').textContent = '讀不到這個導唱檔，換一個 MP3、WAV 或 M4A 試試。';
+    $('gStatus').textContent = '讀不到這個導唱檔，換一個 MP3、WAV、M4A，或有聲音的 MP4、WebM 試試。';
   }
   e.target.value = '';
   guideChanged();

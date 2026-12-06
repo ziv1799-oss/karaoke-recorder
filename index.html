@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>練唱錄音 · by OZ/P</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%8E%A4%3C/text%3E%3C/svg%3E">
-<!-- version: v6.2 -->
+<!-- version: v6.3 -->
 <style>
   :root { color-scheme: light; --ink: #2b2d42; --muted: #667085; --accent: #7c6cf0; }
   * { box-sizing: border-box; }
@@ -40,11 +40,30 @@
   .echo h2 { margin: 2px 0 2px; }
   .echo-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
   .echo-head button { margin: 0; padding: 10px 14px; }
-  .chips { display: flex; gap: 6px; margin: 8px 0 2px; }
+  .chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 8px 0 2px; }
   .chips button { flex: 1; min-width: 0; margin: 0; padding: 11px 2px; font-size: 15px; font-weight: 600; background: #f1eefe; color: #5a4fd6; box-shadow: inset 0 0 0 1.5px #d9d3fb; }
   .chips button.sel { background: #7c6cf0; color: #fff; box-shadow: none; }
   .echo.off .srow, .echo.off label.row { opacity: .5; }
   #echoPre { margin-top: 12px; }
+  .hint { font-size: 13px; color: var(--muted); margin: -2px 0 4px; }
+  /* 錄音音量表 */
+  #meterBox { margin: 8px 0 2px; }
+  .meter { height: 14px; border-radius: 999px; background: #e7e9f3; overflow: hidden; }
+  #meterBar { height: 100%; width: 0; background: #22a06b; border-radius: 999px; transition: width .05s linear; }
+  #meterBar.m-hot { background: #f0b400; } #meterBar.m-clip { background: #e0303e; }
+  #meterMsg { min-height: 1.4em; font-size: 14px; margin-top: 4px; color: var(--muted); }
+  #meterMsg.m-warn { color: #b07800; font-weight: 600; } #meterMsg.m-clip { color: #e0303e; font-weight: 700; }
+  /* 爆音修復 */
+  .clip { margin: 12px 0 4px; padding: 10px 12px; border-radius: 14px; background: #fff7ec; box-shadow: inset 0 0 0 1.5px #f6dcb3; }
+  .clip.ok { background: #effaf4; box-shadow: inset 0 0 0 1.5px #c5ebd6; }
+  #clipInfo { font-size: 15px; color: var(--ink); margin-bottom: 4px; }
+  /* 我的設定 */
+  .slot { display: flex; align-items: center; gap: 6px; margin: 8px 0; }
+  .slot .sname { flex: 1; min-width: 0; margin: 0; text-align: left; padding: 10px 12px; background: #f6f5ff; box-shadow: inset 0 0 0 1.5px #e2ddfb;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  .slot .sname small { display: block; font-size: 12px; color: var(--muted); font-weight: 400; }
+  .slot button { margin: 0; padding: 10px 12px; font-size: 15px; flex: 0 0 auto; }
+  .slot .edit { width: 42px; padding: 10px 0; background: #f1eefe; }
   #echoMixSlot > .echo { margin: 14px 0 6px; padding: 12px 0 4px; border-top: 1px dashed #d9d3fb; border-bottom: 1px dashed #d9d3fb; }
   /* 影片匯出 */
   .export { margin-top: 14px; padding-top: 12px; border-top: 1px dashed #d9d3fb; }
@@ -172,16 +191,25 @@
         <button type="button" data-p="soft">輕柔</button>
         <button type="button" data-p="ktv" class="sel">KTV</button>
         <button type="button" data-p="hall">大廳</button>
+        <button type="button" data-p="warm">溫暖</button>
+        <button type="button" data-p="studio">錄音室</button>
+        <button type="button" data-p="airy">空靈</button>
       </div>
       <label class="row" for="eamt">回聲量<b id="eamtV" class="val"></b></label>
       <input id="eamt" type="range" min="0" max="100" value="40">
       <label class="row" for="elen">回聲長度<b id="elenV" class="val"></b></label>
       <input id="elen" type="range" min="0" max="100" value="50">
+      <label class="row" for="edly">回聲快慢<b id="edlyV" class="val"></b></label>
+      <input id="edly" type="range" min="60" max="400" step="10" value="180">
+      <p class="hint">數字越小，回聲跟得越緊；越大，回聲越慢、越拉開。</p>
       <p class="muted">回聲只加在你的歌聲上，不會動到伴奏和導唱。錄音檔本身是乾淨的，錄完還能隨時再調，試聽和下載都會套用。</p>
       <label class="muted"><input type="checkbox" id="emon"> 錄音時耳機聽回聲（預設關閉）</label>
       <div id="emonBox" hidden>
         <label class="row" for="mvol">回聲監聽音量<b id="mvolV" class="val"></b></label>
         <input id="mvol" type="range" min="0" max="100" value="70">
+        <label class="row" for="mtrim">監聽延遲微調<b id="mtrimV" class="val"></b></label>
+        <input id="mtrim" type="range" min="-150" max="150" step="5" value="0">
+        <p class="hint">只影響錄音時耳機裡的回聲。覺得回聲來得太晚就往左（－），太早就往右（＋）。</p>
       </div>
       <p id="emonNote" class="muted" hidden>耳機只會聽到回聲，不會重複聽到自己；建議用有線耳機，藍牙延遲較大。回聲不會錄進檔案。</p>
     </div>
@@ -191,6 +219,10 @@
     <div class="flex">
       <button id="rec" class="primary" disabled>● 開始錄音</button>
       <button id="stop" disabled>■ 停止</button>
+    </div>
+    <div id="meterBox" hidden>
+      <div class="meter" role="meter" aria-label="麥克風音量"><div id="meterBar"></div></div>
+      <div id="meterMsg"></div>
     </div>
     <div id="status" class="status muted">先選擇一支伴奏 MV。</div>
   </div>
@@ -205,6 +237,11 @@
       <button id="pvFwd" class="step txt" aria-label="前進 5 秒">+5秒</button>
     </div>
     <div class="pvtime"><span id="pvTime">0:00 / 0:00</span></div>
+    <div id="clipBox" class="clip" hidden>
+      <div id="clipInfo"></div>
+      <label class="muted"><input type="checkbox" id="declip" checked> 🩹 爆音修復（試聽和下載都會套用）</label>
+      <p class="hint">用前後的聲音把被削平的波形補回來、去掉零星的爆音雜點，再輕輕壓住音量不再破音。爆音很嚴重的地方沒辦法完全還原；原始錄音不會被改動，隨時可以關掉。</p>
+    </div>
     <label class="row" for="acc">伴奏音量<b id="accV" class="val"></b></label>
     <input id="acc" type="range" min="0" max="150" value="70">
     <label class="row" for="vox">人聲音量<b id="voxV" class="val"></b></label>
@@ -226,6 +263,12 @@
       <a id="dlVoxEcho" class="dl" href="#" hidden>只下載人聲（含回聲）</a>
     </div>
     <a id="dlMixLink" class="dl" hidden>WAV 沒有自動下載的話，點這裡</a>
+  </div>
+  <div id="slotCard" class="card">
+    <h2>💾 我的設定</h2>
+    <p class="muted">音量、回聲、監聽、升降調等設定會自動記住，下次打開直接沿用。也可以存成三組常用設定，一鍵套用（長按名稱或按 ✏️ 可以改名）。</p>
+    <div id="slots"></div>
+    <div id="slotMsg" class="muted"></div>
   </div>
   <footer class="card foot">
     <p class="hi">💚 歡迎大家一起來練唱！</p>
@@ -316,6 +359,7 @@ function __ps(chs, sr, semis, onProg) {
 const $ = (id) => document.getElementById(id);
 const vid = $('vid'), statusEl = $('status');
 let ctx = null, accBuffer = null, vocalBlob = null, vocalBuffer = null;
+let rawVocal = null, repaired = null, repairUrl = null, liveClips = 0;   // rawVocal＝原始乾聲（不改動）；vocalBuffer＝目前試聽／下載用的人聲（原始或修復後）
 let recorder = null, micStream = null, chunks = [], recStart = 0, playOffset = 0, playOffsetSet = false;
 let mixUrl = null, voxUrl = null, vidUrl = null, recording = false;
 let srcFile = null, srcIsVideo = false, exporting = false;
@@ -556,6 +600,7 @@ $('rec').addEventListener('click', async () => {
       monEcho = echoNew(monGain, monSrc, monLat.rtl);    // 麥克風只接進回聲，沒有任何乾聲的路徑
     } catch (e) { monSrc = null; monEcho = null; if (monGain) { try { monGain.disconnect(); } catch (x) {} monGain = null; } }
   }
+  meterStart(micStream);
   const mime = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4'].find((m) => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || '';
   recorder = new MediaRecorder(micStream, mime ? { mimeType: mime, audioBitsPerSecond: 192000 } : undefined);
   recorder.ondataavailable = (ev) => { if (ev.data.size) chunks.push(ev.data); };
@@ -585,6 +630,7 @@ function stopRecording() {
   if (monEcho) { echoFree(monEcho, monSrc); monEcho = null; }
   if (monSrc) { try { monSrc.disconnect(); } catch (e) {} monSrc = null; }
   if (monGain) { try { monGain.disconnect(); } catch (e) {} monGain = null; }
+  meterStop();
   if (micStream) micStream.getTracks().forEach((t) => t.stop());
   $('stop').disabled = true;
 }
@@ -600,11 +646,13 @@ async function finishRecording() {
   const ext = vocalBlob.type.includes('mp4') ? 'm4a' : 'webm';
   $('dlVoxEcho').hidden = true;
   $('dlVox').href = voxUrl; $('dlVox').download = '人聲_' + stamp() + '.' + ext; $('dlVox').hidden = false;
+  $('dlVox').dataset.raw = voxUrl; $('dlVox').dataset.rawName = $('dlVox').download; $('dlVox').textContent = '只下載人聲（乾聲）';
   $('dlMixLink').hidden = true;
   try {
-    vocalBuffer = await getCtx().decodeAudioData(await vocalBlob.arrayBuffer());
+    rawVocal = await getCtx().decodeAudioData(await vocalBlob.arrayBuffer());
+    vocalBuffer = rawVocal;
   } catch (err) {
-    vocalBuffer = null;
+    vocalBuffer = null; rawVocal = null; repaired = null;
     setStatus('錄音解碼失敗，但可以先下載人聲檔。', 'rec');
     $('mixCard').hidden = false; placeEcho();
     return;
@@ -615,6 +663,9 @@ async function finishRecording() {
   $('off').value = clamp(est, -300, 600);
   updateLabels();
   pv.pos = 0; pvUpdateUi();
+  repaired = repairVocal(rawVocal); repairUrl = null;
+  showClipReport(repaired, liveClips);
+  applyDeclip();
   refreshExportUi();
   $('mixCard').hidden = false; placeEcho(); echoChanged();
   setStatus('錄好了！到下方按 ▶ 試聽，邊聽邊調整，滿意再下載。');
@@ -622,26 +673,34 @@ async function finishRecording() {
 }
 
 /* ---------------- 回聲（KTV 效果，只加在人聲上） ---------------- */
+// 每個風格：預設的回聲量／長度／快慢（ms），以及音色（濕聲高通、低中頻、濕聲低通、回授低通、殘響亮度、殘響長度倍率、回聲擴散、殘響預延遲）
 const ECHO_PRESETS = {
-  soft: { amt: 25, len: 30, ek: 0.35, rv: 1.0 },    // 輕柔：幾乎只有一點空間感
-  ktv:  { amt: 40, len: 50, ek: 1.0,  rv: 0.55 },   // KTV：明顯的來回回聲＋小房間殘響
-  hall: { amt: 45, len: 85, ek: 0.3,  rv: 1.2 },    // 大廳：長殘響
+  soft:   { amt: 25, len: 30, dly: 140, ek: 0.35, rv: 1.0 },                     // 輕柔：幾乎只有一點空間感
+  ktv:    { amt: 40, len: 50, dly: 180, ek: 1.0,  rv: 0.55, loopLP: 2600, dif: 0.35 },   // KTV：來回回聲＋小房間殘響（回授變暗＋擴散，比較不像結巴）
+  hall:   { amt: 45, len: 85, dly: 240, ek: 0.3,  rv: 1.2 },                     // 大廳：長殘響
+  warm:   { amt: 40, len: 45, dly: 120, ek: 0.4,  rv: 0.95, hp: 120, lowMid: 3, wetLP: 2800, loopLP: 1800, irBright: 0.4, dm: 0.8, dif: 0.3 },   // 溫暖：厚實、柔和、像板式殘響
+  studio: { amt: 30, len: 10, dly: 60,  ek: 0.12, rv: 0.9, dm: 0.45, wetLP: 6000, irBright: 0.8 },   // 錄音室：很短的房間反射，乾淨
+  airy:   { amt: 50, len: 90, dly: 320, ek: 0.4,  rv: 1.3, hp: 300, wetLP: 8000, loopLP: 5000, irBright: 1.5, dm: 1.25, dif: 0.25, pre: 0.03 },   // 空靈：明亮、長、空氣感
 };
-const echo = { on: true, preset: 'ktv', ek: 1.0, rv: 0.55 };
+const ECHO_CHAR = { hp: 200, lowMid: 0, wetLP: 4500, loopLP: 3600, irBright: 1, dm: 1, dif: 0, pre: 0 };
+const echo = { on: true, preset: 'ktv' };
+function echoChar() { return Object.assign({}, ECHO_CHAR, ECHO_PRESETS[echo.preset] || ECHO_PRESETS.ktv); }
 function echoParams() {
-  const A = +$('eamt').value / 100, L = +$('elen').value / 100;
+  const A = +$('eamt').value / 100, L = +$('elen').value / 100, ch = echoChar();
   return {
     on: echo.on && A > 0,
-    delay: 0.09 + 0.18 * L,                    // 90–270 ms（KTV 預設約 180 ms）
+    delay: +$('edly').value / 1000,            // 回聲快慢：60–400 ms（KTV 預設 180 ms）
     fb: 0.2 + 0.25 * L,                        // 回授 0.2–0.45（KTV 預設約 0.33）
-    echoLvl: A * echo.ek * 0.9,
-    revLvl: A * echo.rv * 0.8,
-    decay: Math.round((0.6 + 2.2 * L) * 5) / 5 // 殘響長度 0.6–2.8 秒，以 0.2 秒為一級
+    echoLvl: A * ch.ek * 0.9,
+    revLvl: A * ch.rv * 0.8,
+    decay: clamp(Math.round((0.6 + 2.2 * L) * ch.dm * 5) / 5, 0.2, 4),   // 殘響長度，以 0.2 秒為一級
+    hp: ch.hp, lowMid: ch.lowMid, wetLP: ch.wetLP, loopLP: ch.loopLP, bright: ch.irBright, dif: ch.dif, pre: ch.pre
   };
 }
 const irCache = {};
-function makeIR(sr, dec) {          // 產生殘響脈衝響應（固定亂數種子，預覽和下載聽起來一樣）
-  const k = sr + '_' + dec; if (irCache[k]) return irCache[k];
+function makeIR(sr, dec, bright) {  // 產生殘響脈衝響應（固定亂數種子，預覽和下載聽起來一樣）；bright 越大越亮
+  bright = bright || 1;
+  const k = sr + '_' + dec + '_' + bright; if (irCache[k]) return irCache[k];
   const pre = Math.floor(sr * 0.012), n = Math.floor(sr * dec * 1.15);
   const buf = new AudioBuffer({ length: pre + n, numberOfChannels: 2, sampleRate: sr });
   for (let ch = 0; ch < 2; ch++) {
@@ -649,54 +708,66 @@ function makeIR(sr, dec) {          // 產生殘響脈衝響應（固定亂數�
     for (let i = 0; i < n; i++) {
       seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
       const r = seed / 2147483648 - 1, t = i / sr;
-      lp += (0.65 * Math.exp(-t / 0.35) + 0.12) * (r - lp);      // 越後面越暗
+      lp += Math.min(0.95, (0.65 * Math.exp(-t / 0.35) + 0.12) * bright) * (r - lp);      // 越後面越暗
       d[pre + i] = lp * Math.exp(-6.9 * t / dec) * Math.min(1, t / 0.02);
     }
   }
   return (irCache[k] = buf);
 }
-// 回聲：200 Hz 高通 → 左右來回的多次回聲（回授內再低通）＋ 殘響 → 4.5 kHz 低通；輸出只有「濕聲」
+// 回聲：高通 → 左右來回的多次回聲（回授內低通＋全通擴散）＋ 殘響（回聲也會送一點進殘響，讓重複聲比較圓滑）
+//      → 濕聲低通 → 低中頻 → 輸出只有「濕聲」
 function makeEcho(c) {
-  const e = { c, decay: null, slot: 0 };
+  const e = { c, irKey: null, slot: 0 };
   e.input = c.createGain();
-  const hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 200; e.input.connect(hp);
-  e.dA = c.createDelay(1); e.dB = c.createDelay(1);
+  e.hp = c.createBiquadFilter(); e.hp.type = 'highpass'; e.hp.frequency.value = 200; e.input.connect(e.hp);
+  e.dA = c.createDelay(1.5); e.dB = c.createDelay(1.5);
   e.fbAB = c.createGain(); e.fbBA = c.createGain();
-  const lA = c.createBiquadFilter(), lB = c.createBiquadFilter();
-  lA.type = lB.type = 'lowpass'; lA.frequency.value = lB.frequency.value = 3600;
-  hp.connect(e.dA);
-  e.dA.connect(lA); lA.connect(e.fbAB); e.fbAB.connect(e.dB);
-  e.dB.connect(lB); lB.connect(e.fbBA); e.fbBA.connect(e.dA);
+  e.lA = c.createBiquadFilter(); e.lB = c.createBiquadFilter();
+  e.lA.type = e.lB.type = 'lowpass'; e.lA.frequency.value = e.lB.frequency.value = 3600;
+  const apA = c.createBiquadFilter(), apB = c.createBiquadFilter();
+  apA.type = apB.type = 'allpass'; apA.frequency.value = 1100; apB.frequency.value = 1700; apA.Q.value = apB.Q.value = 0.6;
+  e.hp.connect(e.dA);
+  e.dA.connect(e.lA); e.lA.connect(apA); apA.connect(e.fbAB); e.fbAB.connect(e.dB);
+  e.dB.connect(e.lB); e.lB.connect(apB); apB.connect(e.fbBA); e.fbBA.connect(e.dA);
   const pA = c.createStereoPanner(), pB = c.createStereoPanner(); pA.pan.value = -0.35; pB.pan.value = 0.35;
   e.echoLvl = c.createGain(); e.dA.connect(pA); e.dB.connect(pB); pA.connect(e.echoLvl); pB.connect(e.echoLvl);
   e.conv = [c.createConvolver(), c.createConvolver()]; e.cg = [c.createGain(), c.createGain()];
   e.cg[0].gain.value = 1; e.cg[1].gain.value = 0;
   e.revLvl = c.createGain();
-  e.conv.forEach((cv, i) => { hp.connect(cv); cv.connect(e.cg[i]); e.cg[i].connect(e.revLvl); });
-  const wetLP = c.createBiquadFilter(); wetLP.type = 'lowpass'; wetLP.frequency.value = 4500;
+  e.preD = c.createDelay(0.2);                      // 殘響預延遲（空靈用）
+  e.difG = c.createGain(); e.difG.gain.value = 0;   // 回聲 → 殘響（擴散）
+  e.hp.connect(e.preD); pA.connect(e.difG); pB.connect(e.difG); e.difG.connect(e.preD);
+  e.conv.forEach((cv, i) => { e.preD.connect(cv); cv.connect(e.cg[i]); e.cg[i].connect(e.revLvl); });
+  e.wetLP = c.createBiquadFilter(); e.wetLP.type = 'lowpass'; e.wetLP.frequency.value = 4500;
+  e.lowMid = c.createBiquadFilter(); e.lowMid.type = 'peaking'; e.lowMid.frequency.value = 280; e.lowMid.Q.value = 0.8; e.lowMid.gain.value = 0;
   e.wet = c.createGain(); e.out = c.createGain();
-  e.echoLvl.connect(wetLP); e.revLvl.connect(wetLP); wetLP.connect(e.wet); e.wet.connect(e.out);
+  e.echoLvl.connect(e.wetLP); e.revLvl.connect(e.wetLP); e.wetLP.connect(e.lowMid); e.lowMid.connect(e.wet); e.wet.connect(e.out);
   return e;
 }
-function monDelayA(target, rtl) { return rtl === undefined ? target : Math.max(0.02, target - rtl); }
+// 錄音監聽：第一個回聲提早 rtl 秒（再加上手動微調），讓「手機延遲＋回聲」落在設定的回聲時間；試聽和下載沒有 rtl
+function monTrim() { return +$('mtrim').value / 1000; }
+function monDelayA(target, rtl, trim) { return rtl === undefined ? target : Math.max(0.02, target - rtl + (trim || 0)); }
 function echoApply(e, p, smooth) {
   const c = e.c, t = c.currentTime;
   const set = (par, v, tc) => { if (smooth) par.setTargetAtTime(v, t, tc || 0.03); else par.value = v; };
   set(e.wet.gain, p.on ? 1 : 0); set(e.echoLvl.gain, p.echoLvl); set(e.revLvl.gain, p.revLvl);
   set(e.fbAB.gain, p.fb); set(e.fbBA.gain, p.fb);
-  // 錄音監聽（e.rtl 有值）：第一個回聲提早 rtl 秒，讓「手機延遲＋回聲」剛好落在預設的回聲時間；試聽和下載沒有 rtl，維持原本
-  set(e.dA.delayTime, monDelayA(p.delay, e.rtl), 0.08); set(e.dB.delayTime, p.delay, 0.08);
-  if (e.decay === p.decay) return;
+  set(e.dA.delayTime, monDelayA(p.delay, e.rtl, e.rtl === undefined ? 0 : monTrim()), 0.08); set(e.dB.delayTime, p.delay, 0.08);
+  set(e.hp.frequency, p.hp); set(e.lA.frequency, p.loopLP); set(e.lB.frequency, p.loopLP);
+  set(e.wetLP.frequency, p.wetLP); set(e.lowMid.gain, p.lowMid); set(e.difG.gain, p.dif); set(e.preD.delayTime, p.pre, 0.05);
+  const ik = p.decay + '_' + p.bright;
+  if (e.irKey === ik) return;
   const swap = () => {
-    e.decay = p.decay;
-    const ns = e.decay === null || !smooth ? e.slot : 1 - e.slot, ir = makeIR(c.sampleRate, p.decay);
+    const first = e.irKey === null;
+    e.irKey = ik;
+    const ns = first || !smooth ? e.slot : 1 - e.slot, ir = makeIR(c.sampleRate, p.decay, p.bright);
     e.conv[ns].buffer = ir;
     if (ns !== e.slot) {
       e.cg[ns].gain.setTargetAtTime(1, c.currentTime, 0.03); e.cg[e.slot].gain.setTargetAtTime(0, c.currentTime, 0.03);
       e.slot = ns;
     }
   };
-  if (!smooth || e.decay === null) swap();            // 第一次、或下載時：直接設定
+  if (!smooth || e.irKey === null) swap();            // 第一次、或下載時：直接設定
   else { clearTimeout(e.irTimer); e.irTimer = setTimeout(swap, 150); }   // 拉滑桿時等停下來再換殘響
 }
 const echoLive = new Set();   // 正在播放／監聽的回聲，滑桿一動就同步更新
@@ -731,6 +802,8 @@ function pvEchoReset() {      // 暫停、跳轉或重播時，清掉舊的回�
 function echoChanged() {
   const p = echoParams();
   $('eamtV').textContent = $('eamt').value + '%'; $('elenV').textContent = $('elen').value + '%';
+  $('edlyV').textContent = $('edly').value + ' ms';
+  const tr = +$('mtrim').value; $('mtrimV').textContent = (tr > 0 ? '+' : tr < 0 ? '−' : '') + Math.abs(tr) + ' ms';
   $('echoToggle').textContent = '回聲：' + (echo.on ? '開' : '關');
   $('echoToggle').classList.toggle('on', echo.on); $('echoToggle').setAttribute('aria-pressed', echo.on);
   $('echoBox').classList.toggle('off', !echo.on);
@@ -740,17 +813,18 @@ function echoChanged() {
 }
 function echoSetPreset(name) {
   if (name === 'off') { echo.on = false; echoChanged(); return; }
-  const pr = ECHO_PRESETS[name]; echo.on = true; echo.preset = name; echo.ek = pr.ek; echo.rv = pr.rv;
-  $('eamt').value = pr.amt; $('elen').value = pr.len; echoChanged();
+  const pr = ECHO_PRESETS[name]; if (!pr) return; echo.on = true; echo.preset = name;
+  $('eamt').value = pr.amt; $('elen').value = pr.len; $('edly').value = pr.dly; echoChanged(); saveSoon();
 }
 document.querySelectorAll('#echoChips button').forEach((b) => b.addEventListener('click', () => echoSetPreset(b.dataset.p)));
 $('echoToggle').addEventListener('click', () => {
   echo.on = !echo.on;
   if (echo.on && +$('eamt').value === 0) $('eamt').value = ECHO_PRESETS[echo.preset].amt;
-  echoChanged();
+  echoChanged(); saveSoon();
 });
-['eamt', 'elen'].forEach((id) => $(id).addEventListener('input', () => { if (!echo.on) echo.on = true; echoChanged(); }));
-$('eamt').dataset.nudge = 5; $('elen').dataset.nudge = 5;
+['eamt', 'elen', 'edly'].forEach((id) => $(id).addEventListener('input', () => { if (!echo.on) echo.on = true; echoChanged(); }));
+$('mtrim').addEventListener('input', echoChanged);
+$('eamt').dataset.nudge = 5; $('elen').dataset.nudge = 5; $('edly').dataset.nudge = 10; $('mtrim').dataset.nudge = 5;
 function placeEcho() {         // 錄音前放在錄音區；錄完放進試聽區、人聲音量下方
   const inMix = !!vocalBuffer && !recording && !$('mixCard').hidden;
   const slot = inMix ? $('echoMixSlot') : $('echoPre');
@@ -759,7 +833,7 @@ function placeEcho() {         // 錄音前放在錄音區；錄完放進試聽�
 }
 function emonUi() {
   const ec = $('ec').checked, on = $('emon').checked && !ec;
-  $('emon').disabled = ec; $('mvol').disabled = ec;
+  $('emon').disabled = ec; $('mvol').disabled = ec; $('mtrim').disabled = ec;
   $('emonNote').hidden = !on; $('emonBox').hidden = !on;
   $('mvolV').textContent = $('mvol').value + '%';
 }
@@ -782,7 +856,7 @@ function guardPeak(buf) {       // 疊上回聲後可能爆音：峰值超過 0.
   if (pk > 0.98) { const g = 0.98 / pk; for (let c = 0; c < buf.numberOfChannels; c++) { const d = buf.getChannelData(c); for (let i = 0; i < d.length; i++) d[i] *= g; } }
   return buf;
 }
-function echoTail(ep) { return ep.on ? Math.min(3, ep.decay + 0.4) : 0; }
+function echoTail(ep) { return ep.on ? Math.min(4.6, ep.decay + 0.4 + (ep.pre || 0)) : 0; }
 async function renderVocalEcho() {
   const ep = echoParams(), sr = 44100;
   const off = new OfflineAudioContext(2, Math.ceil((vocalBuffer.duration + echoTail(ep)) * sr), sr);
@@ -1018,7 +1092,7 @@ function makeStepper(id, name) {
   row.append(mk('－', -1), inp, mk('＋', 1));
 }
 $('acc').dataset.nudge = 1; $('vox').dataset.nudge = 1; $('gvol').dataset.nudge = 1; $('mvol').dataset.nudge = 5; $('off').dataset.nudge = 5;
-makeStepper('gvol', '導唱音量'); makeStepper('mvol', '回聲監聽音量'); makeStepper('acc', '伴奏音量'); makeStepper('vox', '人聲音量'); makeStepper('off', '對齊'); makeStepper('eamt', '回聲量'); makeStepper('elen', '回聲長度');
+makeStepper('gvol', '導唱音量'); makeStepper('mvol', '回聲監聽音量'); makeStepper('acc', '伴奏音量'); makeStepper('vox', '人聲音量'); makeStepper('off', '對齊'); makeStepper('eamt', '回聲量'); makeStepper('elen', '回聲長度'); makeStepper('edly', '回聲快慢'); makeStepper('mtrim', '監聽延遲微調');
 function pvJump(d) {
   const dur = pvDur(); if (!dur) return false;
   const t = clamp(pvPos() + d, 0, Math.max(0, dur - 0.1));
@@ -1274,6 +1348,258 @@ mascot.querySelector('img').addEventListener('click', () => {
 mascot.addEventListener('animationend', () => mascot.classList.remove('bounce'));
 mascotUpdate(); setTimeout(() => { if (!mascot.classList.contains('away')) sayBubble(cheers[0]); }, 600);
 setTimeout(mascotUpdate, 4600);
+
+/* ---------------- 錄音音量表（偵測爆音） ---------------- */
+var meter = null;
+function meterStart(stream) {
+  meterStop(); liveClips = 0;
+  try {
+    const c = getCtx(), src = c.createMediaStreamSource(stream), an = c.createAnalyser();
+    an.fftSize = 2048; src.connect(an);              // 只接到分析器，不會送到耳機，也不會錄進去
+    meter = { src, an, buf: new Float32Array(an.fftSize), level: 0, lastClip: -1e9, lastHot: -1e9, inClip: false, peak: 0 };
+    meter.timer = setInterval(meterTick, 40);
+    $('meterBox').hidden = false; $('meterBar').style.width = '0%'; $('meterMsg').textContent = ''; $('meterMsg').className = '';
+  } catch (e) { meter = null; }
+}
+function meterTick() {
+  if (!meter) return;
+  const d = meter.buf; meter.an.getFloatTimeDomainData(d);
+  let pk = 0, hits = 0;
+  for (let i = 0; i < d.length; i++) { const a = d[i] < 0 ? -d[i] : d[i]; if (a > pk) pk = a; if (a >= 0.985) hits++; }
+  const now = performance.now();
+  meter.peak = Math.max(meter.peak, pk);
+  if (hits) { if (!meter.inClip && now - meter.lastClip > 300) liveClips++; meter.inClip = true; meter.lastClip = now; } else meter.inClip = false;
+  if (pk >= 0.7) meter.lastHot = now;
+  meter.level = Math.max(pk, meter.level * 0.85);
+  const db = meter.level > 0 ? 20 * Math.log10(meter.level) : -60;
+  const bar = $('meterBar'), msg = $('meterMsg');
+  bar.style.width = clamp((db + 48) / 48 * 100, 0, 100).toFixed(1) + '%';
+  const clipNow = now - meter.lastClip < 2500, hot = now - meter.lastHot < 800;
+  bar.className = clipNow && now - meter.lastClip < 600 ? 'm-clip' : (hot || meter.level >= 0.7 ? 'm-hot' : '');
+  if (clipNow) { msg.textContent = '⚠️ 爆音了，麥克風離遠一點或小聲一點'; msg.className = 'm-clip'; }
+  else if (hot) { msg.textContent = '音量快到上限了'; msg.className = 'm-warn'; }
+  else { msg.textContent = ''; msg.className = ''; }
+}
+function meterStop() {
+  if (!meter) return;
+  clearInterval(meter.timer);
+  try { meter.src.disconnect(); } catch (e) {}
+  meter = null; $('meterBox').hidden = true;
+}
+
+/* ---------------- 爆音偵測與修復（不改動原始錄音） ---------------- */
+const CLIP_LV = 0.98;
+// 找出被削平的片段：接近 ±1.0 的樣本，或連續一樣的「平頂」樣本
+function findClips(d) {
+  const n = d.length, segs = [];
+  const flatAt = (i) => i > 0 && (d[i] > 0.25 || d[i] < -0.25) && Math.abs(d[i] - d[i - 1]) < 1e-7;
+  for (let i = 0; i < n; i++) {
+    const a = d[i] < 0 ? -d[i] : d[i];
+    let hit = a >= CLIP_LV;
+    if (!hit && a > 0.25 && i + 3 < n && Math.abs(d[i + 1] - d[i]) < 1e-7 && Math.abs(d[i + 2] - d[i]) < 1e-7 && Math.abs(d[i + 3] - d[i]) < 1e-7) hit = true;
+    if (!hit) continue;
+    let e = i + 1;
+    while (e < n && (Math.abs(d[e]) >= CLIP_LV || flatAt(e)) && Math.sign(d[e]) === Math.sign(d[i])) e++;
+    const last = segs[segs.length - 1];
+    if (last && i - last[1] <= 2 && Math.sign(d[last[0]]) === Math.sign(d[i])) last[1] = e; else segs.push([i, e]);
+    i = e - 1;
+  }
+  return segs;
+}
+// 用片段前後的斜率做三次（Hermite）內插，把削平的波形補回來
+function repairSeg(d, s, e) {
+  const n = d.length, L = e - s, T = L + 1;
+  const p0 = s > 0 ? d[s - 1] : 0, p1 = e < n ? d[e] : 0;
+  const m0 = s > 1 ? d[s - 1] - d[s - 2] : 0, m1 = e + 1 < n ? d[e + 1] - d[e] : 0;
+  for (let k = 1; k <= L; k++) {
+    const t = k / T, t2 = t * t, t3 = t2 * t;
+    let y = (2 * t3 - 3 * t2 + 1) * p0 + (t3 - 2 * t2 + t) * T * m0 + (-2 * t3 + 3 * t2) * p1 + (t3 - t2) * T * m1;
+    const o = d[s + k - 1];
+    if (Math.sign(y) !== Math.sign(o) || Math.abs(y) < Math.abs(o)) y = o;   // 補回來的只會比被削平的更高，不會更低
+    d[s + k - 1] = clamp(y, -2, 2);
+  }
+}
+// 零星的爆音雜點：比附近大很多、又只有一兩個樣本的尖刺，用前後樣本內插取代
+function declick(d) {
+  const n = d.length, W = 32; if (n < 2 * W + 8) return 0;
+  const sd = new Float32Array(n);
+  for (let i = 1; i < n - 1; i++) { const v = d[i] - (d[i - 1] + d[i + 1]) / 2; sd[i] = v < 0 ? -v : v; }
+  const cs = new Float64Array(n + 1); for (let i = 0; i < n; i++) cs[i + 1] = cs[i] + sd[i];
+  let cnt = 0;
+  for (let i = W + 2; i < n - W - 2; i++) {
+    const v = sd[i]; if (v < 0.2) continue;
+    if (v < sd[i - 1] || v < sd[i + 1] || v < sd[i - 2] || v < sd[i + 2]) continue;
+    const around = (cs[i + W + 1] - cs[i - W] - (cs[i + 3] - cs[i - 2])) / (2 * W - 4);
+    if (v < 10 * around) continue;
+    d[i] = (-d[i - 2] + 4 * d[i - 1] + 4 * d[i + 1] - d[i + 2]) / 6;
+    cnt++; i += 2;
+  }
+  return cnt;
+}
+// 輕柔限幅：只在超過上限的地方，提早約 1.5 ms 慢慢壓下、80 ms 慢慢放開，最後保證低於 0.98
+function softLimit(d, sr, ceil) {
+  ceil = ceil || 0.97;
+  const n = d.length; let pk = 0;
+  for (let i = 0; i < n; i++) { const a = d[i] < 0 ? -d[i] : d[i]; if (a > pk) pk = a; }
+  if (pk <= ceil) return;
+  const g = new Float32Array(n);
+  for (let i = 0; i < n; i++) { const a = d[i] < 0 ? -d[i] : d[i]; g[i] = a > ceil ? ceil / a : 1; }
+  const att = 1 - Math.exp(-1 / (sr * 0.0015 / 3)), rel = 1 - Math.exp(-1 / (sr * 0.08));
+  let cur = 1; for (let i = n - 1; i >= 0; i--) { cur = Math.min(g[i], cur + (1 - cur) * att); g[i] = cur; }
+  cur = 1; for (let i = 0; i < n; i++) { cur = Math.min(g[i], cur + (1 - cur) * rel); g[i] = cur; }
+  for (let i = 0; i < n; i++) d[i] = clamp(d[i] * g[i], -0.98, 0.98);
+}
+function declipChannel(src, sr) {   // 回傳新的陣列，原始資料不動
+  const d = new Float32Array(src); const segs = findClips(d);
+  for (const [s, e] of segs) repairSeg(d, s, e);
+  const clicks = declick(d);
+  return { d, segs, clicks };
+}
+function repairVocal(buf) {
+  if (!buf) return null;
+  const sr = buf.sampleRate, C = buf.numberOfChannels;
+  const out = new AudioBuffer({ length: buf.length, numberOfChannels: C, sampleRate: sr });
+  const segAll = []; let clicks = 0, clipSamples = 0;
+  for (let c = 0; c < C; c++) {
+    const r = declipChannel(buf.getChannelData(c), sr);
+    if (r.segs.length || r.clicks) softLimit(r.d, sr);
+    out.copyToChannel(r.d, c);
+    clicks = Math.max(clicks, r.clicks);
+    for (const [s, e] of r.segs) { segAll.push([s / sr, e / sr]); clipSamples += e - s; }
+  }
+  // 相隔不到 0.25 秒的算同一處（一整段連續爆音只算一處，記下開始時間）
+  segAll.sort((a, b) => a[0] - b[0]); const regions = [];
+  for (const sg of segAll) { const l = regions[regions.length - 1]; if (l && sg[0] - l[1] <= 0.25) l[1] = Math.max(l[1], sg[1]); else regions.push([sg[0], sg[1]]); }
+  const events = regions.map((x) => x[0]);
+  return { buf: out, events, clicks, clipSamples, active: events.length > 0 || clicks > 0 };
+}
+function showClipReport(r, live) {
+  const box = $('clipBox'), info = $('clipInfo');
+  box.hidden = !r;
+  if (!r) return;
+  const n = Math.max(r.events.length, live || 0);
+  if (n || r.clicks) {
+    const ts = [...new Set(r.events.map(fmt))], times = ts.slice(0, 6).join('、') + (ts.length > 6 ? '…' : '');
+    let t = '';
+    if (n) t += '⚠️ 偵測到約 ' + n + ' 處爆音' + (times ? '（大約在 ' + times + '）' : '') + '。';
+    if (r.clicks) t += (t ? '另有 ' : '⚠️ 偵測到 ') + r.clicks + ' 個爆音雜點。';
+    if (!r.active) t += '錄音壓縮後波形已不明顯，修復能幫的有限。';
+    info.textContent = t; box.classList.remove('ok');
+  } else { info.textContent = '👍 沒有偵測到爆音。'; box.classList.add('ok'); }
+}
+function applyDeclip() {
+  if (!rawVocal) return;
+  const use = $('declip').checked && repaired && repaired.active;
+  const next = use ? repaired.buf : rawVocal;
+  const changed = vocalBuffer !== next;
+  vocalBuffer = next;
+  const a = $('dlVox');
+  if (use) {
+    if (!repairUrl) repairUrl = URL.createObjectURL(toWav(repaired.buf));
+    a.href = repairUrl; a.download = '人聲_已修復_' + stamp() + '.wav'; a.textContent = '只下載人聲（乾聲・已修復爆音）';
+  } else if (a.dataset.raw) { a.href = a.dataset.raw; a.download = a.dataset.rawName; a.textContent = '只下載人聲（乾聲）'; }
+  if (changed && pv.playing) pvStart(pvPos());
+}
+$('declip').addEventListener('change', applyDeclip);
+
+/* ---------------- 設定記憶（自動儲存＋三組自訂） ---------------- */
+var SET_KEY = 'ozp-karaoke-settings-v1', SLOT_KEY = 'ozp-karaoke-slots-v1', restoring = false, saveTimer = null;
+var SET_RANGES = ['acc', 'vox', 'gvol', 'eamt', 'elen', 'edly', 'mvol', 'mtrim'], SET_CHECKS = ['ec', 'emon', 'declip'];
+function lsGet(k) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
+function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+function collectSettings() {
+  const o = { v: 1 };
+  SET_RANGES.forEach((id) => { o[id] = +$(id).value; });
+  SET_CHECKS.forEach((id) => { o[id] = $(id).checked; });
+  o.echoOn = echo.on; o.preset = echo.preset; o.key = key;
+  return o;
+}
+function applySettings(o) {
+  if (!o || typeof o !== 'object' || Array.isArray(o)) return false;
+  restoring = true;
+  try {
+    if (typeof o.preset === 'string' && ECHO_PRESETS[o.preset]) echo.preset = o.preset;
+    SET_RANGES.forEach((id) => { const v = Number(o[id]); if (o[id] !== null && o[id] !== '' && Number.isFinite(v)) { const el = $(id); el.value = clamp(v, +el.min, +el.max); } });
+    SET_CHECKS.forEach((id) => { if (typeof o[id] === 'boolean') $(id).checked = o[id]; });
+    if ($('ec').checked) $('emon').checked = false;
+    if (typeof o.echoOn === 'boolean') echo.on = o.echoOn;
+    const k = Number(o.key);
+    if (o.key !== undefined && o.key !== null && Number.isFinite(k) && !recording && Math.round(k) !== key) setKey(Math.round(k));
+    updateLabels(); emonUi(); echoChanged();
+    if (ctx) {      // 還沒有聲音時不建立 AudioContext（避免瀏覽器自動播放限制的警告）
+      const t = ctx.currentTime;
+      if (accGain) accGain.gain.setTargetAtTime(+$('acc').value / 100, t, 0.02);
+      if (voxGain) voxGain.gain.setTargetAtTime(+$('vox').value / 100, t, 0.02);
+      if (monGain) monGain.gain.setTargetAtTime(monLevel(), t, 0.02);
+      setGuideLevels();
+    }
+    applyDeclip();
+  } finally { restoring = false; }
+  return true;
+}
+function saveNow() { if (!restoring) lsSet(SET_KEY, collectSettings()); }
+function saveSoon() { if (restoring) return; clearTimeout(saveTimer); saveTimer = setTimeout(() => { saveTimer = null; saveNow(); }, 250); }
+['input', 'change'].forEach((ev) => document.addEventListener(ev, (e) => { if (e.target && e.target.id !== 'pvSeek') saveSoon(); }));
+['keyUp', 'keyDown', 'keyReset', 'guideToggle'].forEach((id) => $(id).addEventListener('click', saveSoon));
+window.addEventListener('pagehide', () => { if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; saveNow(); } });
+
+function slotsLoad() {
+  const a = lsGet(SLOT_KEY), out = [];
+  for (let i = 0; i < 3; i++) {
+    const x = Array.isArray(a) ? a[i] : null;
+    const name = x && typeof x.name === 'string' && x.name.trim() ? x.name.trim().slice(0, 16) : '我的設定 ' + (i + 1);
+    out.push({ name, data: x && x.data && typeof x.data === 'object' && !Array.isArray(x.data) ? x.data : null, at: x && x.at ? x.at : null });
+  }
+  return out;
+}
+function slotsSave(sl) { return lsSet(SLOT_KEY, sl); }
+function slotMsg(t) { $('slotMsg').textContent = t; clearTimeout(slotMsg.t); slotMsg.t = setTimeout(() => { $('slotMsg').textContent = ''; }, 4000); }
+function slotRename(i) {
+  const sl = slotsLoad();
+  const v = prompt('幫「' + sl[i].name + '」取個新名字（最多 16 個字）', sl[i].name);
+  if (v === null) return;
+  sl[i].name = v.trim().slice(0, 16) || '我的設定 ' + (i + 1);
+  slotsSave(sl); slotsRender(); slotMsg('已改名為「' + sl[i].name + '」。');
+}
+function slotStore(i) {
+  const sl = slotsLoad();
+  if (sl[i].data && !confirm('「' + sl[i].name + '」已經有存設定，要覆蓋嗎？')) return;
+  sl[i].data = collectSettings(); sl[i].at = Date.now();
+  if (slotsSave(sl)) slotMsg('已把目前的設定存到「' + sl[i].name + '」。'); else slotMsg('儲存失敗：瀏覽器不允許儲存資料（可能是無痕模式）。');
+  slotsRender();
+}
+function slotApply(i) {
+  const sl = slotsLoad();
+  if (!sl[i].data) { slotMsg('「' + sl[i].name + '」還沒有存設定。'); return; }
+  if (applySettings(sl[i].data)) { saveNow(); slotMsg('已套用「' + sl[i].name + '」。'); }
+  else slotMsg('這組設定讀不到，請重新儲存一次。');
+}
+function slotsRender() {
+  const sl = slotsLoad(), box = $('slots'); box.textContent = '';
+  sl.forEach((s, i) => {
+    const row = document.createElement('div'); row.className = 'slot';
+    const nm = document.createElement('button'); nm.type = 'button'; nm.className = 'sname'; nm.id = 'slotName' + (i + 1);
+    nm.textContent = s.name; const sm = document.createElement('small');
+    sm.textContent = s.data ? '已儲存' + (s.at ? '・' + new Date(s.at).toLocaleDateString('zh-TW', { month: 'numeric', day: 'numeric' }) : '') : '尚未儲存';
+    nm.appendChild(sm);
+    let lp = null;
+    nm.addEventListener('pointerdown', () => { clearTimeout(lp); lp = setTimeout(() => { lp = 'done'; slotRename(i); }, 550); });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) => nm.addEventListener(ev, () => { if (lp !== 'done') clearTimeout(lp); }));
+    nm.addEventListener('click', () => { if (lp === 'done') { lp = null; return; } slotMsg('長按名稱或按 ✏️ 可以改名；按「套用」載入這組設定。'); });
+    nm.addEventListener('contextmenu', (e) => e.preventDefault());
+    const ed = document.createElement('button'); ed.type = 'button'; ed.className = 'edit'; ed.id = 'slotEdit' + (i + 1); ed.textContent = '✏️'; ed.setAttribute('aria-label', '重新命名' + s.name);
+    ed.addEventListener('click', () => slotRename(i));
+    const sv = document.createElement('button'); sv.type = 'button'; sv.id = 'slotSave' + (i + 1); sv.textContent = '儲存'; sv.addEventListener('click', () => slotStore(i));
+    const ap = document.createElement('button'); ap.type = 'button'; ap.className = 'ok'; ap.id = 'slotApply' + (i + 1); ap.textContent = '套用'; ap.disabled = !s.data; ap.addEventListener('click', () => slotApply(i));
+    row.append(nm, ed, sv, ap); box.appendChild(row);
+  });
+}
+slotsRender();
+(function restoreSettings() {
+  const o = lsGet(SET_KEY);
+  if (o && !applySettings(o)) { try { localStorage.removeItem(SET_KEY); } catch (e) {} }
+  if (!o) { try { if (localStorage.getItem(SET_KEY)) localStorage.removeItem(SET_KEY); } catch (e) {} }
+})();
 </script>
 </body>
 </html>

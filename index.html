@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>練唱錄音 · by OZ/P</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%8E%A4%3C/text%3E%3C/svg%3E">
-<!-- version: v6.4 (261206v6.4) -->
+<!-- version: v6.5 (261207v6.5) -->
 <style>
   :root { color-scheme: light; --ink: #2b2d42; --muted: #667085; --accent: #7c6cf0; }
   * { box-sizing: border-box; }
@@ -59,7 +59,13 @@
   .prow { display: flex; align-items: center; gap: 8px; padding: 4px 10px 6px; color: #c9d6ff; font-size: 13px; font-variant-numeric: tabular-nums; }
   .prow #pHint { flex: 1; min-width: 0; color: #8fa3d6; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .prow #pScore { color: #ffd54a; font-weight: 700; }
+  .prow #pTier { font-size: 15px; line-height: 1; }
   .prow button { margin: 0; padding: 5px 10px; font-size: 13px; background: #ef4d5a; color: #fff; border-radius: 9px; }
+  .chips.j3 { grid-template-columns: repeat(3, 1fr); margin: 6px 0 2px; }
+  .chips.j3 button { font-size: 14px; padding: 9px 2px; }
+  #pScoreRes { line-height: 1.55; }
+  #pScoreRes .pmsg { margin-top: 2px; }
+  #pScoreRes .pbest { margin-top: 2px; color: #b45309; font-weight: 600; }
   #meterMsg.m-warn { color: #b07800; font-weight: 600; } #meterMsg.m-clip { color: #e0303e; font-weight: 700; }
   /* 爆音修復 */
   .clip { margin: 12px 0 4px; padding: 10px 12px; border-radius: 14px; background: #fff7ec; box-shadow: inset 0 0 0 1.5px #f6dcb3; }
@@ -185,6 +191,13 @@
     <input id="gvol" type="range" min="0" max="100" value="60">
     <p class="muted">建議戴耳機，導唱才不會被麥克風錄進去。沒戴耳機的話，請勾選上面的「開啟回音消除」。</p>
     <label class="muted"><input type="checkbox" id="pshow" checked> 顯示音準動態（影片下方的 KTV 音準線；有導唱時會出現目標音條和分數）</label>
+    <div class="muted" style="margin:10px 0 2px">音準判定</div>
+    <div class="chips j3" id="judgeChips" role="group" aria-label="音準判定">
+      <button type="button" data-j="loose" class="sel">寬鬆</button>
+      <button type="button" data-j="std">標準</button>
+      <button type="button" data-j="strict">嚴格</button>
+    </div>
+    <p class="hint">寬鬆比較像一般 KTV，差一點也給分；標準是差 1 個半音內才算；嚴格只算非常準的時候。高低八度都算對。</p>
   </div>
 
   <video id="vid" playsinline></video>
@@ -195,7 +208,7 @@
     </div>
     <div id="pitchBox" hidden>
       <canvas id="pitchCv" aria-label="音準動態"></canvas>
-      <div class="prow"><span id="pTime">00:00 / 00:00</span><span id="pHint"></span><span id="pScore" hidden>音準 —</span><button id="stop2" type="button" hidden>■ 停止</button></div>
+      <div class="prow"><span id="pTime">00:00 / 00:00</span><span id="pHint"></span><span id="pTier" hidden></span><span id="pScore" hidden>音準 —</span><button id="stop2" type="button" hidden>■ 停止</button></div>
     </div>
   </div>
 
@@ -292,7 +305,7 @@
     <p>🎵 伴奏請自行準備。</p>
     <div id="countLine" class="count">🎤 已累計練唱 <b id="cnt">…</b> 次</div>
     <div class="credit">Made with <span class="heart">♥</span> by <b>OZ/P</b></div>
-    <div class="ver" style="margin-top:6px;font-size:12px;opacity:.55;letter-spacing:.5px">版本 261206v6.4</div>
+    <div class="ver" style="margin-top:6px;font-size:12px;opacity:.55;letter-spacing:.5px">版本 261207v6.5</div>
   </footer>
 </main>
 <div id="mascot" class="away">
@@ -1023,7 +1036,7 @@ $('gpick').addEventListener('change', async (e) => {
     const mono = getCtx().createBuffer(1, n, dec.sampleRate), m = mono.getChannelData(0);
     for (let c = 0; c < C; c++) { const x = dec.getChannelData(c); for (let i = 0; i < n; i++) m[i] += x[i] / C; }
     guideBuffer = mono; guideOn = true;
-    $('gname').textContent = f.name;
+    $('gname').textContent = f.name; P.guideName = f.name;
     $('gStatus').textContent = '導唱已載入，播放或錄音時會從耳機帶你唱，不會錄進去。';
   } catch (err) {
     $('gname').textContent = '';
@@ -1033,7 +1046,7 @@ $('gpick').addEventListener('change', async (e) => {
   guideChanged();
 });
 $('gclear').addEventListener('click', () => {
-  guideBuffer = null; guideOn = false; $('gname').textContent = ''; $('pvGuide').checked = false;
+  guideBuffer = null; guideOn = false; P.guideName = ''; $('gname').textContent = ''; $('pvGuide').checked = false;
   $('gStatus').textContent = '導唱已移除。';
   guideChanged();
 });
@@ -1591,23 +1604,77 @@ function pitchAnalyze(x, sr, hop, prog) {
   return { m: smoothTrack(m), hop, t0: W / 2 / sr };
 }
 function foldDiff(a, b) { return ((a - b) % 12 + 18) % 12 - 6; }   // 八度摺疊後的半音差（−6 ~ +6）
-// 分數：目標音有聲的時間裡，使用者在 ±1 半音內（八度不同也算）的比例
-function pitchScore(targets, tr, userAt, hop, from, to) {   // from/to：只算這段時間（例如錄音只錄了前半首）
+const JUDGE = {
+  loose:  { full: 1.5, zero: 3,   taper: true  },   // 寬鬆：1.5 內滿分，線性降到 3
+  std:    { full: 1,   zero: 1,   taper: false },   // 標準：±1 半音，沒有遞減（舊規則）
+  strict: { full: 0.5, zero: 0.5, taper: false }    // 嚴格：±0.5 半音，沒有遞減
+};
+const PITCH_MIN_NOTE = 0.12, PITCH_ONSET = 0.08, PITCH_WIN = 0.15;   // 略過短音／起音；前後 150 ms 都算
+const BEST_KEY = 'ozp-karaoke-best-v1';
+const PITCH_TIERS = [
+  { min: 90, id: 's90', emoji: '🏆', lines: ['完美！你根本是原唱本人吧', '太準了，這就是金牌水準', '幾乎沒有失手，唱得超漂亮'] },
+  { min: 80, id: 's80', emoji: '🌟', lines: ['超穩！KTV 全場安靜聽你唱', '音準很穩，聽起來很舒服', '這穩定度已經很會唱了'] },
+  { min: 70, id: 's70', emoji: '🎉', lines: ['唱得很好，再練幾次就能挑戰高分', '整體很到位，再對齊一點會更漂亮', '狀態很好，已經很有舞台感了'] },
+  { min: 60, id: 's60', emoji: '👍', lines: ['不錯喔，抓到感覺了', '有在調子上，再熟一點會更準', '方向對了，再唱一次會更穩'] },
+  { min: 40, id: 's40', emoji: '💪', lines: ['越來越好了，多聽幾次導唱會更準', '旋律有跟上，再對齊音高就會上來', '先抓旋律，多跟幾次導唱就會更準'] },
+  { min: 0,  id: 's0',  emoji: '🌱', lines: ['每個歌手都是這樣開始的，再來一次！', '先熟悉旋律，再唱就會準很多', '沒關係，多唱幾次就會找到位置'] }
+];
+function judgeMode() { return (P && (P.judge === 'strict' || P.judge === 'std')) ? P.judge : 'loose'; }
+function pitchCredit(diff, mode) {   // 八度摺疊後的半音差 → 0～1 分
+  const d = Math.abs(diff), r = JUDGE[mode] || JUDGE.loose;
+  if (d <= r.full) return 1;
+  if (!r.taper || d >= r.zero) return 0;
+  return (r.zero - d) / (r.zero - r.full);
+}
+function bestCreditAt(tm, t, userAt, mode, hop) {   // 在 t ±150 ms 內找最接近的音高
+  hop = hop || 0.01; let best = 0;
+  for (let dt = -PITCH_WIN; dt <= PITCH_WIN + 1e-9; dt += hop) {
+    const u = userAt(t + dt); if (!u) continue;
+    const c = pitchCredit(foldDiff(u, tm), mode);
+    if (c > best) { best = c; if (best >= 1) break; }
+  }
+  return best;
+}
+// 分數：略過 120 ms 以下的短音和每個音開頭 80 ms；±150 ms 內對上就算；寬鬆模式用部分給分
+function pitchScore(targets, tr, userAt, hop, from, to, mode) {   // from/to：只算這段時間（例如錄音只錄了前半首）
   hop = hop || 0.01; from = from == null ? -Infinity : from; to = to == null ? Infinity : to;
+  mode = mode || judgeMode();
   let tot = 0, hit = 0; const hits = [];
   for (const g of targets) {
-    if (g.e <= from || g.s >= to) continue;
+    if (g.e - g.s < PITCH_MIN_NOTE) continue;
+    const gs = g.s + PITCH_ONSET, ge = g.e;
+    if (ge <= from || gs >= to) continue;
     const tm = g.m + tr;
-    for (let t = Math.max(g.s, from); t < Math.min(g.e, to); t += hop) {
-      tot += hop; const u = userAt(t);
-      if (u && Math.abs(foldDiff(u, tm)) <= 1) { hit += hop; const l = hits[hits.length - 1]; if (l && l.m === tm && t - l.e <= hop * 1.5) l.e = t + hop; else hits.push({ s: t, e: t + hop, m: tm }); }
+    for (let t = Math.max(gs, from); t < Math.min(ge, to); t += hop) {
+      tot += hop;
+      const c = bestCreditAt(tm, t, userAt, mode, hop);
+      if (c > 0) {
+        hit += hop * c;
+        if (c >= 0.5) { const l = hits[hits.length - 1]; if (l && l.m === tm && t - l.e <= hop * 1.5) l.e = t + hop; else hits.push({ s: t, e: t + hop, m: tm }); }
+      }
     }
   }
-  return { pct: tot ? hit / tot * 100 : null, hits };
+  return { pct: tot ? hit / tot * 100 : null, hits, tot, hit };
+}
+function pitchTier(pct) { for (const t of PITCH_TIERS) if (pct >= t.min) return t; return PITCH_TIERS[PITCH_TIERS.length - 1]; }
+function songBestKey() {
+  const name = (P.guideName || ($('gname') && $('gname').textContent) || '').trim();
+  if (!name || name === '讀取中…') return '';
+  const dur = guideBuffer ? guideBuffer.duration.toFixed(1) : '0';
+  return name + '|' + dur + '|' + judgeMode();
+}
+function readBest(k) { const o = lsGet(BEST_KEY) || {}; const v = o[k]; return typeof v === 'number' && isFinite(v) ? v : null; }
+function writeBest(k, pct) { const o = lsGet(BEST_KEY) || {}; o[k] = +pct.toFixed(2); lsSet(BEST_KEY, o); }
+function setJudge(m) {
+  P.judge = (m === 'strict' || m === 'std') ? m : 'loose';
+  document.querySelectorAll('#judgeChips button').forEach((b) => b.classList.toggle('sel', b.dataset.j === P.judge));
+  if (P.take) pitchTakeScore();
+  else if (recording) pitchRescoreLive();
+  pitchKick();
 }
 
-var P = { guideMixed: false, guideSrc: '', targets: null, job: 0, analysing: false, prog: 0, guideMs: 0, hist: [], hits: [], hit: 0, tot: 0, lastT: null, tIdx: 0,
-  take: null, takeScore: null, takeHits: [], liveScore: null, recKey: 0, raf: 0, sm: [], buf: null, d: null, lo: 48, hi: 72, viewLo: null };
+var P = { guideMixed: false, guideSrc: '', guideName: '', targets: null, job: 0, analysing: false, prog: 0, guideMs: 0, hist: [], hits: [], pendingHits: [], hit: 0, tot: 0, lastT: null, tIdx: 0, scoredTo: null,
+  take: null, takeScore: null, takeHits: [], takeMsg: null, takeNewBest: false, liveScore: null, recKey: 0, judge: 'loose', raf: 0, sm: [], buf: null, d: null, lo: 48, hi: 72, viewLo: null };
 const PITCH_SR = 8000, PITCH_HOP = 0.01;
 function pitchWorkerSrc() {
   return [yinPitch, midiOf, smoothTrack, segmentNotes, pitchAnalyze].map(String).join('\n') +
@@ -1704,15 +1771,70 @@ function takeAt(t) {   // 歌曲時間 t 時，錄音裡的音高
   return i >= 0 && i < k.m.length ? k.m[i] : 0;
 }
 function pitchTakeScore() {
-  if (!P.targets || !P.targets.length || !P.take) { P.takeScore = null; P.takeHits = []; showTakeScore(); return; }
+  if (!P.targets || !P.targets.length || !P.take) { P.takeScore = null; P.takeHits = []; P.takeMsg = null; P.takeNewBest = false; showTakeScore(); return; }
   const a0 = accStartSec(), r = pitchScore(P.targets, P.recKey, takeAt, PITCH_HOP, -a0, P.take.m.length * PITCH_HOP - a0);
   P.takeScore = r.pct; P.takeHits = r.hits; showTakeScore();
 }
 function showTakeScore() {
   const el = $('pScoreRes'); if (!el) return;
-  if (P.takeScore == null) { el.hidden = true; return; }
+  el.replaceChildren();
+  if (P.takeScore == null) { el.hidden = true; P.takeMsg = null; P.takeNewBest = false; return; }
   el.hidden = false;
-  el.textContent = '🎯 這次音準 ' + P.takeScore.toFixed(2) + ' %（跟導唱差 1 個半音以內就算準，高低八度也算）';
+  const pct = P.takeScore, tier = pitchTier(pct);
+  if (!P.takeMsg || P.takeMsg.tier !== tier.id) {
+    P.takeMsg = { tier: tier.id, emoji: tier.emoji, text: tier.lines[Math.floor(Math.random() * tier.lines.length)] };
+  }
+  const l1 = document.createElement('div'); l1.textContent = '🎯 這次音準 ' + pct.toFixed(2) + ' %';
+  const l2 = document.createElement('div'); l2.className = 'pmsg'; l2.textContent = P.takeMsg.emoji + ' ' + P.takeMsg.text;
+  el.append(l1, l2);
+  const key = songBestKey();
+  if (key) {
+    const prev = readBest(key), isNew = prev == null || pct > prev + 1e-6;
+    if (isNew) writeBest(key, pct);
+    const best = isNew ? pct : prev;
+    const l3 = document.createElement('div'); l3.className = 'pbest';
+    l3.textContent = (isNew ? '🔥 新紀錄！ ' : '') + '最佳 ' + Number(best).toFixed(2) + ' %';
+    el.append(l3);
+    P.takeNewBest = isNew;
+  }
+}
+function histAt(t) {   // 錄音過程中累積的即時音高
+  const H = P.hist, n = H.length; if (!n) return 0;
+  let lo = 0, hi = n - 1;
+  if (t <= H[0].t) return H[0].t - t < 0.04 ? H[0].m : 0;
+  if (t >= H[hi].t) return t - H[hi].t < 0.04 ? H[hi].m : 0;
+  while (lo + 1 < hi) { const mid = (lo + hi) >> 1; if (H[mid].t <= t) lo = mid; else hi = mid; }
+  const a = H[lo], b = H[hi], p = (t - a.t) <= (b.t - t) ? a : b;
+  return Math.abs(p.t - t) < 0.04 ? p.m : 0;
+}
+function appendHits(hits, t, hop, tm, credit) {
+  if (credit < 0.5) return;
+  const l = hits[hits.length - 1];
+  if (l && l.m === tm && t - l.e <= hop * 1.5) l.e = t + hop; else hits.push({ s: t, e: t + hop, m: tm });
+}
+function scoreCreditAt(targets, tr, t, userAt, mode, hop) {
+  hop = hop || 0.01;
+  let g = null;
+  for (let i = 0; i < targets.length; i++) { const x = targets[i]; if (x.s <= t && t < x.e) { g = x; break; } if (x.s > t) break; }
+  if (!g || g.e - g.s < PITCH_MIN_NOTE || t < g.s + PITCH_ONSET) return { active: false, credit: 0, tm: 0 };
+  const tm = g.m + tr;
+  return { active: true, credit: bestCreditAt(tm, t, userAt, mode, hop), tm };
+}
+function pitchRescoreLive(upto) {
+  if (!P.targets || !P.targets.length || !P.hist.length) { P.liveScore = null; P.hits = []; P.pendingHits = []; P.hit = 0; P.tot = 0; P.scoredTo = null; return; }
+  const T = upto != null ? upto : P.hist[P.hist.length - 1].t, to = T - PITCH_WIN;
+  const r = pitchScore(P.targets, P.recKey, histAt, PITCH_HOP, P.hist[0].t, to);
+  P.hits = r.hits; P.tot = r.tot; P.hit = r.hit; P.liveScore = r.pct; P.scoredTo = to;
+  P.pendingHits = pendingHitsUntil(T);
+}
+function pendingHitsUntil(T) {
+  const out = [], mode = judgeMode(), hop = PITCH_HOP, from = (P.scoredTo == null ? T - PITCH_WIN : P.scoredTo);
+  if (!P.targets) return out;
+  for (let t = from + hop; t <= T + 1e-9; t += hop) {
+    const c = scoreCreditAt(P.targets, P.recKey, t, histAt, mode, hop);
+    if (c.active) appendHits(out, t, hop, c.tm, c.credit);
+  }
+  return out;
 }
 function pitchMode() {
   if (recording) return 'rec';
@@ -1757,26 +1879,24 @@ function pitchLiveStep() {
   const last = P.hist[P.hist.length - 1];
   if (last && T <= last.t) return;
   P.hist.push({ t: T, m });
-  while (P.hist.length && P.hist[0].t < T - 10) P.hist.shift();
-  if (P.lastT != null && P.targets && P.targets.length) {
-    const dt = T - P.lastT;
-    if (dt > 0 && dt < 0.25) {
-      const tm = targetAt(T, P.recKey);
-      if (tm != null) {
-        P.tot += dt;
-        if (m && Math.abs(foldDiff(m, tm)) <= 1) {
-          P.hit += dt; const l = P.hits[P.hits.length - 1];
-          if (l && l.m === tm && T - l.e < 0.1) l.e = T; else P.hits.push({ s: T - dt, e: T, m: tm });
-        }
-      }
-      P.liveScore = P.tot > 0 ? P.hit / P.tot * 100 : null;
+  if (!recording) { while (P.hist.length && P.hist[0].t < T - 10) P.hist.shift(); }
+  if (P.targets && P.targets.length) {
+    const mode = judgeMode(), hop = PITCH_HOP;
+    if (P.scoredTo == null) P.scoredTo = (P.hist[0] ? P.hist[0].t : T) - hop;
+    const until = T - PITCH_WIN;
+    while (P.scoredTo + hop <= until + 1e-9) {
+      P.scoredTo += hop;
+      const c = scoreCreditAt(P.targets, P.recKey, P.scoredTo, histAt, mode, hop);
+      if (c.active) { P.tot += hop; P.hit += hop * c.credit; appendHits(P.hits, P.scoredTo, hop, c.tm, c.credit); }
     }
+    P.liveScore = P.tot > 0 ? P.hit / P.tot * 100 : null;
+    P.pendingHits = pendingHitsUntil(T);
   }
   P.lastT = T;
 }
 function pitchRecStart() {
-  P.hist = []; P.hits = []; P.hit = 0; P.tot = 0; P.lastT = null; P.tIdx = 0; P.sm = []; P.liveScore = null;
-  P.take = null; P.takeScore = null; P.takeHits = []; P.recKey = activeKey; P.viewLo = null;
+  P.hist = []; P.hits = []; P.pendingHits = []; P.hit = 0; P.tot = 0; P.lastT = null; P.tIdx = 0; P.scoredTo = null; P.sm = []; P.liveScore = null;
+  P.take = null; P.takeScore = null; P.takeHits = []; P.takeMsg = null; P.takeNewBest = false; P.recKey = activeKey; P.viewLo = null;
   $('stop2').hidden = false; showTakeScore(); pitchUi();
   // 錄音時把影片、音量表和音準線捲到畫面最上面，不用捲動就看得到
   try { $('vid').scrollIntoView({ block: 'start' }); } catch (e) {}
@@ -1810,6 +1930,8 @@ function pitchInfo() {
   $('pTime').textContent = mmss(T) + ' / ' + mmss(dur);
   const sc = mode === 'rec' ? P.liveScore : (mode === 'pv' ? (P.takeScore != null ? P.takeScore : P.liveScore) : P.liveScore);
   $('pScore').textContent = '音準 ' + (sc == null ? '—' : sc.toFixed(2) + ' %');
+  if (sc == null) { $('pTier').hidden = true; $('pTier').textContent = ''; }
+  else { const t = pitchTier(sc); $('pTier').hidden = false; $('pTier').textContent = t.emoji; }
 }
 function pill(g, x0, x1, y, h) { const r = Math.min(h / 2, Math.max(0, (x1 - x0) / 2)); g.beginPath(); g.moveTo(x0 + r, y - h / 2); g.lineTo(x1 - r, y - h / 2); g.arc(x1 - r, y, r, -Math.PI / 2, Math.PI / 2); g.lineTo(x0 + r, y + h / 2); g.arc(x0 + r, y, r, Math.PI / 2, Math.PI * 1.5); g.closePath(); }
 const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
@@ -1858,7 +1980,7 @@ function pitchDraw() {
       g.lineWidth = 1.4; g.strokeStyle = s.e < T ? 'rgba(200,215,240,.35)' : 'rgba(235,242,255,.72)'; g.stroke();
     }
     // 唱準的部分亮起來（黃→粉紅）
-    const hits = mode === 'pv' ? P.takeHits : P.hits;
+    const hits = mode === 'pv' ? P.takeHits : P.hits.concat(P.pendingHits || []);
     for (const s of hits) {
       if (s.e < T - 2.6 || s.s > T + 0.05) continue;
       const e = mode === 'pv' ? Math.min(s.e, T) : s.e; if (e <= s.s) continue;
@@ -1897,6 +2019,7 @@ function pitchDraw() {
   }
 }
 $('pshow').addEventListener('change', () => { pitchUi(); pitchDraw(); });
+document.querySelectorAll('#judgeChips button').forEach((b) => b.addEventListener('click', () => { setJudge(b.dataset.j); saveSoon(); }));
 $('stop2').addEventListener('click', stopRecording);
 ['play', 'seeked', 'loadedmetadata'].forEach((ev) => vid.addEventListener(ev, pitchKick));
 window.addEventListener('resize', () => pitchKick());
@@ -1912,7 +2035,7 @@ function collectSettings() {
   const o = { v: 1 };
   SET_RANGES.forEach((id) => { o[id] = +$(id).value; });
   SET_CHECKS.forEach((id) => { o[id] = $(id).checked; });
-  o.echoOn = echo.on; o.preset = echo.preset; o.key = key;
+  o.echoOn = echo.on; o.preset = echo.preset; o.key = key; o.pjudge = judgeMode();
   return o;
 }
 function applySettings(o) {
@@ -1920,6 +2043,7 @@ function applySettings(o) {
   restoring = true;
   try {
     if (typeof o.preset === 'string' && ECHO_PRESETS[o.preset]) echo.preset = o.preset;
+    if (o.pjudge === 'loose' || o.pjudge === 'std' || o.pjudge === 'strict') setJudge(o.pjudge);
     SET_RANGES.forEach((id) => { const v = Number(o[id]); if (o[id] !== null && o[id] !== '' && Number.isFinite(v)) { const el = $(id); el.value = clamp(v, +el.min, +el.max); } });
     SET_CHECKS.forEach((id) => { if (typeof o[id] === 'boolean') $(id).checked = o[id]; });
     if ($('ec').checked) $('emon').checked = false;

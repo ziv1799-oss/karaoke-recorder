@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>練唱錄音 · by OZ/P</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%8E%A4%3C/text%3E%3C/svg%3E">
-<!-- version: v6.5 (261207v6.5) -->
+<!-- version: v6.6 (261207v6.6) -->
 <style>
   :root { color-scheme: light; --ink: #2b2d42; --muted: #667085; --accent: #7c6cf0; }
   * { box-sizing: border-box; }
@@ -151,55 +151,84 @@
     #mascot, #bubble { transition: none; }
     #mascot.bounce img { animation: none; }
   }
+  /* ===== v6.6：分頁、模板、使用說明 ===== */
+  .topbar { display: flex; align-items: center; justify-content: space-between; }
+  .topbar h1 { margin: 2px 2px 8px; }
+  .helpbtn { position: fixed; top: calc(8px + env(safe-area-inset-top)); right: 10px; z-index: 20; margin: 0; padding: 7px 12px; font-size: 14px; font-weight: 600;
+    border-radius: 999px; background: rgba(255,255,255,.92); color: #5a4fd6; box-shadow: 0 2px 10px rgba(80,90,150,.22), inset 0 0 0 1.5px #d9d3fb; }
+  main { padding-top: 10px; }
+  .recbar { margin: 8px 0; padding: 10px 12px; }
+  .recbar button { margin: 0 8px 0 0; padding: 11px 16px; }
+  .recbar .status { margin: 6px 0 0; min-height: 1.2em; font-size: 14px; }
+  #tabs { display: flex; gap: 4px; margin: 8px 0 6px; padding: 4px; border-radius: 16px; background: rgba(255,255,255,.7); box-shadow: 0 2px 10px rgba(80,90,150,.10); }
+  #tabs button { flex: 1 1 0; min-width: 0; margin: 0; padding: 10px 0; font-size: 15px; font-weight: 600; border-radius: 12px; background: transparent; color: #667085; }
+  #tabs button.sel { background: #7c6cf0; color: #fff; box-shadow: 0 2px 8px rgba(124,108,240,.35); }
+  .tabpanel { display: none; }
+  .tabpanel.active { display: block; }
+  .tabpanel > .card:first-child { margin-top: 6px; }
+  .tabpanel .card { margin: 8px 0; padding: 12px; }
+  .sep { height: 1px; margin: 12px 0; background: repeating-linear-gradient(90deg, #d9d3fb 0 6px, transparent 6px 11px); }
+  #echoChips button { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 8px 2px 7px; font-size: 13px; }
+  #echoChips button::before { content: attr(data-i); display: flex; align-items: center; justify-content: center; width: 46px; height: 46px; border-radius: 13px; font-size: 24px;
+    background: linear-gradient(135deg, #ffffff, #e7e2ff); box-shadow: inset 0 0 0 1px #d9d3fb; }
+  #echoChips button[data-p=soft]::before { background: linear-gradient(135deg, #e5fbe9, #b7ecc4); }
+  #echoChips button[data-p=ktv]::before { background: linear-gradient(135deg, #ffe0ee, #f7a8d0); }
+  #echoChips button[data-p=hall]::before { background: linear-gradient(135deg, #e3ebff, #aebfff); }
+  #echoChips button[data-p=warm]::before { background: linear-gradient(135deg, #fff0d6, #ffc58a); }
+  #echoChips button[data-p=studio]::before { background: linear-gradient(135deg, #e4f4ff, #a6d8f5); }
+  #echoChips button[data-p=airy]::before { background: linear-gradient(135deg, #f1e6ff, #cdb2ff); }
+  #echoChips button.sel { background: #7c6cf0; }
+  #echoChips button.sel::before { box-shadow: 0 0 0 2.5px #fff; }
+  #tplCv { display: block; margin: 0 auto; height: auto; max-width: 100%; border-radius: 14px; background: #000; box-shadow: 0 6px 20px rgba(60,70,120,.18); touch-action: manipulation; }
+  .tplgrid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 6px 0; }
+  .tplgrid button { margin: 0; padding: 0; background: transparent; box-shadow: none; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: var(--ink); }
+  .tplgrid button canvas { width: 100%; aspect-ratio: 3 / 4; border-radius: 10px; background: #1a1c2e; box-shadow: inset 0 0 0 1px rgba(0,0,0,.08), 0 2px 6px rgba(40,50,90,.2); }
+  .tplgrid button.sel canvas { outline: 3px solid #7c6cf0; outline-offset: 1px; }
+  .tplgrid button.sel { color: #5a4fd6; }
+  .bggrid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .bggrid button { margin: 0; padding: 0; background: transparent; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 12px; color: var(--ink); }
+  .bggrid button canvas { width: 100%; aspect-ratio: 1; border-radius: 12px; background: #e9e6fb; box-shadow: inset 0 0 0 1px rgba(0,0,0,.08); }
+  .bggrid button.sel canvas { outline: 3px solid #7c6cf0; outline-offset: 1px; }
+  input.txt { width: 100%; font-size: 16px; padding: 10px 12px; border-radius: 12px; border: 1.5px solid #d9d3fb; background: #fff; font-family: inherit; color: var(--ink); }
+  .foot .loc { margin-top: 5px; font-size: 12px; letter-spacing: 1.5px; color: #9a9eb5; opacity: .85; }
+  #bestList .brow { display: flex; justify-content: space-between; gap: 8px; padding: 5px 0; border-bottom: 1px dashed #e2ddfb; font-size: 14px; }
+  #bestList .brow b { color: #b45309; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  #bestList .brow span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* 使用說明（全螢幕，一頁一步，不用捲動） */
+  #help { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; height: 100vh; height: 100dvh; background: linear-gradient(170deg, #eef6ff 0%, #f3edff 100%); touch-action: pan-y; }
+  #help .hhead { display: flex; align-items: center; gap: 10px; padding: calc(10px + env(safe-area-inset-top)) 14px 6px; }
+  #help .hhead b { flex: 1; font-size: 18px; }
+  #help .hhead span { font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  #help .hhead button { margin: 0; width: 40px; height: 40px; padding: 0; font-size: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 6px rgba(80,90,150,.2); }
+  .hview { flex: 1 1 auto; min-height: 0; overflow: hidden; position: relative; }
+  .htrack { display: flex; height: 100%; transition: transform .3s ease; will-change: transform; }
+  .hpage { flex: 0 0 100%; width: 100%; height: 100%; padding: 4px 18px 6px; display: flex; flex-direction: column; align-items: center; overflow: hidden; }
+  .himg { flex: 1 1 auto; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; }
+  .himg img { display: block; max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 14px; box-shadow: 0 6px 22px rgba(60,70,130,.25); background: #fff; }
+  .hpage h3 { flex: 0 0 auto; margin: 10px 0 4px; font-size: 19px; color: #3b3f66; text-align: center; }
+  .hpage h3 i { font-style: normal; display: inline-block; min-width: 26px; height: 26px; line-height: 26px; margin-right: 6px; border-radius: 50%; background: #7c6cf0; color: #fff; font-size: 14px; text-align: center; vertical-align: 2px; }
+  .hlines { flex: 0 0 auto; margin: 0; padding: 0 4px 0 22px; width: 100%; font-size: 16px; line-height: 1.5; color: #3d4261; }
+  .hlines li { margin: 2px 0; }
+  #help .hdots { display: flex; justify-content: center; gap: 8px; padding: 6px 0 2px; }
+  #help .hdots button { margin: 0; width: 10px; height: 10px; padding: 0; border-radius: 50%; background: #cfcaf0; box-shadow: none; position: relative; }
+  #help .hdots button::after { content: ""; position: absolute; inset: -9px; }
+  #help .hdots button.sel { background: #7c6cf0; width: 22px; border-radius: 6px; }
+  #help .hnav { display: flex; gap: 10px; padding: 6px 14px calc(12px + env(safe-area-inset-bottom)); }
+  #help .hnav button { flex: 1; margin: 0; padding: 13px 0; font-size: 17px; font-weight: 600; }
+  #help .hnav button:disabled { opacity: .35; }
+  @media (max-height: 700px) { .hlines { font-size: 15px; line-height: 1.4; } .hpage h3 { font-size: 17px; margin: 6px 0 2px; } }
+  #mascot.noclick, #mascot.noclick img { pointer-events: none; }
 </style>
 </head>
 <body>
 <div class="notes" aria-hidden="true"><span>♪</span><span>♫</span><span>♪</span><span>♬</span><span>♫</span><span>♪</span></div>
 <main>
-  <h1>練唱錄音<span class="by">by OZ/P</span></h1>
-
-  <div class="card">
-    <div class="flex">
-      <label class="file" for="pick">選擇伴奏 MV</label>
-      <input id="pick" type="file" accept="video/*,audio/*">
-      <span id="fname" class="muted"></span>
-    </div>
-    <div class="key">
-      <span>升降調</span>
-      <button id="keyDown" aria-label="降調">－</button>
-      <span id="keyV">原調</span>
-      <button id="keyUp" aria-label="升調">＋</button>
-      <button id="keyReset" class="small">還原</button>
-    </div>
-    <div id="keyStatus" class="muted">每按一次升或降半音，只改伴奏的音高，速度不變。</div>
-    <p class="muted">建議戴有線耳機，錄音會比較乾淨；藍牙耳機延遲較大，錄完可以用下方的「對齊」滑桿修正。</p>
-    <label class="muted"><input type="checkbox" id="ec"> 沒戴耳機、直接用喇叭播放（開啟回音消除）</label>
+  <div class="topbar">
+    <h1>練唱錄音<span class="by">by OZ/P</span></h1>
   </div>
+  <button id="helpBtn" type="button" class="helpbtn" aria-label="使用說明">❓ 說明</button>
 
-  <div class="card">
-    <div class="flex">
-      <label class="file" for="gpick">選擇導唱音檔或影片（原唱人聲，可不選）</label>
-      <input id="gpick" type="file" accept="audio/*,video/*,.mp3,.wav,.m4a,.aac,.ogg,.flac,.mp4,.webm,.mov">
-      <span id="gname" class="muted"></span>
-      <button id="gclear" class="small" hidden>移除導唱</button>
-    </div>
-    <div class="flex">
-      <button id="guideToggle" class="gtog" disabled>導唱：關</button>
-      <span id="gStatus" class="muted">導唱只會從耳機放出來帶你唱，不會加進錄音和下載的混音。</span>
-    </div>
-    <label class="row" for="gvol">導唱音量<b id="gvolV" class="val"></b></label>
-    <input id="gvol" type="range" min="0" max="100" value="60">
-    <p class="muted">建議戴耳機，導唱才不會被麥克風錄進去。沒戴耳機的話，請勾選上面的「開啟回音消除」。</p>
-    <label class="muted"><input type="checkbox" id="pshow" checked> 顯示音準動態（影片下方的 KTV 音準線；有導唱時會出現目標音條和分數）</label>
-    <div class="muted" style="margin:10px 0 2px">音準判定</div>
-    <div class="chips j3" id="judgeChips" role="group" aria-label="音準判定">
-      <button type="button" data-j="loose" class="sel">寬鬆</button>
-      <button type="button" data-j="std">標準</button>
-      <button type="button" data-j="strict">嚴格</button>
-    </div>
-    <p class="hint">寬鬆比較像一般 KTV，差一點也給分；標準是差 1 個半音內才算；嚴格只算非常準的時候。高低八度都算對。</p>
-  </div>
-
+  <canvas id="tplCv" hidden aria-label="畫面模板預覽"></canvas>
   <video id="vid" playsinline></video>
   <div id="underVid">
     <div id="meterBox" hidden>
@@ -212,29 +241,63 @@
     </div>
   </div>
 
-  <div id="echoPre" class="card">
-    <div id="echoBox" class="echo">
-      <div class="echo-head">
-        <h2>🎤 回聲（KTV 效果）</h2>
-        <button id="echoToggle" class="gtog on" aria-pressed="true">回聲：開</button>
+  <div class="card recbar">
+    <div class="flex">
+      <button id="rec" class="primary" disabled>● 開始錄音</button>
+      <button id="stop" disabled>■ 停止</button>
+    </div>
+    <div id="status" class="status muted">先選擇一支伴奏 MV。</div>
+  </div>
+
+  <div id="tabs" role="tablist" aria-label="設定分頁">
+    <button type="button" role="tab" data-tab="song" class="sel" aria-selected="true">歌曲</button>
+    <button type="button" role="tab" data-tab="rec" aria-selected="false">錄音</button>
+    <button type="button" role="tab" data-tab="echo" aria-selected="false">回聲</button>
+    <button type="button" role="tab" data-tab="mix" id="tabBtnMix" aria-selected="false" hidden>混音</button>
+    <button type="button" role="tab" data-tab="pitch" aria-selected="false">音準</button>
+    <button type="button" role="tab" data-tab="tpl" aria-selected="false">模板</button>
+    <button type="button" role="tab" data-tab="set" aria-selected="false">設定</button>
+  </div>
+
+  <div class="tabpanel active" data-tabpanel="song" role="tabpanel">
+    <div class="card">
+      <div class="flex">
+        <label class="file" for="pick">選擇伴奏 MV</label>
+        <input id="pick" type="file" accept="video/*,audio/*">
+        <span id="fname" class="muted"></span>
       </div>
-      <div class="chips" id="echoChips" role="group" aria-label="回聲風格">
-        <button type="button" data-p="off">關</button>
-        <button type="button" data-p="soft">輕柔</button>
-        <button type="button" data-p="ktv" class="sel">KTV</button>
-        <button type="button" data-p="hall">大廳</button>
-        <button type="button" data-p="warm">溫暖</button>
-        <button type="button" data-p="studio">錄音室</button>
-        <button type="button" data-p="airy">空靈</button>
+      <div class="key">
+        <span>升降調</span>
+        <button id="keyDown" aria-label="降調">－</button>
+        <span id="keyV">原調</span>
+        <button id="keyUp" aria-label="升調">＋</button>
+        <button id="keyReset" class="small">還原</button>
       </div>
-      <label class="row" for="eamt">回聲量<b id="eamtV" class="val"></b></label>
-      <input id="eamt" type="range" min="0" max="100" value="40">
-      <label class="row" for="elen">回聲長度<b id="elenV" class="val"></b></label>
-      <input id="elen" type="range" min="0" max="100" value="50">
-      <label class="row" for="edly">回聲快慢<b id="edlyV" class="val"></b></label>
-      <input id="edly" type="range" min="60" max="400" step="10" value="180">
-      <p class="hint">數字越小，回聲跟得越緊；越大，回聲越慢、越拉開。</p>
-      <p class="muted">回聲只加在你的歌聲上，不會動到伴奏和導唱。錄音檔本身是乾淨的，錄完還能隨時再調，試聽和下載都會套用。</p>
+      <div id="keyStatus" class="muted">每按一次升或降半音，只改伴奏的音高，速度不變。</div>
+    </div>
+    <div class="card">
+      <div class="flex">
+        <label class="file" for="gpick">選擇導唱音檔或影片（原唱人聲，可不選）</label>
+        <input id="gpick" type="file" accept="audio/*,video/*,.mp3,.wav,.m4a,.aac,.ogg,.flac,.mp4,.webm,.mov">
+        <span id="gname" class="muted"></span>
+        <button id="gclear" class="small" hidden>移除導唱</button>
+      </div>
+      <div class="flex">
+        <button id="guideToggle" class="gtog" disabled>導唱：關</button>
+        <span id="gStatus" class="muted">導唱只會從耳機放出來帶你唱，不會加進錄音和下載的混音。</span>
+      </div>
+      <label class="row" for="gvol">導唱音量<b id="gvolV" class="val"></b></label>
+      <input id="gvol" type="range" min="0" max="100" value="60">
+      <p class="muted">建議戴耳機，導唱才不會被麥克風錄進去。沒戴耳機的話，請到「錄音」分頁勾選「開啟回音消除」。</p>
+    </div>
+  </div>
+
+  <div class="tabpanel" data-tabpanel="rec" role="tabpanel">
+    <div class="card">
+      <h2>🎧 錄音與監聽</h2>
+      <p class="muted">建議戴有線耳機，錄音會比較乾淨；藍牙耳機延遲較大，錄完可以用「混音」分頁的「對齊」滑桿修正。</p>
+      <label class="muted"><input type="checkbox" id="ec"> 沒戴耳機、直接用喇叭播放（開啟回音消除）</label>
+      <div class="sep"></div>
       <label class="muted"><input type="checkbox" id="emon"> 錄音時耳機聽回聲（預設關閉）</label>
       <div id="emonBox" hidden>
         <label class="row" for="mvol">回聲監聽音量<b id="mvolV" class="val"></b></label>
@@ -244,18 +307,44 @@
         <p class="hint">只影響錄音時耳機裡的回聲。覺得回聲來得太晚就往左（－），太早就往右（＋）。</p>
       </div>
       <p id="emonNote" class="muted" hidden>耳機只會聽到回聲，不會重複聽到自己；建議用有線耳機，藍牙延遲較大。回聲不會錄進檔案。</p>
+      <div class="sep"></div>
+      <p class="muted">🎚️ 錄音時，影片下方會出現音量條：綠色正常、黃色接近上限、紅色表示爆音，離麥克風遠一點或小聲一點就好。錄音一律關閉降噪和自動增益，保留最乾淨的原聲。</p>
     </div>
   </div>
 
-  <div class="card">
-    <div class="flex">
-      <button id="rec" class="primary" disabled>● 開始錄音</button>
-      <button id="stop" disabled>■ 停止</button>
+  <div class="tabpanel" data-tabpanel="echo" role="tabpanel">
+    <div id="echoPre" class="card">
+      <div id="echoBox" class="echo">
+        <div class="echo-head">
+          <h2>🎤 回聲（KTV 效果）</h2>
+          <button id="echoToggle" class="gtog on" aria-pressed="true">回聲：開</button>
+        </div>
+        <div class="chips" id="echoChips" role="group" aria-label="回聲風格">
+          <button type="button" data-p="off" data-i="🚫">關</button>
+          <button type="button" data-p="soft" data-i="🌿">輕柔</button>
+          <button type="button" data-p="ktv" data-i="🎤" class="sel">KTV</button>
+          <button type="button" data-p="hall" data-i="🏛️">大廳</button>
+          <button type="button" data-p="warm" data-i="🔥">溫暖</button>
+          <button type="button" data-p="studio" data-i="🎧">錄音室</button>
+          <button type="button" data-p="airy" data-i="✨">空靈</button>
+        </div>
+        <label class="row" for="eamt">回聲量<b id="eamtV" class="val"></b></label>
+        <input id="eamt" type="range" min="0" max="100" value="40">
+        <label class="row" for="elen">回聲長度<b id="elenV" class="val"></b></label>
+        <input id="elen" type="range" min="0" max="100" value="50">
+        <label class="row" for="edly">回聲快慢<b id="edlyV" class="val"></b></label>
+        <input id="edly" type="range" min="60" max="400" step="10" value="180">
+        <p class="hint">數字越小，回聲跟得越緊；越大，回聲越慢、越拉開。</p>
+        <p class="muted">回聲只加在你的歌聲上，不會動到伴奏和導唱。錄音檔本身是乾淨的，錄完還能隨時再調，試聽和下載都會套用。</p>
+      </div>
     </div>
-    <div id="status" class="status muted">先選擇一支伴奏 MV。</div>
+    <div id="echoMoved" class="card" hidden>
+      <p class="muted">🎤 錄完之後，回聲風格和滑桿會移到「混音」分頁，邊聽邊調最方便。</p>
+      <button type="button" id="echoGoMix" class="ok">到「混音」分頁</button>
+    </div>
   </div>
 
-  <div id="mixCard" class="card" hidden>
+    <div id="mixCard" class="card tabpanel" data-tabpanel="mix" role="tabpanel" hidden>
     <h2>試聽與下載</h2>
     <p class="muted">按 ▶ 試聽，邊聽邊拉滑桿，聲音會馬上改變。</p>
     <div class="player">
@@ -283,7 +372,7 @@
     <div id="vxBox" class="export" hidden>
       <button id="dlVid" class="primary">🎬 下載翻唱影片（MP4）</button>
       <div id="vxProg" hidden><progress id="vxBar" max="100" value="0"></progress><div id="vxText" class="muted"></div></div>
-      <p class="muted">保留原本 MV 的畫面和字幕，聲音換成你調好的伴奏＋歌聲＋回聲（不含導唱）。</p>
+      <p id="vxDesc" class="muted">保留原本 MV 的畫面和字幕，聲音換成你調好的伴奏＋歌聲＋回聲（不含導唱）。</p>
       <a id="dlVidLink" class="dl" hidden>影片沒有自動下載的話，點這裡</a>
     </div>
     <div class="flex">
@@ -293,24 +382,93 @@
     </div>
     <a id="dlMixLink" class="dl" hidden>WAV 沒有自動下載的話，點這裡</a>
   </div>
-  <div id="slotCard" class="card">
+
+  <div class="tabpanel" data-tabpanel="pitch" role="tabpanel">
+    <div class="card">
+      <h2>🎯 音準</h2>
+      <label class="muted"><input type="checkbox" id="pshow" checked> 顯示音準動態（影片下方的 KTV 音準線；有導唱時會出現目標音條和分數）</label>
+      <div class="muted" style="margin:10px 0 2px">音準判定</div>
+      <div class="chips j3" id="judgeChips" role="group" aria-label="音準判定">
+        <button type="button" data-j="loose" class="sel">寬鬆</button>
+        <button type="button" data-j="std">標準</button>
+        <button type="button" data-j="strict">嚴格</button>
+      </div>
+      <p class="hint">寬鬆比較像一般 KTV，差一點也給分；標準是差 1 個半音內才算；嚴格只算非常準的時候。高低八度都算對。</p>
+    </div>
+    <div class="card">
+      <h2>🏆 我的最高紀錄</h2>
+      <div id="bestList" class="muted">還沒有紀錄，載入導唱、錄一首歌就會出現分數。</div>
+    </div>
+  </div>
+
+  <div class="tabpanel" data-tabpanel="tpl" role="tabpanel">
+    <div class="card" id="tplCard">
+      <h2>🖼️ 畫面模板</h2>
+      <p class="hint">選一個模板，影片區會即時換成這個畫面；下載翻唱影片時也會用它。「預設」就是原本的 MV。</p>
+      <div class="tplgrid" id="tplGrid" role="group" aria-label="畫面模板"></div>
+      <div class="muted" style="margin:10px 0 2px">畫面比例</div>
+      <div class="chips j3" id="tplRatio" role="group" aria-label="畫面比例">
+        <button type="button" data-r="16:9" class="sel">橫式 16:9</button>
+        <button type="button" data-r="9:16">直式 9:16</button>
+        <button type="button" data-r="1:1">方形 1:1</button>
+      </div>
+      <div class="muted" style="margin:12px 0 4px">背景照片</div>
+      <div class="bggrid" id="bgGrid" role="group" aria-label="背景"></div>
+      <div class="flex" style="margin-top:6px">
+        <label class="file" for="tplPhoto">📷 上傳我的照片</label>
+        <input id="tplPhoto" type="file" accept="image/*">
+        <button id="tplPhotoClear" type="button" class="small" hidden>移除照片</button>
+      </div>
+      <div id="tplMsg" class="muted"></div>
+      <label class="row" for="tplTitle">歌名（留空就用伴奏檔名）</label>
+      <input id="tplTitle" type="text" maxlength="40" placeholder="例如：甲乙丙丁" class="txt">
+      <div class="flex" style="margin-top:8px">
+        <label class="file" for="lyrPick">🎼 選擇歌詞檔</label>
+        <input id="lyrPick" type="file" accept=".lrc,.srt,.ass,.ssa,.vtt,.txt,text/plain">
+        <span id="lyrName" class="muted"></span>
+        <button id="lyrClear" type="button" class="small" hidden>移除歌詞</button>
+      </div>
+      <p class="hint">歌詞檔支援 .lrc、.srt、.ass、.vtt（要有時間軸）。沒選歌詞檔，模板上就只顯示歌名。</p>
+      <label class="muted"><input type="checkbox" id="tplExp" checked> 下載翻唱影片時套用模板</label>
+    </div>
+  </div>
+
+  <div class="tabpanel" data-tabpanel="set" role="tabpanel">
+      <div id="slotCard" class="card">
     <h2>💾 我的設定</h2>
     <p class="muted">音量、回聲、監聽、升降調等設定會自動記住，下次打開直接沿用。也可以存成三組常用設定，一鍵套用（長按名稱或按 ✏️ 可以改名）。</p>
     <div id="slots"></div>
     <div id="slotMsg" class="muted"></div>
   </div>
+    <div class="card">
+      <h2>🧰 其他</h2>
+      <div class="flex">
+        <button id="helpAgain" type="button">❓ 看使用說明</button>
+        <button id="tplReset" type="button">清除照片與模板</button>
+      </div>
+    </div>
+  </div>
+
   <footer class="card foot">
     <p class="hi">💚 歡迎大家一起來練唱！</p>
     <p>本工具免費開放使用、沒有廣告，也不蒐集姓名、電話等個人資料。錄音只存在你自己的手機裡，請安心使用。</p>
     <p>🎵 伴奏請自行準備。</p>
     <div id="countLine" class="count">🎤 已累計練唱 <b id="cnt">…</b> 次</div>
     <div class="credit">Made with <span class="heart">♥</span> by <b>OZ/P</b></div>
-    <div class="ver" style="margin-top:6px;font-size:12px;opacity:.55;letter-spacing:.5px">版本 261207v6.5</div>
+    <div class="loc">📍 Tainan, Taiwan</div>
+    <div class="ver" style="margin-top:6px;font-size:12px;opacity:.55;letter-spacing:.5px">版本 261207v6.6</div>
   </footer>
 </main>
 <div id="mascot" class="away">
   <div id="bubble" role="status">一起來唱歌吧！🎤</div>
   <img src="ozp.webp" alt="OZ/P 的 Q 版形象" width="68" height="100" decoding="async">
+</div>
+
+<div id="help" role="dialog" aria-modal="true" aria-label="使用說明" hidden>
+  <div class="hhead"><b>使用說明</b><span id="helpNo">1 / 10</span><button id="helpClose" type="button" aria-label="關閉說明">✕</button></div>
+  <div class="hview" id="helpView"><div class="htrack" id="helpTrack"></div></div>
+  <div class="hdots" id="helpDots" role="tablist" aria-label="說明頁"></div>
+  <div class="hnav"><button id="helpPrev" type="button">上一頁</button><button id="helpNext" type="button" class="primary">下一頁</button></div>
 </div>
 
 <script id="psSrc" type="text/plain">
@@ -862,7 +1020,7 @@ function placeEcho() {         // 錄音前放在錄音區；錄完放進試聽�
   const inMix = !!vocalBuffer && !recording && !$('mixCard').hidden;
   const slot = inMix ? $('echoMixSlot') : $('echoPre');
   if ($('echoBox').parentNode !== slot) slot.appendChild($('echoBox'));
-  $('echoPre').hidden = inMix;
+  $('echoPre').hidden = inMix; $('echoMoved').hidden = !inMix;
 }
 function emonUi() {
   const ec = $('ec').checked, on = $('emon').checked && !ec;
@@ -1140,9 +1298,15 @@ holdRepeat($('pvFwd'), () => pvJump(5), 250);
 /* ---------------- 下載翻唱影片（保留 MV 畫面，換成你的混音） ---------------- */
 vid.addEventListener('loadedmetadata', () => { srcIsVideo = vid.videoWidth > 0; refreshExportUi(); });
 function refreshExportUi() {
-  const show = srcIsVideo && !!vocalBuffer;
+  const tx = tplExportOn();
+  const show = (srcIsVideo || tx) && !!vocalBuffer;
   $('vxBox').hidden = !show;
-  if (!exporting) $('dlMix').textContent = show ? '只下載混音（WAV 音檔）' : '下載混音（WAV）';
+  if (!exporting) {
+    $('dlMix').textContent = show ? '只下載混音（WAV 音檔）' : '下載混音（WAV）';
+    $('dlVid').textContent = dlVidLabel();
+    $('vxDesc').textContent = tx ? '把你選的「' + tplName(TPL.id) + '」模板畫面（照片、歌名' + (LYR ? '、歌詞' : '') + '）和你調好的伴奏＋歌聲＋回聲（不含導唱）合成影片。畫面是一格一格算出來的，不用等歌播完。'
+      : '保留原本 MV 的畫面和字幕，聲音換成你調好的伴奏＋歌聲＋回聲（不含導唱）。';
+  }
 }
 function vxProgress(p, note) {
   $('vxProg').hidden = false;
@@ -1294,14 +1458,26 @@ $('dlVid').addEventListener('click', async () => {
   let lock = null; try { if (navigator.wakeLock) lock = await navigator.wakeLock.request('screen'); } catch (e) {}
   vxProgress(0);
   let res = null;
-  try {
-    if (window.__forceRealtime) throw new Error('forced');
-    res = await exportFast(srcFile, vxProgress);
-  } catch (err) {
-    console.warn('fast export failed, using realtime', err);
-    window.__fastErr = String(err && err.message || err);
-    try { vxProgress(0, '改用即時錄製'); res = await exportRealtime(srcFile, vxProgress); }
-    catch (err2) { console.warn(err2); res = null; }
+  if (tplExportOn()) {
+    try {
+      if (window.__forceTplRealtime) throw new Error('forced');
+      res = await exportTpl(vxProgress);
+    } catch (err) {
+      console.warn('template export failed, using realtime', err);
+      window.__tplErr = String(err && err.message || err);
+      try { vxProgress(0, '改用即時錄製'); res = await exportTplRealtime(vxProgress); }
+      catch (err2) { console.warn(err2); res = null; }
+    }
+  } else {
+    try {
+      if (window.__forceRealtime) throw new Error('forced');
+      res = await exportFast(srcFile, vxProgress);
+    } catch (err) {
+      console.warn('fast export failed, using realtime', err);
+      window.__fastErr = String(err && err.message || err);
+      try { vxProgress(0, '改用即時錄製'); res = await exportRealtime(srcFile, vxProgress); }
+      catch (err2) { console.warn(err2); res = null; }
+    }
   }
   if (res) {
     if (vidUrl) URL.revokeObjectURL(vidUrl);
@@ -1309,7 +1485,7 @@ $('dlVid').addEventListener('click', async () => {
     const name = coverName(res.ext);
     const l = $('dlVidLink'); l.href = vidUrl; l.download = name; l.hidden = false;
     const a = document.createElement('a'); a.href = vidUrl; a.download = name; document.body.appendChild(a); a.click(); a.remove();
-    window.__lastExport = { name, size: res.blob.size, mode: res.mode, vcodec: res.vcodec, acodec: res.acodec };
+    window.__lastExport = { name, size: res.blob.size, mode: res.mode, vcodec: res.vcodec, acodec: res.acodec, w: res.w, h: res.h, dur: res.dur, tpl: res.mode && res.mode.indexOf('tpl') === 0 ? TPL.id : 'default' };
     $('vxText').textContent = '影片完成（' + (res.blob.size / 1048576).toFixed(1) + ' MB），已開始下載：' + name;
     setStatus('翻唱影片做好了，已開始下載。');
   } else {
@@ -1318,7 +1494,7 @@ $('dlVid').addEventListener('click', async () => {
   }
   try { if (lock) lock.release(); } catch (e) {}
   exporting = false;
-  $('dlVid').textContent = '🎬 下載翻唱影片（MP4）';
+  $('dlVid').textContent = dlVidLabel();
   ['dlVid', 'dlMix', 'pick'].forEach((id) => $(id).disabled = false); refreshRecBtn();
 });
 refreshExportUi();
@@ -1366,7 +1542,7 @@ const cheers = ['一起來唱歌吧！🎤', '加油，你唱得很棒！', '再
 let footVisible = false, introUntil = performance.now() + 4500, bubbleTimer = null, cheerIdx = 0;
 function mascotUpdate() {
   const show = !recording && (footVisible || performance.now() < introUntil);
-  mascot.classList.toggle('away', !show);
+  mascot.classList.toggle('away', !show); mascot.classList.toggle('noclick', !footVisible);   // 頁尾不在畫面裡時，吉祥物不擋住下面的按鈕
   if (!show) bubble.classList.remove('show');
 }
 function sayBubble(text) {
@@ -1374,7 +1550,7 @@ function sayBubble(text) {
   clearTimeout(bubbleTimer); bubbleTimer = setTimeout(() => bubble.classList.remove('show'), 3500);
 }
 if ('IntersectionObserver' in window) {
-  new IntersectionObserver((es) => { footVisible = es[0].isIntersecting; mascotUpdate(); }, { threshold: 0.15 }).observe(document.querySelector('.foot'));
+  new IntersectionObserver((es) => { footVisible = es[0].isIntersecting; mascotUpdate(); }, { threshold: 0.6 }).observe(document.querySelector('.foot'));
 } else { footVisible = true; }
 mascot.querySelector('img').addEventListener('click', () => {
   mascot.classList.remove('bounce'); void mascot.offsetWidth; mascot.classList.add('bounce');
@@ -2124,6 +2300,602 @@ slotsRender();
   const o = lsGet(SET_KEY);
   if (o && !applySettings(o)) { try { localStorage.removeItem(SET_KEY); } catch (e) {} }
   if (!o) { try { if (localStorage.getItem(SET_KEY)) localStorage.removeItem(SET_KEY); } catch (e) {} }
+})();
+
+/* ================= v6.6：分頁 ================= */
+var TAB_KEY = 'ozp-karaoke-tab-v1', curTab = 'song';
+var TAB_NAMES = ['song', 'rec', 'echo', 'mix', 'pitch', 'tpl', 'set'];
+function showTab(name, user) {
+  if (TAB_NAMES.indexOf(name) < 0) name = 'song';
+  if (name === 'mix' && $('mixCard').hidden) name = 'rec';
+  curTab = name;
+  document.querySelectorAll('[data-tabpanel]').forEach((p) => p.classList.toggle('active', p.dataset.tabpanel === name));
+  document.querySelectorAll('#tabs [data-tab]').forEach((b) => { const s = b.dataset.tab === name; b.classList.toggle('sel', s); b.setAttribute('aria-selected', s ? 'true' : 'false'); });
+  if (user) { try { localStorage.setItem(TAB_KEY, name); } catch (e) {} }
+  if (name === 'pitch') bestRender();
+  if (name === 'tpl') { tplThumbsDirty = true; tplThumbsRefresh(); }
+}
+document.querySelectorAll('#tabs [data-tab]').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab, true)));
+new MutationObserver(() => {
+  const vis = !$('mixCard').hidden;
+  $('tabBtnMix').hidden = !vis;
+  if (vis) showTab('mix');
+  else if (curTab === 'mix') showTab('rec');
+}).observe($('mixCard'), { attributes: true, attributeFilter: ['hidden'] });
+$('echoGoMix').addEventListener('click', () => showTab('mix', true));
+function bestRender() {
+  const o = lsGet(BEST_KEY) || {}, rows = [];
+  const lab = { loose: '寬鬆', std: '標準', strict: '嚴格' };
+  Object.keys(o).forEach((k) => { const a = k.split('|'); if (typeof o[k] === 'number') rows.push({ name: a[0] || '未命名', mode: lab[a[2]] || '', pct: o[k] }); });
+  rows.sort((a, b) => b.pct - a.pct);
+  const box = $('bestList'); box.textContent = '';
+  if (!rows.length) { box.textContent = '還沒有紀錄，載入導唱、錄一首歌就會出現分數。'; return; }
+  rows.slice(0, 8).forEach((r) => {
+    const d = document.createElement('div'); d.className = 'brow';
+    const s = document.createElement('span'); s.textContent = r.name + (r.mode ? '（' + r.mode + '）' : '');
+    const b = document.createElement('b'); b.textContent = r.pct.toFixed(1) + ' %';
+    d.append(s, b); box.appendChild(d);
+  });
+}
+
+/* ================= v6.6：照片（IndexedDB）與內建背景 ================= */
+function idbOpen() { return new Promise((res, rej) => { const r = indexedDB.open('ozp-karaoke-media', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
+async function idbPut(k, v) { const db = await idbOpen(); return new Promise((res, rej) => { const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').put(v, k); tx.oncomplete = () => { db.close(); res(); }; tx.onerror = tx.onabort = () => { db.close(); rej(tx.error); }; }); }
+async function idbGet(k) { const db = await idbOpen(); return new Promise((res, rej) => { const r = db.transaction('kv').objectStore('kv').get(k); r.onsuccess = () => { db.close(); res(r.result); }; r.onerror = () => { db.close(); rej(r.error); }; }); }
+async function idbDel(k) { const db = await idbOpen(); return new Promise((res, rej) => { const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').delete(k); tx.oncomplete = () => { db.close(); res(); }; tx.onerror = () => { db.close(); rej(tx.error); }; }); }
+var PHOTO_LS = 'ozp-karaoke-photo-v1';
+async function blobToCanvas(blob, maxSide) {     // 縮到最長邊 maxSide（約 1080）；吃 EXIF 轉向
+  let src, w, h;
+  try { src = await createImageBitmap(blob, { imageOrientation: 'from-image' }); w = src.width; h = src.height; }
+  catch (e) {
+    src = await new Promise((res, rej) => { const im = new Image(), u = URL.createObjectURL(blob); im.onload = () => { URL.revokeObjectURL(u); res(im); }; im.onerror = () => { URL.revokeObjectURL(u); rej(new Error('img')); }; im.src = u; });
+    w = src.naturalWidth; h = src.naturalHeight;
+  }
+  if (!w || !h) throw new Error('empty image');
+  const k = Math.min(1, maxSide / Math.max(w, h)), cw = Math.max(1, Math.round(w * k)), ch = Math.max(1, Math.round(h * k));
+  const c = document.createElement('canvas'); c.width = cw; c.height = ch;
+  const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(src, 0, 0, cw, ch);
+  if (src.close) src.close();
+  return c;
+}
+async function photoSave(c) {
+  const blob = await new Promise((res) => c.toBlob(res, 'image/jpeg', 0.88));
+  try { await idbPut('photo', blob); try { localStorage.removeItem(PHOTO_LS); } catch (e) {} return 'idb'; }
+  catch (e) { try { localStorage.setItem(PHOTO_LS, c.toDataURL('image/jpeg', 0.8)); return 'ls'; } catch (e2) { return ''; } }
+}
+async function photoLoad() {
+  try { const b = await idbGet('photo'); if (b) return await blobToCanvas(b, 1080); } catch (e) {}
+  try { const d = localStorage.getItem(PHOTO_LS); if (d) return await blobToCanvas(await (await fetch(d)).blob(), 1080); } catch (e) {}
+  return null;
+}
+function mkCanvas(w, h) { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; }
+function mulberry(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+var tplCache = new Map();
+function cacheGet(k, make) { if (tplCache.has(k)) return tplCache.get(k); if (tplCache.size > 20) tplCache.clear(); const v = make(); tplCache.set(k, v); return v; }
+function builtinBg(id, W, H) {
+  return cacheGet('bg|' + id + '|' + Math.round(W) + 'x' + Math.round(H), () => {
+    const c = mkCanvas(W, H), g = c.getContext('2d'), u = Math.min(W, H) / 720, rnd = mulberry(id.length * 7919 + 13);
+    let gr;
+    if (id === 'sunset') {
+      gr = g.createLinearGradient(0, 0, 0, H);
+      [[0, '#1a1446'], [.32, '#5e2a8c'], [.55, '#e0536f'], [.72, '#ff9a5a'], [.84, '#ffd27a'], [1, '#ffe3a0']].forEach((s) => gr.addColorStop(s[0], s[1]));
+      g.fillStyle = gr; g.fillRect(0, 0, W, H);
+      for (let i = 0; i < W * H / 9000; i++) { g.fillStyle = 'rgba(255,255,255,' + (0.15 + rnd() * 0.4) + ')'; g.fillRect(rnd() * W, rnd() * H * 0.35, u * 1.5, u * 1.5); }
+      const sy = H * 0.7, sr = Math.min(W, H) * 0.15;
+      gr = g.createRadialGradient(W / 2, sy, sr * 0.3, W / 2, sy, sr * 4); gr.addColorStop(0, 'rgba(255,236,170,.95)'); gr.addColorStop(.35, 'rgba(255,170,100,.35)'); gr.addColorStop(1, 'rgba(255,120,90,0)');
+      g.fillStyle = gr; g.fillRect(0, 0, W, H);
+      g.fillStyle = '#fff3c4'; g.beginPath(); g.arc(W / 2, sy, sr, 0, 6.2832); g.fill();
+      [['#6a2f86', .0, .06, 3.1], ['#43205f', .06, .07, 1.7], ['#1f1034', .12, .06, 5.3]].forEach((m, l) => {
+        g.fillStyle = m[0]; g.beginPath(); g.moveTo(0, H);
+        for (let x = 0; x <= W + 1; x += W / 80) { const y = H * (0.80 + m[1]) - H * m[2] * (Math.sin(x / W * 5 + m[3]) + 0.55 * Math.sin(x / W * 13 + m[3] * 2) + 0.2 * Math.sin(x / W * 29 + l)); g.lineTo(x, y); }
+        g.lineTo(W, H); g.closePath(); g.fill();
+      });
+    } else if (id === 'stars') {
+      gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#03051a'); gr.addColorStop(.6, '#10163d'); gr.addColorStop(1, '#232359');
+      g.fillStyle = gr; g.fillRect(0, 0, W, H);
+      g.save(); g.translate(W * 0.5, H * 0.45); g.rotate(-0.55); g.scale(1, 0.2);
+      gr = g.createRadialGradient(0, 0, 0, 0, 0, Math.max(W, H) * 0.75); gr.addColorStop(0, 'rgba(165,185,255,.34)'); gr.addColorStop(.5, 'rgba(120,130,230,.14)'); gr.addColorStop(1, 'rgba(100,100,220,0)');
+      g.fillStyle = gr; g.fillRect(-W * 2, -H * 5, W * 4, H * 10); g.restore();
+      const N = Math.round(W * H / 2400);
+      for (let i = 0; i < N; i++) {
+        const x = rnd() * W, y = rnd() * H, r = (0.5 + Math.pow(rnd(), 3) * 1.9) * u, a = 0.3 + rnd() * 0.7, tint = rnd();
+        g.fillStyle = tint < 0.2 ? 'rgba(190,210,255,' + a + ')' : tint > 0.85 ? 'rgba(255,225,190,' + a + ')' : 'rgba(255,255,255,' + a + ')';
+        g.beginPath(); g.arc(x, y, r, 0, 6.2832); g.fill();
+        if (r > 1.9 * u) { const gg = g.createRadialGradient(x, y, 0, x, y, r * 6); gg.addColorStop(0, 'rgba(210,225,255,.45)'); gg.addColorStop(1, 'rgba(210,225,255,0)'); g.fillStyle = gg; g.fillRect(x - r * 6, y - r * 6, r * 12, r * 12); }
+      }
+    } else if (id === 'aurora') {
+      gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#06111e'); gr.addColorStop(1, '#0d2c3c'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+      g.globalCompositeOperation = 'screen';
+      [['55,255,176', .30, 1.0], ['138,92,255', .42, 1.3], ['255,92,184', .52, 0.8]].forEach((b, k) => {
+        const step = Math.max(2, W / 360);
+        for (let x = 0; x < W; x += step) {
+          const y0 = H * b[1] + H * 0.09 * Math.sin(x / W * 4.2 * b[2] + k * 1.7) + H * 0.04 * Math.sin(x / W * 11 + k), hh = H * (0.34 + 0.07 * Math.sin(x / W * 6 + k * 2));
+          gr = g.createLinearGradient(0, y0 - hh * 0.2, 0, y0 + hh);
+          gr.addColorStop(0, 'rgba(' + b[0] + ',0)'); gr.addColorStop(.25, 'rgba(' + b[0] + ',.42)'); gr.addColorStop(1, 'rgba(' + b[0] + ',0)');
+          g.fillStyle = gr; g.fillRect(x, y0 - hh * 0.2, step + 1, hh * 1.2);
+        }
+      });
+      g.globalCompositeOperation = 'source-over';
+      for (let i = 0; i < W * H / 6000; i++) { g.fillStyle = 'rgba(255,255,255,' + (0.2 + rnd() * 0.6) + ')'; g.fillRect(rnd() * W, rnd() * H * 0.6, u * 1.4, u * 1.4); }
+    } else {   // pastel
+      gr = g.createLinearGradient(0, 0, W, H); gr.addColorStop(0, '#ffd1e8'); gr.addColorStop(.5, '#c9d8ff'); gr.addColorStop(1, '#d4f5e4');
+      g.fillStyle = gr; g.fillRect(0, 0, W, H);
+      for (let i = 0; i < 9; i++) {
+        const x = rnd() * W, y = rnd() * H, r = (0.12 + rnd() * 0.25) * Math.max(W, H);
+        gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(255,255,255,.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2);
+      }
+    }
+    return c;
+  });
+}
+
+/* ================= v6.6：畫面模板 ================= */
+var TPL_KEY = 'ozp-karaoke-tpl-v1';
+var TPL = { id: 'default', ratio: '16:9', bg: 'sunset', title: '', exp: true, photo: null, stamp: 0 };
+var TPL_LIST = [['default', '預設'], ['vinyl', '唱盤'], ['scenery', '風景'], ['player', '簡約播放器'], ['polaroid', '拍立得']];
+var BG_LIST = [['photo', '我的照片'], ['sunset', '夕陽'], ['stars', '星空'], ['aurora', '極光'], ['pastel', '粉彩']];
+var VINYL_W = 2.6;                         // 唱盤轉速（弧度／秒）
+var tplDirty = true, tplThumbsDirty = true, tplArmV = 0, LYR = null;
+function tplActive() { return !!TPL && TPL.id !== 'default'; }
+function tplExportOn() { return tplActive() && TPL.exp; }
+function tplDims(ratio, k) {
+  const b = ratio === '9:16' ? [720, 1280] : ratio === '1:1' ? [960, 960] : [1280, 720];
+  return [Math.round(b[0] * (k || 1) / 2) * 2, Math.round(b[1] * (k || 1) / 2) * 2];
+}
+function tplSave() { lsSet(TPL_KEY, { id: TPL.id, ratio: TPL.ratio, bg: TPL.bg, title: TPL.title, exp: TPL.exp }); }
+function tplName(id) { const x = TPL_LIST.find((a) => a[0] === id); return x ? x[1] : ''; }
+function tplTitle() {
+  const t = (TPL.title || '').trim(); if (t) return t;
+  const f = (srcFile && srcFile.name) || ($('fname').textContent || '').trim() || ($('gname').textContent || '').trim();
+  return f ? f.replace(/\.[^.]+$/, '') : '練唱錄音';
+}
+function coverDraw(g, img, x, y, w, h, zoom, px, py) {
+  const iw = img.width, ih = img.height; if (!iw || !ih) return;
+  const s = Math.max(w / iw, h / ih) * (zoom || 1), dw = iw * s, dh = ih * s;
+  g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
+  g.drawImage(img, x + (w - dw) * (px == null ? 0.5 : px), y + (h - dh) * (py == null ? 0.5 : py), dw, dh); g.restore();
+}
+function bgId() { return (TPL.bg === 'photo' && !TPL.photo) || !BG_LIST.some((b) => b[0] === TPL.bg) ? 'sunset' : TPL.bg; }
+function tplImg(W, H) { return bgId() === 'photo' ? TPL.photo : builtinBg(bgId(), W, H); }
+function tplSquareImg() { return bgId() === 'photo' ? TPL.photo : builtinBg(bgId(), 640, 640); }
+function tplBlurBg(W, H) {
+  return cacheGet(['blur', bgId(), TPL.stamp, W, H].join('|'), () => {
+    const img = tplImg(W, H), c = mkCanvas(W, H), g = c.getContext('2d');
+    const a = mkCanvas(Math.max(8, W / 14), Math.max(8, H / 14)); coverDraw(a.getContext('2d'), img, 0, 0, a.width, a.height);
+    const b = mkCanvas(Math.max(6, W / 40), Math.max(6, H / 40)), bg = b.getContext('2d'); bg.imageSmoothingQuality = 'high'; bg.drawImage(a, 0, 0, b.width, b.height);
+    g.imageSmoothingQuality = 'high'; g.drawImage(b, 0, 0, W, H);
+    g.fillStyle = 'rgba(0,0,0,.42)'; g.fillRect(0, 0, W, H);
+    const v = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.3, W / 2, H / 2, Math.max(W, H) * 0.75); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.45)');
+    g.fillStyle = v; g.fillRect(0, 0, W, H);
+    return c;
+  });
+}
+var TPL_FONT = '"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif';
+function setFont(g, px, w) { g.font = (w || '600') + ' ' + Math.max(6, Math.round(px)) + 'px ' + TPL_FONT; }
+function fitFont(g, text, px, maxW, w, minK) { setFont(g, px, w); const m = g.measureText(text).width; if (m <= maxW) return px; const p = px * Math.max(minK || 0.55, maxW / m); setFont(g, p, w); return p; }
+function rr(g, x, y, w, h, r) { r = Math.min(r, w / 2, h / 2); g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+function tplText(g, text, x, y, px, maxW, color, o) {      // o: {w, align, shadow, alpha}
+  o = o || {}; g.save(); g.textAlign = o.align || 'center'; g.textBaseline = 'middle';
+  fitFont(g, text, px, maxW, o.w || '700'); g.globalAlpha = o.alpha == null ? 1 : o.alpha;
+  if (o.shadow) { g.shadowColor = 'rgba(0,0,0,.65)'; g.shadowBlur = o.shadow; g.shadowOffsetY = o.shadow / 4; }
+  g.fillStyle = color; g.fillText(text, x, y); g.restore();
+}
+function tplLyrics(g, st, cx, y, maxW, px, dark, gap) {   // 現在這句（唱到的部分會變色）＋ 下一句
+  if (!st.hasLyrics) return;
+  const cur = st.cur || '♪', base = dark ? '#b7b2d8' : 'rgba(255,255,255,.6)', hi = dark ? '#5a4fd6' : '#ffe27a';
+  g.save(); g.textAlign = 'center'; g.textBaseline = 'middle';
+  if (!dark) { g.shadowColor = 'rgba(0,0,0,.7)'; g.shadowBlur = px * 0.25; g.shadowOffsetY = px * 0.06; }
+  setFont(g, px, '800'); let lines = [cur];
+  if (g.measureText(cur).width > maxW * 1.7 && cur.length > 4) { const m = Math.ceil(cur.length / 2); lines = [cur.slice(0, m), cur.slice(m)]; }
+  lines.forEach((ln, i) => {
+    const yy = y + (i - (lines.length - 1) / 2) * px * 1.18;
+    fitFont(g, ln, px, maxW, '800', 0.5);
+    const w = g.measureText(ln).width;
+    g.fillStyle = base; g.fillText(ln, cx, yy);
+    const frac = lines.length === 1 ? st.prog : clamp(st.prog * 2 - i, 0, 1);
+    if (frac > 0) { g.save(); g.beginPath(); g.rect(cx - w / 2 - 4, yy - px, w * frac + 4, px * 2); g.clip(); g.fillStyle = hi; g.fillText(ln, cx, yy); g.restore(); }
+  });
+  if (st.next) { g.shadowBlur = 0; g.globalAlpha = dark ? 0.9 : 0.62; tplText(g, st.next, cx, y + (lines.length - 1) * px * 0.59 + (gap || px * 1.15), px * 0.7, maxW, dark ? '#9892c4' : '#fff', { w: '600', shadow: dark ? 0 : px * 0.15 }); }
+  g.restore();
+}
+/* --- 唱盤 --- */
+function tplVinyl(g, W, H, st) {
+  g.drawImage(tplBlurBg(W, H), 0, 0);
+  const u = Math.min(W, H) / 720, port = H > W;
+  const R = Math.min(W * 0.78, H * 0.58) / 2, cx = W / 2, cy = H * 0.045 + R + (port ? H * 0.05 : 0), yb = cy + R;
+  g.save(); g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 38 * u; g.shadowOffsetY = 12 * u; g.fillStyle = '#0b0b0d'; g.beginPath(); g.arc(cx, cy, R, 0, 6.2832); g.fill(); g.restore();
+  g.save(); g.translate(cx, cy); g.rotate(st.t * VINYL_W);
+  let rg = g.createRadialGradient(0, 0, R * 0.2, 0, 0, R); rg.addColorStop(0, '#202026'); rg.addColorStop(1, '#08080a');
+  g.fillStyle = rg; g.beginPath(); g.arc(0, 0, R, 0, 6.2832); g.fill();
+  g.lineWidth = Math.max(1, u * 1.1);
+  for (let r = R * 0.40, i = 0; r < R * 0.985; r += R * 0.026, i++) { g.strokeStyle = 'rgba(255,255,255,' + (0.03 + 0.035 * ((i * 7) % 3) / 2) + ')'; g.beginPath(); g.arc(0, 0, r, 0, 6.2832); g.stroke(); }
+  const lr = R * 0.37;
+  g.save(); g.beginPath(); g.arc(0, 0, lr, 0, 6.2832); g.clip(); const im = tplSquareImg(); coverDraw(g, im, -lr, -lr, lr * 2, lr * 2); g.restore();
+  g.lineWidth = R * 0.014; g.strokeStyle = 'rgba(0,0,0,.7)'; g.beginPath(); g.arc(0, 0, lr, 0, 6.2832); g.stroke();
+  g.fillStyle = '#0d0d10'; g.beginPath(); g.arc(0, 0, R * 0.042, 0, 6.2832); g.fill(); g.lineWidth = R * 0.01; g.strokeStyle = '#d5d7de'; g.stroke();
+  g.restore();
+  if (g.createConicGradient) {   // 固定不轉的反光
+    const cg = g.createConicGradient(0.5, cx, cy);
+    [[0, 'rgba(255,255,255,0)'], [.05, 'rgba(255,255,255,0)'], [.1, 'rgba(255,255,255,.17)'], [.15, 'rgba(255,255,255,0)'], [.5, 'rgba(255,255,255,0)'], [.57, 'rgba(255,255,255,.13)'], [.64, 'rgba(255,255,255,0)'], [1, 'rgba(255,255,255,0)']].forEach((s) => cg.addColorStop(s[0], s[1]));
+    g.save(); g.fillStyle = cg; g.beginPath(); g.arc(cx, cy, R, 0, 6.2832); g.moveTo(cx + lr, cy); g.arc(cx, cy, lr, 0, 6.2832, true); g.fill(); g.restore();
+  }
+  // 唱臂：播放時放到唱片上，暫停時移開
+  const e = st.arm * st.arm * (3 - 2 * st.arm), ph = (-8 + 42 * e) * Math.PI / 180, px0 = cx + R * 1.04, py0 = cy - R * 0.78, L = R * 0.88;
+  const hx = px0 - L * Math.sin(ph), hy = py0 + L * Math.cos(ph);
+  g.save(); g.lineCap = 'round'; g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 10 * u; g.shadowOffsetY = 4 * u;
+  g.strokeStyle = '#d3d6dd'; g.lineWidth = R * 0.036; g.beginPath(); g.moveTo(px0 + R * 0.1 * Math.sin(ph), py0 - R * 0.1 * Math.cos(ph)); g.lineTo(hx, hy); g.stroke();
+  g.fillStyle = '#2c2e38'; g.save(); g.translate(hx, hy); g.rotate(-ph); rr(g, -R * 0.045, -R * 0.02, R * 0.09, R * 0.12, R * 0.02); g.fill(); g.restore();
+  g.fillStyle = '#b9bdc7'; g.beginPath(); g.arc(px0, py0, R * 0.1, 0, 6.2832); g.fill(); g.fillStyle = '#eceef2'; g.beginPath(); g.arc(px0, py0, R * 0.05, 0, 6.2832); g.fill(); g.restore();
+  // 文字
+  const ty = yb + Math.max(34 * u, H * 0.055);
+  if (st.hasLyrics) { tplText(g, st.title, W / 2, ty, 32 * u, W * 0.86, 'rgba(255,255,255,.78)', { shadow: 8 * u }); tplLyrics(g, st, W / 2, ty + 78 * u, W * 0.9, 46 * u, false, 62 * u); }
+  else { tplText(g, st.title, W / 2, ty + 14 * u, 50 * u, W * 0.88, '#fff', { shadow: 10 * u }); tplText(g, '♪  OZ/P 練唱  ♪', W / 2, ty + 70 * u, 26 * u, W * 0.8, 'rgba(255,255,255,.62)', { w: '500' }); }
+}
+/* --- 風景 --- */
+function tplScenery(g, W, H, st) {
+  const u = Math.min(W, H) / 720, port = H > W;
+  coverDraw(g, tplImg(W, H), 0, 0, W, H, 1.06 + 0.03 * Math.sin(st.t * 0.12), 0.5 + 0.1 * Math.sin(st.t * 0.05), 0.5);
+  let gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, 'rgba(0,0,0,.38)'); gr.addColorStop(.28, 'rgba(0,0,0,0)'); gr.addColorStop(.5, 'rgba(0,0,0,.12)'); gr.addColorStop(1, 'rgba(0,0,0,.82)');
+  g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  gr = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.35, W / 2, H / 2, Math.max(W, H) * 0.8); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.35)'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  if (st.hasLyrics) tplText(g, '♪ ' + st.title, 36 * u, 46 * u, 26 * u, W * 0.7, 'rgba(255,255,255,.88)', { align: 'left', shadow: 8 * u });
+  const by = H - (port ? 230 : 120) * u;
+  if (st.hasLyrics) tplLyrics(g, st, W / 2, by, W * 0.9, (port ? 50 : 54) * u, false, 64 * u);
+  else { tplText(g, st.title, W / 2, by, 62 * u, W * 0.88, '#fff', { shadow: 14 * u }); tplText(g, '♪  OZ/P 練唱  ♪', W / 2, by + 62 * u, 26 * u, W * 0.8, 'rgba(255,255,255,.7)', { w: '500', shadow: 8 * u }); }
+}
+/* --- 簡約播放器 --- */
+function tplPlayer(g, W, H, st) {
+  g.drawImage(tplBlurBg(W, H), 0, 0);
+  const u = Math.min(W, H) / 720, port = H > W;
+  const cw = port ? W * 0.88 : W * 0.5, ch = port ? H * 0.8 : H * 0.92, x0 = (W - cw) / 2, y0 = (H - ch) / 2, pad = cw * 0.075;
+  g.save(); g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 40 * u; g.shadowOffsetY = 14 * u; g.fillStyle = 'rgba(255,255,255,.94)'; rr(g, x0, y0, cw, ch, 38 * u); g.fill(); g.restore();
+  const cs = Math.min(cw - 2 * pad, ch * 0.38), cxx = W / 2 - cs / 2, cyy = y0 + pad;
+  g.save(); g.shadowColor = 'rgba(0,0,0,.3)'; g.shadowBlur = 16 * u; g.shadowOffsetY = 6 * u; rr(g, cxx, cyy, cs, cs, 26 * u); g.fillStyle = '#ddd'; g.fill(); g.restore();
+  g.save(); rr(g, cxx, cyy, cs, cs, 26 * u); g.clip(); coverDraw(g, tplSquareImg(), cxx, cyy, cs, cs); g.restore();
+  let y = cyy + cs + ch * 0.065;
+  tplText(g, st.title, W / 2, y, 34 * u, cw - 2 * pad, '#2b2d42');
+  tplText(g, 'OZ/P', W / 2, y + 34 * u, 22 * u, cw - 2 * pad, '#8a8fa8', { w: '500' });
+  if (st.hasLyrics) tplLyrics(g, st, W / 2, y + 92 * u, cw - 2 * pad, 32 * u, true, 44 * u);
+  const py = y0 + ch - pad - 96 * u, bw = cw - 2 * pad, frac = st.dur > 0 ? clamp(st.t / st.dur, 0, 1) : 0;
+  g.fillStyle = '#e3e0f5'; rr(g, x0 + pad, py, bw, 7 * u, 4 * u); g.fill();
+  g.fillStyle = '#7c6cf0'; rr(g, x0 + pad, py, Math.max(7 * u, bw * frac), 7 * u, 4 * u); g.fill();
+  g.beginPath(); g.arc(x0 + pad + bw * frac, py + 3.5 * u, 10 * u, 0, 6.2832); g.fill();
+  tplText(g, mmss(st.t), x0 + pad, py + 30 * u, 20 * u, 120 * u, '#8a8fa8', { align: 'left', w: '500' });
+  tplText(g, mmss(st.dur), x0 + pad + bw, py + 30 * u, 20 * u, 120 * u, '#8a8fa8', { align: 'right', w: '500' });
+  const my = y0 + ch - pad - 18 * u, s = 17 * u;
+  g.fillStyle = '#3b3f66';
+  [-1, 1].forEach((d) => { const bx = W / 2 + d * cw * 0.27; g.beginPath(); g.moveTo(bx + d * s * 0.9, my - s); g.lineTo(bx - d * s * 0.5, my); g.lineTo(bx + d * s * 0.9, my + s); g.closePath(); g.fill(); g.fillRect(bx - d * s * 0.9 - (d > 0 ? 0 : 3 * u), my - s, 3 * u, s * 2); });
+  g.fillStyle = '#7c6cf0'; g.beginPath(); g.arc(W / 2, my, 33 * u, 0, 6.2832); g.fill(); g.fillStyle = '#fff';
+  if (st.playing) { g.fillRect(W / 2 - 11 * u, my - 14 * u, 7 * u, 28 * u); g.fillRect(W / 2 + 4 * u, my - 14 * u, 7 * u, 28 * u); }
+  else { g.beginPath(); g.moveTo(W / 2 - 8 * u, my - 15 * u); g.lineTo(W / 2 + 14 * u, my); g.lineTo(W / 2 - 8 * u, my + 15 * u); g.closePath(); g.fill(); }
+}
+/* --- 拍立得 --- */
+function tplPolaroid(g, W, H, st) {
+  g.drawImage(tplBlurBg(W, H), 0, 0);
+  const u = Math.min(W, H) / 720, port = H > W;
+  const pw = Math.min(W * 0.7, H * 0.6 / 1.2), ph = pw * 1.2, cx = W / 2, cy = H * 0.04 + ph / 2 + (port ? H * 0.05 : 0), yb = cy + ph / 2;
+  g.save(); g.translate(cx, cy); g.rotate(-0.05 + 0.012 * Math.sin(st.t * 0.7));
+  g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = 34 * u; g.shadowOffsetY = 14 * u; g.fillStyle = '#fbfaf6'; rr(g, -pw / 2, -ph / 2, pw, ph, 8 * u); g.fill(); g.shadowColor = 'transparent';
+  const m = pw * 0.06, ps = pw - 2 * m;
+  g.save(); g.beginPath(); g.rect(-ps / 2, -ph / 2 + m, ps, ps); g.clip(); coverDraw(g, tplSquareImg(), -ps / 2, -ph / 2 + m, ps, ps); g.restore();
+  g.strokeStyle = 'rgba(0,0,0,.12)'; g.lineWidth = 1.5; g.strokeRect(-ps / 2, -ph / 2 + m, ps, ps);
+  tplText(g, st.title, 0, -ph / 2 + m + ps + (ph - m - ps) / 2, 36 * u, pw * 0.82, '#3b3b46', { w: '700' });
+  g.fillStyle = 'rgba(255,232,150,.78)'; g.save(); g.translate(0, -ph / 2); g.rotate(0.06); g.fillRect(-pw * 0.14, -14 * u, pw * 0.28, 30 * u); g.restore();
+  g.restore();
+  if (st.hasLyrics) tplLyrics(g, st, W / 2, yb + 62 * u, W * 0.9, 42 * u, false, 56 * u);
+  else tplText(g, '♪  OZ/P 練唱  ♪', W / 2, yb + 54 * u, 26 * u, W * 0.8, 'rgba(255,255,255,.7)', { w: '500', shadow: 8 * u });
+}
+function tplDefaultThumb(g, W, H) {
+  const gr = g.createLinearGradient(0, 0, W, H); gr.addColorStop(0, '#2a2f55'); gr.addColorStop(1, '#0f1226'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  g.fillStyle = 'rgba(255,255,255,.9)'; g.beginPath(); const s = Math.min(W, H) * 0.14; g.moveTo(W / 2 - s * .7, H / 2 - s); g.lineTo(W / 2 + s * 1.1, H / 2); g.lineTo(W / 2 - s * .7, H / 2 + s); g.closePath(); g.fill();
+  tplText(g, 'MV', W / 2, H * 0.78, Math.min(W, H) * 0.14, W * 0.8, 'rgba(255,255,255,.7)');
+}
+var TPL_FN = { vinyl: tplVinyl, scenery: tplScenery, player: tplPlayer, polaroid: tplPolaroid };
+function tplRender(g, W, H, st) { g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H); g.globalAlpha = 1; (TPL_FN[st.id || TPL.id] || tplDefaultThumb)(g, W, H, st); g.restore(); }
+/* --- 歌詞檔（.lrc / .srt / .ass / .vtt） --- */
+function lyrTime(s) {
+  s = s.trim().replace(',', '.'); const p = s.split(':').map(Number); if (p.some((x) => !isFinite(x))) return NaN;
+  return p.length === 3 ? p[0] * 3600 + p[1] * 60 + p[2] : p.length === 2 ? p[0] * 60 + p[1] : NaN;
+}
+function parseLyrics(txt) {
+  txt = String(txt || '').replace(/^\uFEFF/, ''); const out = [];
+  const clean = (s) => s.replace(/\{[^}]*\}/g, '').replace(/<[^>]*>/g, '').replace(/\\[Nn]/g, ' ').replace(/\s+/g, ' ').trim();
+  if (/\[Events\]/i.test(txt)) {
+    txt.split(/\r?\n/).forEach((ln) => {
+      const m = /^Dialogue:\s*(.*)$/i.exec(ln); if (!m) return;
+      const f = m[1].split(','); if (f.length < 10) return;
+      const s = lyrTime(f[1]), e = lyrTime(f[2]), t = clean(f.slice(9).join(','));
+      if (isFinite(s) && isFinite(e) && t) out.push({ s, e, text: t });
+    });
+  } else if (/-->/.test(txt)) {
+    txt.split(/\r?\n\s*\r?\n/).forEach((b) => {
+      const ls = b.split(/\r?\n/), i = ls.findIndex((l) => /-->/.test(l)); if (i < 0) return;
+      const a = ls[i].split('-->'), s = lyrTime(a[0]), e = lyrTime(a[1].trim().split(/\s+/)[0]), t = clean(ls.slice(i + 1).join(' '));
+      if (isFinite(s) && isFinite(e) && t) out.push({ s, e, text: t });
+    });
+  } else {
+    const rows = [];
+    txt.split(/\r?\n/).forEach((ln) => {
+      const tags = ln.match(/\[\d+:\d+(?:[.:]\d+)?\]/g); if (!tags) return;
+      const t = clean(ln.replace(/\[[^\]]*\]/g, ''));
+      tags.forEach((g) => { const s = lyrTime(g.slice(1, -1).replace(/^(\d+:\d+):(\d+)$/, '$1.$2')); if (isFinite(s)) rows.push({ s, text: t }); });
+    });
+    rows.sort((a, b) => a.s - b.s);
+    rows.forEach((r, i) => { if (r.text) out.push({ s: r.s, e: i + 1 < rows.length ? rows[i + 1].s : r.s + 5, text: r.text }); });
+  }
+  out.sort((a, b) => a.s - b.s);
+  return out.filter((x, i) => !(i && out[i - 1].text === x.text && Math.abs(out[i - 1].s - x.s) < 0.05));
+}
+function lyrIdx(t) {
+  const L = LYR; let lo = 0, hi = L.length - 1, i = -1;
+  while (lo <= hi) { const m = (lo + hi) >> 1; if (L[m].s <= t) { i = m; lo = m + 1; } else hi = m - 1; }
+  for (let j = i; j >= 0 && j > i - 6; j--) if (L[j].e > t) return j;
+  return i >= 0 && t - L[i].e < 2.5 ? -2 : -1;      // -2：句子剛唱完、還沒下一句
+}
+function tplState(t, playing, o) {
+  o = o || {};
+  const st = { id: o.id, t: Math.max(0, t), playing, dur: activeAcc ? activeAcc.duration : (isFinite(vid.duration) ? vid.duration : 0), title: tplTitle(), hasLyrics: !!(LYR && LYR.length), cur: '', next: '', prog: 0, arm: 1 };
+  if (st.hasLyrics) {
+    const i = lyrIdx(st.t);
+    if (i >= 0) { const L = LYR[i]; st.cur = L.text; st.prog = clamp((st.t - L.s) / Math.max(0.3, L.e - L.s), 0, 1); st.next = LYR[i + 1] ? LYR[i + 1].text : ''; }
+    else if (i === -1) st.next = LYR[0].text;
+    else { let j = LYR.findIndex((x) => x.s > st.t); st.next = j >= 0 ? LYR[j].text : ''; }
+  }
+  if (o.export) { const k = clamp(st.t / 0.8, 0, 1); st.arm = k; }
+  return st;
+}
+/* --- 即時預覽 --- */
+function tplPlaying() { return recording || pv.playing || (!vid.paused && !vid.ended); }
+function tplTime() { return pitchMode() === 'pv' ? Math.max(0, pvPos() - accStartSec()) : Math.max(0, playPos()); }
+function tplSizeLive() {
+  const cv = $('tplCv'), d = tplDims(TPL.ratio, 0.6);
+  if (cv.width !== d[0] || cv.height !== d[1]) { cv.width = d[0]; cv.height = d[1]; }
+  cv.style.aspectRatio = d[0] + ' / ' + d[1];
+  cv.style.width = d[0] > d[1] ? '100%' : 'min(100%, calc(52vh * ' + (d[0] / d[1]).toFixed(4) + '))';
+}
+function tplFrame() {
+  if (!tplActive()) return;
+  const cv = $('tplCv'), g = cv.getContext('2d'), playing = tplPlaying();
+  tplArmV += ((playing ? 1 : 0) - tplArmV) * 0.14; if (Math.abs((playing ? 1 : 0) - tplArmV) < 0.004) tplArmV = playing ? 1 : 0;
+  const st = tplState(tplTime(), playing); st.arm = tplArmV;
+  tplRender(g, cv.width, cv.height, st);
+  if (!playing && (accBuffer || vocalBuffer)) {      // 暫停時左上角的 ▶ 提示（點畫面開始播放）
+    const r = cv.height * 0.045; g.save(); g.fillStyle = 'rgba(0,0,0,.45)'; g.beginPath(); g.arc(cv.height * 0.07, cv.height * 0.07, r * 1.35, 0, 6.2832); g.fill();
+    g.fillStyle = '#fff'; g.beginPath(); g.moveTo(cv.height * 0.07 - r * .45, cv.height * 0.07 - r * .7); g.lineTo(cv.height * 0.07 + r * .75, cv.height * 0.07); g.lineTo(cv.height * 0.07 - r * .45, cv.height * 0.07 + r * .7); g.closePath(); g.fill(); g.restore();
+  }
+}
+setInterval(() => {
+  if (!tplActive() || document.hidden) return;
+  const playing = tplPlaying();
+  if (playing || tplDirty || Math.abs((playing ? 1 : 0) - tplArmV) > 0.004) { tplDirty = false; tplFrame(); }
+}, 33);
+['seeked', 'loadedmetadata', 'pause', 'play', 'ended'].forEach((ev) => vid.addEventListener(ev, () => { tplDirty = true; }));
+$('tplCv').addEventListener('click', () => {
+  if (recording) return;
+  if (vocalBuffer && !$('mixCard').hidden) $('pvPlay').click();
+  else if (accBuffer) { if (vid.paused) vid.play().catch(() => {}); else vid.pause(); }
+});
+/* --- 模板選擇、比例、背景、照片、歌詞 --- */
+function tplApply() {
+  const on = tplActive();
+  $('tplCv').hidden = !on; vid.style.display = on ? 'none' : '';
+  document.querySelectorAll('#tplGrid button').forEach((b) => b.classList.toggle('sel', b.dataset.t === TPL.id));
+  document.querySelectorAll('#tplRatio button').forEach((b) => b.classList.toggle('sel', b.dataset.r === TPL.ratio));
+  document.querySelectorAll('#bgGrid button').forEach((b) => b.classList.toggle('sel', b.dataset.b === bgId()));
+  $('tplExp').checked = TPL.exp; $('tplTitle').value = TPL.title;
+  $('tplPhotoClear').hidden = !TPL.photo;
+  tplSizeLive(); tplDirty = true; tplThumbsDirty = true; refreshExportUi();
+  if (on) tplFrame();
+  if (curTab === 'tpl') tplThumbsRefresh();
+}
+function tplBuild() {
+  const grid = $('tplGrid'); grid.textContent = '';
+  TPL_LIST.forEach((t) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.t = t[0]; b.id = 'tpl_' + t[0];
+    const c = document.createElement('canvas'); c.width = 150; c.height = 200; const s = document.createElement('span'); s.textContent = t[1]; b.append(c, s);
+    b.addEventListener('click', () => { TPL.id = t[0]; tplSave(); tplApply(); }); grid.appendChild(b); });
+  const bg = $('bgGrid'); bg.textContent = '';
+  BG_LIST.forEach((t) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.b = t[0]; b.id = 'bg_' + t[0];
+    const c = document.createElement('canvas'); c.width = 96; c.height = 96; const s = document.createElement('span'); s.textContent = t[1]; b.append(c, s);
+    b.addEventListener('click', () => { if (t[0] === 'photo' && !TPL.photo) { $('tplPhoto').click(); return; } TPL.bg = t[0]; if (TPL.id === 'default') TPL.id = 'vinyl'; tplSave(); tplApply(); }); bg.appendChild(b); });
+}
+function tplThumbsRefresh() {
+  if (!tplThumbsDirty) return; tplThumbsDirty = false;
+  document.querySelectorAll('#tplGrid button').forEach((b) => { const c = b.firstChild, g = c.getContext('2d');
+    try { tplRender(g, c.width, c.height, { id: b.dataset.t, t: 1.3, playing: true, arm: 1, dur: 200, title: 'OZ/P', hasLyrics: false, cur: '', next: '', prog: 0 }); } catch (e) {} });
+  document.querySelectorAll('#bgGrid button').forEach((b) => { const c = b.firstChild, g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height);
+    if (b.dataset.b === 'photo') { if (TPL.photo) coverDraw(g, TPL.photo, 0, 0, c.width, c.height); else { g.fillStyle = '#ece9fb'; g.fillRect(0, 0, c.width, c.height); g.fillStyle = '#7c6cf0'; g.font = '700 44px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('＋', c.width / 2, c.height / 2); } }
+    else coverDraw(g, builtinBg(b.dataset.b, 240, 240), 0, 0, c.width, c.height); });
+}
+function tplMsg(t) { $('tplMsg').textContent = t; clearTimeout(tplMsg.t); tplMsg.t = setTimeout(() => { $('tplMsg').textContent = ''; }, 5000); }
+document.querySelectorAll('#tplRatio button').forEach((b) => b.addEventListener('click', () => { TPL.ratio = b.dataset.r; tplSave(); tplApply(); }));
+$('tplExp').addEventListener('change', () => { TPL.exp = $('tplExp').checked; tplSave(); refreshExportUi(); });
+$('tplTitle').addEventListener('input', () => { TPL.title = $('tplTitle').value; tplSave(); tplDirty = true; });
+$('tplPhoto').addEventListener('change', async (e) => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try {
+    const c = await blobToCanvas(f, 1080);
+    TPL.photo = c; TPL.stamp++; TPL.bg = 'photo'; if (TPL.id === 'default') TPL.id = 'vinyl';
+    tplCache.clear(); tplSave(); tplApply();
+    const where = await photoSave(c); window.__photoSaved = where || 'none';
+    tplMsg(where ? '照片已載入並記住了（已縮成 ' + c.width + '×' + c.height + '）。' : '照片已載入，但這個瀏覽器不能儲存，關掉頁面就會消失。');
+  } catch (err) { tplMsg('讀不到這張照片，換一張 JPG 或 PNG 試試。'); }
+});
+$('tplPhotoClear').addEventListener('click', async () => {
+  TPL.photo = null; TPL.stamp++; if (TPL.bg === 'photo') TPL.bg = 'sunset'; tplCache.clear();
+  try { await idbDel('photo'); } catch (e) {} try { localStorage.removeItem(PHOTO_LS); } catch (e) {}
+  tplSave(); tplApply(); tplMsg('已移除照片。');
+});
+$('lyrPick').addEventListener('change', async (e) => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try {
+    const L = parseLyrics(await f.text());
+    if (!L.length) { tplMsg('這個歌詞檔讀不到時間軸，請用 .lrc、.srt、.ass 或 .vtt。'); return; }
+    LYR = L; $('lyrName').textContent = f.name + '（' + L.length + ' 句）'; $('lyrClear').hidden = false; tplDirty = true;
+    if (!tplActive()) tplMsg('歌詞已載入，選一個模板就會顯示。'); else tplMsg('歌詞已載入。');
+  } catch (err) { tplMsg('讀不到這個檔案。'); }
+});
+$('lyrClear').addEventListener('click', () => { LYR = null; $('lyrName').textContent = ''; $('lyrClear').hidden = true; tplDirty = true; });
+$('tplReset').addEventListener('click', async () => {
+  if (!confirm('要清除已儲存的照片，並把模板改回「預設」嗎？')) return;
+  TPL.photo = null; TPL.stamp++; TPL.bg = 'sunset'; TPL.id = 'default'; TPL.title = ''; tplCache.clear();
+  try { await idbDel('photo'); } catch (e) {} try { localStorage.removeItem(PHOTO_LS); } catch (e) {}
+  tplSave(); tplApply(); tplMsg('已清除。');
+});
+async function tplInit() {
+  tplBuild();
+  const o = lsGet(TPL_KEY);
+  if (o && typeof o === 'object') {
+    if (TPL_LIST.some((a) => a[0] === o.id)) TPL.id = o.id;
+    if (['16:9', '9:16', '1:1'].indexOf(o.ratio) >= 0) TPL.ratio = o.ratio;
+    if (BG_LIST.some((a) => a[0] === o.bg)) TPL.bg = o.bg;
+    if (typeof o.title === 'string') TPL.title = o.title.slice(0, 40);
+    if (typeof o.exp === 'boolean') TPL.exp = o.exp;
+  }
+  tplApply();
+  const ph = await photoLoad();
+  if (ph) { TPL.photo = ph; TPL.stamp++; tplCache.clear(); tplApply(); }
+  else if (TPL.bg === 'photo') { TPL.bg = 'sunset'; tplApply(); }
+  window.__tplReady = true;
+}
+/* --- 影片匯出（套用模板）：逐格畫出模板，不必等影片播完 --- */
+function tplExportDur() {
+  const accDur = activeAcc ? activeAcc.duration : vocalBuffer.duration;
+  return Math.max(1, Math.min(accDur, vocalBuffer.duration - accStartSec() + 1.2));
+}
+async function exportTpl(onProg) {
+  const MB = await loadMediabunny();
+  const d = tplDims(TPL.ratio, 1), w = d[0], h = d[1], FPS = 30, dur = tplExportDur(), bitrate = 2500000;
+  let acodec = await pickAudioCodec(MB), vcodec = null, fmt = null;
+  if (!window.__noAvc && (acodec === 'aac' || window.__allowMp4Opus) && acodec && await MB.canEncodeVideo('avc', { width: w, height: h, bitrate })) { vcodec = 'avc'; fmt = new MB.Mp4OutputFormat({ fastStart: 'in-memory' }); }
+  else {
+    for (const c of ['vp9', 'vp8']) if (await MB.canEncodeVideo(c, { width: w, height: h, bitrate })) { vcodec = c; break; }
+    if (!vcodec) throw new Error('no video encoder');
+    fmt = new MB.WebMOutputFormat(); acodec = (await MB.canEncodeAudio('opus', { numberOfChannels: 2, sampleRate: 48000, bitrate: 160000 })) ? 'opus' : null;
+  }
+  if (!acodec) throw new Error('no audio encoder');
+  onProg(0.02, '混音中');
+  const SR = 48000, mix = await renderCoverAudio(dur, SR);
+  const cv = mkCanvas(w, h), g = cv.getContext('2d');
+  const output = new MB.Output({ format: fmt, target: new MB.BufferTarget() });
+  const vsrc = new MB.CanvasSource(cv, { codec: vcodec, bitrate, keyFrameInterval: 2 });
+  output.addVideoTrack(vsrc, { frameRate: FPS });
+  const asrc = new MB.AudioBufferSource({ codec: acodec, bitrate: acodec === 'aac' ? 192000 : 160000 });
+  output.addAudioTrack(asrc);
+  await output.start();
+  const N = Math.ceil(dur * FPS); let vp = 0, ap = 0;
+  const report = () => onProg(0.06 + 0.92 * (vp * 0.85 + ap * 0.15), '畫面 ' + Math.min(N, Math.round(vp * N)) + ' / ' + N + ' 格');
+  const vTask = (async () => {
+    for (let i = 0; i < N; i++) {
+      const t = i / FPS; tplRender(g, w, h, tplState(t, true, { export: true }));
+      await vsrc.add(t, 1 / FPS); vp = (i + 1) / N;
+      if (i % 12 === 0) { report(); await new Promise((r) => setTimeout(r, 0)); }
+    }
+    vsrc.close(); vp = 1;
+  })();
+  const aTask = (async () => {
+    const step = SR * 4;
+    for (let i = 0; i < mix.length; i += step) { await asrc.add(sliceBuffer(mix, i, Math.min(step, mix.length - i))); ap = Math.min(1, (i + step) / mix.length); }
+    asrc.close(); ap = 1;
+  })();
+  await Promise.all([vTask, aTask]);
+  await output.finalize(); onProg(1);
+  return { blob: new Blob([output.target.buffer], { type: fmt.mimeType }), ext: fmt.fileExtension, vcodec, acodec, mode: 'tpl', w, h, frames: N, dur };
+}
+async function exportTplRealtime(onProg) {     // 備用：即時錄下模板畫面（歌多長就要多久）
+  const d = tplDims(TPL.ratio, 0.75), w = d[0], h = d[1], dur = tplExportDur();
+  const cv = mkCanvas(w, h), g = cv.getContext('2d');
+  onProg(0.01, '混音中');
+  const c = getCtx(); await c.resume();
+  const mix = await renderCoverAudio(dur, c.sampleRate);
+  const dest = c.createMediaStreamDestination();
+  const stream = new MediaStream([...cv.captureStream(30).getVideoTracks(), ...dest.stream.getAudioTracks()]);
+  const mime = ['video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'].find((m) => MediaRecorder.isTypeSupported(m)) || '';
+  const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 3000000, audioBitsPerSecond: 192000 });
+  const parts = []; rec.ondataavailable = (e) => { if (e.data.size) parts.push(e.data); };
+  const stopped = new Promise((res) => { rec.onstop = res; });
+  const src = c.createBufferSource(); src.buffer = mix; src.connect(dest);
+  tplRender(g, w, h, tplState(0, true, { export: true }));
+  rec.start(1000); const t0 = c.currentTime + 0.05; src.start(t0);
+  await new Promise((res) => {
+    const step = () => { const t = c.currentTime - t0; if (t >= dur) return res();
+      tplRender(g, w, h, tplState(Math.max(0, t), true, { export: true }));
+      onProg(t / dur, '約需 ' + Math.max(1, Math.ceil((dur - t) / 60)) + ' 分鐘，請保持螢幕亮著、不要切換 App'); requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  });
+  try { src.stop(); } catch (e) {} src.disconnect(); rec.stop(); await stopped;
+  const type = (rec.mimeType || mime || 'video/webm').split(';')[0];
+  onProg(1);
+  return { blob: new Blob(parts, { type }), ext: type.includes('mp4') ? '.mp4' : '.webm', mode: 'tpl-realtime', w, h, dur };
+}
+function dlVidLabel() { return tplExportOn() ? '🎬 下載翻唱影片（MP4・' + tplName(TPL.id) + '模板）' : '🎬 下載翻唱影片（MP4）'; }
+
+/* ================= v6.6：使用說明（全螢幕、一頁一步、左右滑動） ================= */
+var HELP_KEY = 'ozp-karaoke-help-seen-v1', helpI = 0, helpBuilt = false;
+var HELP_PAGES = [
+  { img: 'help-1', title: '載入伴奏與導唱', lines: ['先到「歌曲」分頁，按「選擇伴奏 MV」，影片或音檔都可以。', '導唱（原唱人聲）可以不選；音檔或影片都行。', '導唱只會從耳機放出來帶你唱，不會錄進你的檔案。', '想換調？用「升降調」的 ＋／－，速度不變。'] },
+  { img: 'help-2', title: '有線耳機與回聲監聽', lines: ['建議戴有線耳機；藍牙耳機延遲比較大。', '到「錄音」分頁，勾選「錄音時耳機聽回聲」。', '覺得回聲來得太晚，把「監聽延遲微調」往左；太早就往右。', '回聲只在耳機裡聽得到，不會錄進檔案。'] },
+  { img: 'help-3', title: '音量條與爆音', lines: ['錄音時，影片下方會出現音量條。', '綠色正常、黃色快到上限、紅色就是爆音了。', '看到紅色，離麥克風遠一點或小聲一點。', '錄音一律關閉降噪和自動增益，保留乾淨原聲。'] },
+  { img: 'help-4', title: '回聲風格與快慢', lines: ['到「回聲」分頁，點卡片換風格：KTV、溫暖、錄音室、空靈…', '「回聲量」「回聲長度」「回聲快慢」三條滑桿可以微調。', '數字越小回聲跟得越緊，越大越拉開。', '錄完之後還可以在「混音」分頁邊聽邊調。'] },
+  { img: 'help-5', title: '開始錄音與音準線', lines: ['按「● 開始錄音」，MV 會從頭播放，跟著唱就好。', '影片下方是 KTV 音準線：色條是導唱的音高，線是你的聲音。', '線對上色條就會得分，右上角即時顯示音準。', '唱完或按「■ 停止」就會結束。'] },
+  { img: 'help-6', title: '音準判定與分數', lines: ['到「音準」分頁選判定方式：寬鬆（預設）、標準、嚴格。', '錄完會依分數給鼓勵的話，每首歌都會記住最高分。', '破紀錄時會跳出「🔥 新紀錄！」。', '載入導唱才會有目標音條和分數。'] },
+  { img: 'help-7', title: '爆音修復', lines: ['錄完後在「混音」分頁，會顯示偵測到幾處爆音、在哪個時間。', '勾選「🩹 爆音修復」，試聽和下載都會套用。', '原始錄音不會被改動，隨時可以關掉。', '爆音太嚴重的地方沒辦法完全還原。'] },
+  { img: 'help-8', title: '畫面模板與照片', lines: ['到「模板」分頁，選唱盤、風景、簡約播放器或拍立得。', '按「上傳我的照片」，用自己的照片當唱片中央或背景；也可以選內建背景。', '可以再選一個歌詞檔（.lrc、.srt、.ass），畫面就會顯示歌詞。', '點畫面可以播放／暫停；下載影片時會套用這個畫面。'] },
+  { img: 'help-9', title: '試聽、下載與儲存', lines: ['到「混音」分頁按 ▶ 試聽，調伴奏、人聲音量和「對齊」。', '滿意了就按「🎬 下載翻唱影片」，或下載 WAV 混音、只下載人聲。', '檔案會存在手機的「下載」資料夾。', '錄音只存在你的手機裡，不會上傳。'] },
+  { img: 'help-10', title: '我的設定', lines: ['音量、回聲、升降調等設定都會自動記住。', '到「設定」分頁，可以存成三組常用設定，一鍵套用。', '長按名稱或按 ✏️ 可以改名。', '想再看一次說明，按右上角「❓ 說明」。'] }
+];
+function helpBuild() {
+  if (helpBuilt) return; helpBuilt = true;
+  const tr = $('helpTrack'), dots = $('helpDots');
+  HELP_PAGES.forEach((p, i) => {
+    const s = document.createElement('section'); s.className = 'hpage'; s.setAttribute('aria-label', '第 ' + (i + 1) + ' 頁');
+    const f = document.createElement('div'); f.className = 'himg'; const im = document.createElement('img'); im.alt = p.title + '（畫面示意）'; im.decoding = 'async'; im.draggable = false; im.dataset.src = 'img/' + p.img + '.webp'; f.appendChild(im);
+    const h = document.createElement('h3'); const n = document.createElement('i'); n.textContent = i + 1; h.append(n, document.createTextNode(p.title));
+    const ul = document.createElement('ul'); ul.className = 'hlines'; p.lines.forEach((t) => { const li = document.createElement('li'); li.textContent = t; ul.appendChild(li); });
+    s.append(f, h, ul); tr.appendChild(s);
+    const d = document.createElement('button'); d.type = 'button'; d.setAttribute('role', 'tab'); d.setAttribute('aria-label', '第 ' + (i + 1) + ' 頁'); d.addEventListener('click', () => helpGo(i)); dots.appendChild(d);
+  });
+}
+function helpGo(i) {
+  helpI = clamp(i, 0, HELP_PAGES.length - 1);
+  $('helpTrack').style.transition = ''; $('helpTrack').style.transform = 'translateX(' + (-helpI * 100) + '%)';
+  $('helpNo').textContent = (helpI + 1) + ' / ' + HELP_PAGES.length;
+  document.querySelectorAll('#helpDots button').forEach((d, k) => { d.classList.toggle('sel', k === helpI); d.setAttribute('aria-selected', k === helpI ? 'true' : 'false'); });
+  $('helpPrev').disabled = helpI === 0; $('helpNext').textContent = helpI === HELP_PAGES.length - 1 ? '開始使用' : '下一頁';
+  document.querySelectorAll('.hpage img').forEach((im, k) => { if (Math.abs(k - helpI) <= 1 && !im.src) im.src = im.dataset.src; });
+}
+function helpOpen(i) {
+  helpBuild(); $('help').hidden = false; document.body.style.overflow = 'hidden'; helpGo(i || 0);
+  try { localStorage.setItem(HELP_KEY, '1'); } catch (e) {}
+}
+function helpClose() { $('help').hidden = true; document.body.style.overflow = ''; }
+$('helpBtn').addEventListener('click', () => helpOpen(0));
+$('helpAgain').addEventListener('click', () => helpOpen(0));
+$('helpClose').addEventListener('click', helpClose);
+$('helpPrev').addEventListener('click', () => helpGo(helpI - 1));
+$('helpNext').addEventListener('click', () => { if (helpI >= HELP_PAGES.length - 1) helpClose(); else helpGo(helpI + 1); });
+document.addEventListener('keydown', (e) => { if ($('help').hidden) return; if (e.key === 'Escape') helpClose(); else if (e.key === 'ArrowRight') helpGo(helpI + 1); else if (e.key === 'ArrowLeft') helpGo(helpI - 1); });
+(function () {     // 左右滑動換頁
+  const v = $('helpView'), tr = $('helpTrack'); let x0 = 0, y0 = 0, dx = 0, drag = false, lock = '';
+  v.addEventListener('touchstart', (e) => { if (e.touches.length !== 1) return; x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; dx = 0; drag = true; lock = ''; }, { passive: true });
+  v.addEventListener('touchmove', (e) => {
+    if (!drag) return; const t = e.touches[0], mx = t.clientX - x0, my = t.clientY - y0;
+    if (!lock) { if (Math.abs(mx) > 8 || Math.abs(my) > 8) lock = Math.abs(mx) > Math.abs(my) ? 'x' : 'y'; }
+    if (lock !== 'x') return; dx = mx;
+    const edge = (helpI === 0 && dx > 0) || (helpI === HELP_PAGES.length - 1 && dx < 0);
+    tr.style.transition = 'none'; tr.style.transform = 'translateX(calc(' + (-helpI * 100) + '% + ' + (edge ? dx / 3 : dx) + 'px))';
+  }, { passive: true });
+  const end = () => { if (!drag) return; drag = false; const w = v.clientWidth || 1;
+    if (lock === 'x' && Math.abs(dx) > Math.min(60, w * 0.15)) helpGo(helpI + (dx < 0 ? 1 : -1)); else helpGo(helpI); };
+  v.addEventListener('touchend', end); v.addEventListener('touchcancel', end);
+})();
+
+/* ================= v6.6：啟動 ================= */
+(function () {
+  let t = null; try { t = localStorage.getItem(TAB_KEY); } catch (e) {}
+  showTab(TAB_NAMES.indexOf(t) >= 0 && t !== 'mix' ? t : 'song');
+  tplInit();
+  let seen = null; try { seen = localStorage.getItem(HELP_KEY); } catch (e) {}
+  if (!seen) setTimeout(() => helpOpen(0), 600);
 })();
 </script>
 </body>

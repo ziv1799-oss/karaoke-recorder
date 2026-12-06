@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>練唱錄音 · by OZ/P</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%8E%A4%3C/text%3E%3C/svg%3E">
-<!-- version: v6.1 -->
+<!-- version: v6.2 -->
 <style>
   :root { color-scheme: light; --ink: #2b2d42; --muted: #667085; --accent: #7c6cf0; }
   * { box-sizing: border-box; }
@@ -178,8 +178,12 @@
       <label class="row" for="elen">回聲長度<b id="elenV" class="val"></b></label>
       <input id="elen" type="range" min="0" max="100" value="50">
       <p class="muted">回聲只加在你的歌聲上，不會動到伴奏和導唱。錄音檔本身是乾淨的，錄完還能隨時再調，試聽和下載都會套用。</p>
-      <label class="muted"><input type="checkbox" id="emon"> 錄音時耳機也聽到回聲（預設關閉）</label>
-      <p id="emonNote" class="muted" hidden>⚠️ 需要戴有線耳機。手機的麥克風到耳機有延遲，聽起來可能怪怪的；回聲只在你耳機裡聽到，不會錄進檔案。</p>
+      <label class="muted"><input type="checkbox" id="emon"> 錄音時耳機聽回聲（預設關閉）</label>
+      <div id="emonBox" hidden>
+        <label class="row" for="mvol">回聲監聽音量<b id="mvolV" class="val"></b></label>
+        <input id="mvol" type="range" min="0" max="100" value="70">
+      </div>
+      <p id="emonNote" class="muted" hidden>耳機只會聽到回聲，不會重複聽到自己；建議用有線耳機，藍牙延遲較大。回聲不會錄進檔案。</p>
     </div>
   </div>
 
@@ -318,7 +322,13 @@ let srcFile = null, srcIsVideo = false, exporting = false;
 let takeSeq = 0, countedTake = 0;   // 每錄一次 takeSeq+1；同一次錄音只計一次（重新混音、重新下載都不會再算）
 
 function setStatus(t, cls) { statusEl.textContent = t; statusEl.className = 'status ' + (cls || 'muted'); }
-function getCtx() { if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)(); return ctx; }
+function getCtx() {
+  if (!ctx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    try { ctx = new AC({ latencyHint: 'interactive' }); } catch (e) { ctx = new AC(); }   // 最低延遲，錄音監聽回聲才跟得上
+  }
+  return ctx;
+}
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 function fmt(t) { t = Math.max(0, t || 0); const m = Math.floor(t / 60), s = Math.floor(t % 60); return m + ':' + String(s).padStart(2, '0'); }
 
@@ -525,9 +535,11 @@ $('pick').addEventListener('change', async (e) => {
 
 $('rec').addEventListener('click', async () => {
   try {
-    const ec = $('ec').checked;
-    micStream = await navigator.mediaDevices.getUserMedia({ audio: {
-      echoCancellation: ec, noiseSuppression: false, autoGainControl: false, channelCount: 1 } });
+    const ec = $('ec').checked, mon = $('emon').checked && !ec;
+    // 錄音一律關掉降噪和自動增益；開監聽（有線耳機）時再多要求最低延遲，不會改變錄音內容
+    const audio = { echoCancellation: ec, noiseSuppression: false, autoGainControl: false, channelCount: 1 };
+    if (mon) audio.latency = { ideal: 0 };
+    micStream = await navigator.mediaDevices.getUserMedia({ audio });
   } catch (err) {
     setStatus('沒有取得麥克風權限，請在瀏覽器允許使用麥克風後再試一次。', 'rec');
     return;
@@ -537,7 +549,12 @@ $('rec').addEventListener('click', async () => {
   chunks = [];
   // 錄音時耳機監聽回聲（選用）：只聽到「回聲」，不含乾聲；錄音檔仍然是乾淨的
   if ($('emon').checked && !$('ec').checked) {
-    try { monSrc = getCtx().createMediaStreamSource(micStream); monEcho = echoNew(getCtx().destination, monSrc); } catch (e) { monSrc = null; monEcho = null; }
+    try {
+      const c = getCtx(); monLat = monLatency(micStream.getAudioTracks()[0]);
+      monGain = c.createGain(); monGain.gain.value = monLevel(); monGain.connect(c.destination);
+      monSrc = c.createMediaStreamSource(micStream);
+      monEcho = echoNew(monGain, monSrc, monLat.rtl);    // 麥克風只接進回聲，沒有任何乾聲的路徑
+    } catch (e) { monSrc = null; monEcho = null; if (monGain) { try { monGain.disconnect(); } catch (x) {} monGain = null; } }
   }
   const mime = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4'].find((m) => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || '';
   recorder = new MediaRecorder(micStream, mime ? { mimeType: mime, audioBitsPerSecond: 192000 } : undefined);
@@ -567,6 +584,7 @@ function stopRecording() {
   if (recorder && recorder.state !== 'inactive') recorder.stop();
   if (monEcho) { echoFree(monEcho, monSrc); monEcho = null; }
   if (monSrc) { try { monSrc.disconnect(); } catch (e) {} monSrc = null; }
+  if (monGain) { try { monGain.disconnect(); } catch (e) {} monGain = null; }
   if (micStream) micStream.getTracks().forEach((t) => t.stop());
   $('stop').disabled = true;
 }
@@ -660,12 +678,14 @@ function makeEcho(c) {
   e.echoLvl.connect(wetLP); e.revLvl.connect(wetLP); wetLP.connect(e.wet); e.wet.connect(e.out);
   return e;
 }
+function monDelayA(target, rtl) { return rtl === undefined ? target : Math.max(0.02, target - rtl); }
 function echoApply(e, p, smooth) {
   const c = e.c, t = c.currentTime;
   const set = (par, v, tc) => { if (smooth) par.setTargetAtTime(v, t, tc || 0.03); else par.value = v; };
   set(e.wet.gain, p.on ? 1 : 0); set(e.echoLvl.gain, p.echoLvl); set(e.revLvl.gain, p.revLvl);
   set(e.fbAB.gain, p.fb); set(e.fbBA.gain, p.fb);
-  set(e.dA.delayTime, p.delay, 0.08); set(e.dB.delayTime, p.delay, 0.08);
+  // 錄音監聽（e.rtl 有值）：第一個回聲提早 rtl 秒，讓「手機延遲＋回聲」剛好落在預設的回聲時間；試聽和下載沒有 rtl，維持原本
+  set(e.dA.delayTime, monDelayA(p.delay, e.rtl), 0.08); set(e.dB.delayTime, p.delay, 0.08);
   if (e.decay === p.decay) return;
   const swap = () => {
     e.decay = p.decay;
@@ -680,9 +700,19 @@ function echoApply(e, p, smooth) {
   else { clearTimeout(e.irTimer); e.irTimer = setTimeout(swap, 150); }   // 拉滑桿時等停下來再換殘響
 }
 const echoLive = new Set();   // 正在播放／監聽的回聲，滑桿一動就同步更新
-let pvEcho = null, monEcho = null, monSrc = null;
-function echoNew(dest, src) {
+let pvEcho = null, monEcho = null, monSrc = null, monGain = null, monLat = null;
+// 錄音監聽的來回延遲估計：baseLatency ＋ outputLatency ＋ 麥克風 track 的 latency（有的才加）；都拿不到就用 Android 常見的 0.08 秒
+function monLatency(track) {
+  const c = getCtx(); let inp = 0;
+  try { inp = (track && track.getSettings && track.getSettings().latency) || 0; } catch (e) {}
+  const base = c.baseLatency || 0, out = c.outputLatency || 0, sum = base + out + inp;
+  const fallback = !(sum >= 0.04);
+  return { rtl: fallback ? 0.08 : clamp(sum, 0.04, 0.3), base, out, inp, fallback };
+}
+function monLevel() { return +$('mvol').value / 100 * 1.5; }   // 70% ≈ 1.05 倍
+function echoNew(dest, src, rtl) {
   const c = getCtx(), e = makeEcho(c);
+  if (rtl !== undefined) e.rtl = rtl;
   echoApply(e, echoParams(), false);
   if (src) src.connect(e.input);
   e.out.connect(dest || c.destination);
@@ -727,8 +757,19 @@ function placeEcho() {         // 錄音前放在錄音區；錄完放進試聽�
   if ($('echoBox').parentNode !== slot) slot.appendChild($('echoBox'));
   $('echoPre').hidden = inMix;
 }
-$('emon').addEventListener('change', () => { $('emonNote').hidden = !$('emon').checked; });
-$('ec').addEventListener('change', () => { if ($('ec').checked && $('emon').checked) { $('emon').checked = false; $('emonNote').hidden = true; setStatus('用喇叭播放時不能開錄音監聽回聲（會嘯叫），已幫你關掉。'); } });
+function emonUi() {
+  const ec = $('ec').checked, on = $('emon').checked && !ec;
+  $('emon').disabled = ec; $('mvol').disabled = ec;
+  $('emonNote').hidden = !on; $('emonBox').hidden = !on;
+  $('mvolV').textContent = $('mvol').value + '%';
+}
+$('emon').addEventListener('change', emonUi);
+$('mvol').addEventListener('input', () => { emonUi(); if (monGain) monGain.gain.setTargetAtTime(monLevel(), getCtx().currentTime, 0.02); });
+$('ec').addEventListener('change', () => {
+  if ($('ec').checked && $('emon').checked) { $('emon').checked = false; setStatus('用喇叭播放時不能開錄音監聽回聲（會嘯叫），已幫你關掉。'); }
+  emonUi();
+});
+emonUi();
 function addVocalChain(off, buf, gainVal, ep) {   // 下載用：人聲 → 音量 →（乾聲 ＋ 回聲）
   const v = off.createBufferSource(); v.buffer = buf;
   const vg = off.createGain(); vg.gain.value = gainVal;
@@ -976,8 +1017,8 @@ function makeStepper(id, name) {
     b.textContent = txt; b.setAttribute('aria-label', name + (dir < 0 ? '減少' : '增加')); holdRepeat(b, () => nudge(inp, dir)); return b; };
   row.append(mk('－', -1), inp, mk('＋', 1));
 }
-$('acc').dataset.nudge = 1; $('vox').dataset.nudge = 1; $('gvol').dataset.nudge = 1; $('off').dataset.nudge = 5;
-makeStepper('gvol', '導唱音量'); makeStepper('acc', '伴奏音量'); makeStepper('vox', '人聲音量'); makeStepper('off', '對齊'); makeStepper('eamt', '回聲量'); makeStepper('elen', '回聲長度');
+$('acc').dataset.nudge = 1; $('vox').dataset.nudge = 1; $('gvol').dataset.nudge = 1; $('mvol').dataset.nudge = 5; $('off').dataset.nudge = 5;
+makeStepper('gvol', '導唱音量'); makeStepper('mvol', '回聲監聽音量'); makeStepper('acc', '伴奏音量'); makeStepper('vox', '人聲音量'); makeStepper('off', '對齊'); makeStepper('eamt', '回聲量'); makeStepper('elen', '回聲長度');
 function pvJump(d) {
   const dur = pvDur(); if (!dur) return false;
   const t = clamp(pvPos() + d, 0, Math.max(0, dur - 0.1));

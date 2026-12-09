@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>練唱錄音 · by OZ/P</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%8E%A4%3C/text%3E%3C/svg%3E">
-<!-- version: v7.0 (261209v7.0) -->
+<!-- version: v7.1 (261209v7.1) -->
 <style>
   :root { color-scheme: light; --ink: #2b2d42; --muted: #667085; --accent: #7c6cf0; }
   * { box-sizing: border-box; }
@@ -341,6 +341,21 @@
   .aboutSmall { margin: 6px 0 2px; font-size: 12px; color: #8a8fa8; }
   .aboutCopy { margin: 2px 0 0; font-size: 12px; color: #9a9eb5; letter-spacing: .3px; }
   @media (max-height: 700px) { .aboutHeart { width: 64px; height: 64px; font-size: 32px; } .aboutWelcome { margin: 4px 0 6px; padding: 7px 10px; font-size: 16px; } .aboutList { gap: 4px; margin-bottom: 6px; } .aboutList li { padding: 5px 10px; font-size: 13.5px; line-height: 1.4; } }
+  /* ===== v7.1：錄音中小提醒（在「開始錄音／停止」右邊的空位，不改變版面高度） ===== */
+  .recbar .flex { flex-wrap: nowrap; }
+  .recbar .flex > button { flex: 0 0 auto; white-space: nowrap; }
+  #recTip { flex: 1 1 auto; min-width: 0; align-self: center; margin: 0 0 0 6px; display: flex; align-items: center; gap: 4px;
+    font-size: 12.5px; line-height: 1.18; color: #7a7f95; opacity: 0; transition: opacity .6s ease; pointer-events: none; }
+  #recTip .rtTxt { min-width: 0; }
+  #recTip .rtIco { flex: 0 0 auto; display: inline-block; font-size: 14px; }
+  #recTip.on { opacity: .9; }
+  #recTip.on .rtIco { animation: rtPulse 2.4s ease-in-out infinite; }
+  #recTip.warn { color: #c2353f; }
+  #recTip.warn .rtIco { animation: none; }
+  .rtBr { display: none; }
+  @keyframes rtPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.18); } }
+  @media (prefers-reduced-motion: reduce) { #recTip.on .rtIco { animation: none; } #recTip { transition: none; } }
+  @media (max-width: 380px) { #recTip { font-size: 12px; margin-left: 4px; } }
 </style>
 </head>
 <body>
@@ -368,6 +383,7 @@
     <div class="flex">
       <button id="rec" class="primary" disabled>● 開始錄音</button>
       <button id="stop" disabled>■ 停止</button>
+      <span id="recTip" aria-hidden="true"><span class="rtIco">🎤</span><span class="rtTxt">先專心錄音<br>注意音量<br>錄完再後製</span></span>
     </div>
     <div id="status" class="status muted">先選擇一支伴奏 MV。</div>
   </div>
@@ -620,7 +636,7 @@
     <div id="countLine" class="count">🎤 已累計練唱 <b id="cnt">…</b> 次</div>
     <div class="credit">Made with <span class="heart">♥</span> by <b>OZ/P</b></div>
     <div class="loc">📍 Tainan, Taiwan</div>
-    <div class="ver" style="margin-top:6px;font-size:12px;opacity:.55;letter-spacing:.5px">版本 261209v7.0</div>
+    <div class="ver" style="margin-top:6px;font-size:12px;opacity:.55;letter-spacing:.5px">版本 261209v7.1</div>
   </footer>
 </main>
 <div id="mascot" class="away">
@@ -998,7 +1014,7 @@ $('rec').addEventListener('click', async () => {
   };
   playOffset = 0; playOffsetSet = false; takeSeq++;
   recording = true;
-  document.body.classList.add('is-rec'); mascotUpdate();
+  document.body.classList.add('is-rec'); mascotUpdate(); recTipShow(true);
   recorder.start(1000);
   refreshRecBtn(); $('stop').disabled = false; $('pick').disabled = true; $('gpick').disabled = true; $('gclear').disabled = true; setKeyButtons(true);
   $('mixCard').hidden = true; placeEcho();
@@ -1008,7 +1024,7 @@ $('rec').addEventListener('click', async () => {
 function stopRecording() {
   if (!recording) return;
   recording = false;
-  document.body.classList.remove('is-rec'); mascotUpdate();
+  document.body.classList.remove('is-rec'); mascotUpdate(); recTipShow(false);
   vid.pause(); stopLive();
   if (recorder && recorder.state !== 'inactive') recorder.stop();
   if (monEcho) { echoFree(monEcho, monSrc); monEcho = null; }
@@ -3418,6 +3434,9 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && sav
 
 /* ================= v6.8：改版歷程（新版本只要在最前面加一筆） ================= */
 var CHANGELOG = [   // 新 → 舊；tag：新增 / 優化 / 修正 / 調整
+  { v: 'v7.1', date: '2026/12/09', head: '錄音中加上小提醒', items: [
+    ['新增', '錄音時，「● 開始錄音」「■ 停止」右邊會淡入一句小提醒「🎤 先專心錄音，注意音量，錄完再後製」，停止錄音後就消失。'],
+    ['新增', '錄音中如果麥克風音量太大，這句提醒會短暫改成「⚠️ 音量太大，離麥克風遠一點」，約 2 秒後恢復。'] ] },
   { v: 'v7.0', date: '2026/12/09', head: '分頁精簡、後製整理好，修音預設會自動平衡音量', items: [
     ['調整', '八個分頁精簡成「歌曲」「錄音」「後製」「模板」四個，設定改成右邊的 ⚙️ 按鈕。'],
     ['調整', '「後製」把試聽、音量、對齊、修音、回聲細調、下載和最高紀錄放在同一頁，分區可以收合，並記住你的開合狀態。'],
@@ -3564,6 +3583,36 @@ async function polRebalance() {
   }
   return r;
 }
+/* ================= v7.1：錄音中小提醒 ================= */
+var RECENT_TIP = '先專心錄音<br>注意音量<br>錄完再後製';
+var recTipWarnUntil = 0, recTipSeenClip = -1e9, recTipTimer = 0;
+function recTipSet(warn) {
+  const t = $('recTip'); if (!t) return;
+  t.querySelector('.rtIco').textContent = warn ? '⚠️' : '🎤';
+  t.querySelector('.rtTxt').innerHTML = warn ? '音量太大，<br>離麥克風遠一點' : RECENT_TIP;
+  t.classList.toggle('warn', warn);
+}
+function recTipShow(on) {
+  const t = $('recTip'); if (!t) return;
+  clearInterval(recTipTimer); recTipTimer = 0;
+  if (on) {
+    recTipWarnUntil = 0; recTipSeenClip = -1e9; recTipSet(false);
+    t.classList.add('on'); t.removeAttribute('aria-hidden');
+    recTipTimer = setInterval(recTipTick, 150);
+  } else { t.classList.remove('on'); t.setAttribute('aria-hidden', 'true'); }
+}
+function recTipTick() {
+  if (!recording) { recTipShow(false); return; }
+  const now = performance.now();
+  // 偵測到新的爆音：提醒改成警告 2 秒；同一段連續爆音只算一次（要間隔 6 秒才會再提醒），避免一直停在警告
+  if (meter && meter.lastClip > recTipSeenClip && now - meter.lastClip < 600) {
+    const fresh = meter.lastClip - recTipSeenClip > 6000 || recTipSeenClip < 0;
+    recTipSeenClip = meter.lastClip;
+    if (fresh && now >= recTipWarnUntil) recTipWarnUntil = now + 2000;
+  }
+  recTipSet(now < recTipWarnUntil);
+}
+
 </script>
 </body>
 </html>

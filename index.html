@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>練唱錄音 · by OZ/P</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%8E%A4%3C/text%3E%3C/svg%3E">
-<!-- version: v6.9 (261209v6.9) -->
+<!-- version: v7.0 (261209v7.0) -->
 <style>
   :root { color-scheme: light; --ink: #2b2d42; --muted: #667085; --accent: #7c6cf0; }
   * { box-sizing: border-box; }
@@ -305,6 +305,42 @@
     .tipList li i { width: 28px; height: 28px; font-size: 15px; }
     .htips h3 { margin: 4px 0 0; }
   }
+  /* ===== v7.0：四個分頁＋設定齒輪、後製分區 ===== */
+  #tabs { align-items: stretch; }
+  #tabs button { padding: 10px 0; font-size: 15px; white-space: nowrap; }
+  #tabs button.gear { flex: 0 0 44px; font-size: 19px; padding: 8px 0; background: transparent; color: #667085; }
+  #tabs button.gear:active, #tabs button.gear.sel { background: #e9e6fd; }
+  @media (max-width: 380px) { #tabs { gap: 2px; padding: 3px; } #tabs button { font-size: 14px; } #tabs button.gear { flex-basis: 40px; } }
+  select#echoStyle { width: 100%; padding: 11px 12px; font-size: 16px; border-radius: 12px; border: 1.5px solid #d9d3fb; background: #fff; color: var(--ink); font-family: inherit; margin: 0 0 2px; }
+  .warnNote { margin: 6px 0 4px; padding: 8px 10px; border-radius: 10px; background: #fff8e3; border: 1px solid #f3e0a6; color: #7a5a10; font-size: 13px; line-height: 1.5; }
+  details.sec { background: rgba(255,255,255,.84); border: 1px solid rgba(255,255,255,.9); border-radius: 18px; margin: 8px 0; box-shadow: 0 2px 10px rgba(80,90,150,.08); }
+  details.sec > summary { display: flex; align-items: center; gap: 8px; padding: 13px 14px; cursor: pointer; list-style: none; font-weight: 700; font-size: 16px; color: #4b4f6b; user-select: none; -webkit-user-select: none; }
+  details.sec > summary::-webkit-details-marker { display: none; }
+  details.sec > summary::after { content: "▾"; margin-left: auto; color: #7c6cf0; font-size: 14px; transition: transform .2s; }
+  details.sec[open] > summary::after { transform: rotate(180deg); }
+  details.sec > summary .secTag { font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 999px; background: #f1eefe; color: #5a4fd6; }
+  details.sec > summary .secTag:empty { display: none; }
+  details.sec > summary .secBusy { font-size: 12px; font-weight: 600; color: #1d8a5b; }
+  details.sec > summary .secBusy:empty { display: none; }
+  details.sec > .secBody { padding: 0 14px 12px; }
+  details.sec .secBody > :first-child { margin-top: 0; }
+  #mixCard details.sec:first-child { margin-top: 6px; }
+  .tabpanel > details.sec:first-child { margin-top: 6px; }
+  #setSheet { position: fixed; inset: 0; z-index: 90; display: flex; flex-direction: column; height: 100vh; height: 100dvh; background: linear-gradient(170deg, #eef6ff 0%, #f3edff 100%); }
+  #setSheet .shead { display: flex; align-items: center; gap: 10px; padding: calc(10px + env(safe-area-inset-top)) 14px 6px; }
+  #setSheet .shead b { flex: 1; font-size: 18px; }
+  #setSheet .shead button { margin: 0; width: 40px; height: 40px; padding: 0; font-size: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 6px rgba(80,90,150,.2); }
+  #setSheet .sbody { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 0 12px calc(16px + env(safe-area-inset-bottom)); -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+  /* 關於頁 */
+  .habout .himg { flex: 0 1 auto; padding: 8px 0 0; }
+  .aboutHeart { width: 92px; height: 92px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 46px; background: radial-gradient(circle at 35% 30%, #fff, #e3f6ec 60%, #d3ecf8); box-shadow: 0 6px 20px rgba(80,150,130,.22); }
+  .aboutBody { flex: 0 0 auto; width: 100%; text-align: center; }
+  .aboutWelcome { margin: 6px 0 10px; padding: 10px 12px; border-radius: 14px; background: linear-gradient(90deg, #e8f8ef, #eaf2ff); border: 1px solid #cfe9dc; color: #2f6b52; font-size: 18px; font-weight: 800; line-height: 1.4; }
+  .aboutList { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 7px; text-align: left; }
+  .aboutList li { padding: 9px 12px; border-radius: 12px; background: rgba(255,255,255,.85); border: 1px solid #e6e2fb; font-size: 15px; line-height: 1.5; color: #3d4261; }
+  .aboutSmall { margin: 6px 0 2px; font-size: 12px; color: #8a8fa8; }
+  .aboutCopy { margin: 2px 0 0; font-size: 12px; color: #9a9eb5; letter-spacing: .3px; }
+  @media (max-height: 700px) { .aboutHeart { width: 64px; height: 64px; font-size: 32px; } .aboutWelcome { margin: 4px 0 6px; padding: 7px 10px; font-size: 16px; } .aboutList { gap: 4px; margin-bottom: 6px; } .aboutList li { padding: 5px 10px; font-size: 13.5px; line-height: 1.4; } }
 </style>
 </head>
 <body>
@@ -336,15 +372,12 @@
     <div id="status" class="status muted">先選擇一支伴奏 MV。</div>
   </div>
 
-  <div id="tabs" role="tablist" aria-label="設定分頁">
-    <button type="button" role="tab" data-tab="song" class="sel" aria-selected="true">歌曲</button>
-    <button type="button" role="tab" data-tab="rec" aria-selected="false">錄音</button>
-    <button type="button" role="tab" data-tab="echo" aria-selected="false">回聲</button>
-    <button type="button" role="tab" data-tab="mix" id="tabBtnMix" aria-selected="false" hidden>混音</button>
-    <button type="button" role="tab" data-tab="fx" aria-selected="false">修音</button>
-    <button type="button" role="tab" data-tab="pitch" aria-selected="false">音準</button>
-    <button type="button" role="tab" data-tab="tpl" aria-selected="false">模板</button>
-    <button type="button" role="tab" data-tab="set" aria-selected="false">設定</button>
+  <div id="tabs" role="tablist" aria-label="主要分頁">
+    <button type="button" role="tab" data-tab="song" class="sel" aria-selected="true">🎵 歌曲</button>
+    <button type="button" role="tab" data-tab="rec" aria-selected="false">🎤 錄音</button>
+    <button type="button" role="tab" data-tab="post" id="tabBtnPost" aria-selected="false">🎚️ 後製</button>
+    <button type="button" role="tab" data-tab="tpl" aria-selected="false">🖼️ 模板</button>
+    <button type="button" id="gearBtn" class="gear" aria-label="設定" aria-haspopup="dialog">⚙️</button>
   </div>
 
   <div class="tabpanel active" data-tabpanel="song" role="tabpanel">
@@ -383,10 +416,11 @@
   <div class="tabpanel" data-tabpanel="rec" role="tabpanel">
     <div class="card">
       <h2>🎧 錄音與監聽</h2>
-      <p class="muted">建議戴有線耳機，錄音會比較乾淨；藍牙耳機延遲較大，錄完可以用「混音」分頁的「對齊」滑桿修正。</p>
+      <p class="muted">建議戴有線耳機，錄音會比較乾淨；藍牙耳機延遲較大，錄完可以用「後製」分頁的「對齊」滑桿修正。</p>
       <label class="muted"><input type="checkbox" id="ec"> 沒戴耳機、直接用喇叭播放（開啟回音消除）</label>
       <div class="sep"></div>
       <label class="muted"><input type="checkbox" id="emon"> 錄音時耳機聽回聲（預設關閉）</label>
+      <p class="warnNote" id="emonWarn">⚠️ 即時回聲在部分手機/耳機上會有延遲，如果影響錄音，建議先關閉，錄完再到「後製」加回聲（不影響成品）。</p>
       <div id="emonBox" hidden>
         <label class="row" for="mvol">回聲監聽音量<b id="mvolV" class="val"></b></label>
         <input id="mvol" type="range" min="0" max="100" value="70">
@@ -395,46 +429,44 @@
         <p class="hint">只影響錄音時耳機裡的回聲。覺得回聲來得太晚就往左（－），太早就往右（＋）。</p>
       </div>
       <p id="emonNote" class="muted" hidden>耳機只會聽到回聲，不會重複聽到自己；建議用有線耳機，藍牙延遲較大。回聲不會錄進檔案。</p>
+      <label class="row" for="echoStyle">🎤 回聲風格（監聽和成品共用）</label>
+      <select id="echoStyle" aria-label="回聲風格">
+        <option value="off">關</option><option value="soft">🌿 輕柔</option><option value="ktv">🎤 KTV</option><option value="hall">🏛️ 大廳</option>
+        <option value="warm">🔥 溫暖</option><option value="studio">🎧 錄音室</option><option value="airy">✨ 空靈</option>
+      </select>
+      <p class="hint">回聲只加在你的歌聲上。回聲量、長度、快慢到「後製」→「🎤 回聲細調」，錄完再調也可以。</p>
       <div class="sep"></div>
       <p class="muted">🎚️ 錄音時，影片下方會出現音量條：綠色正常、黃色接近上限、紅色表示爆音，離麥克風遠一點或小聲一點就好。錄音一律關閉降噪和自動增益，保留最乾淨的原聲。</p>
       <button type="button" class="tipsLink" id="tipsLink">💡 錄音小技巧懶人包：先專心唱，錄完再調 ›</button>
     </div>
-  </div>
-
-  <div class="tabpanel" data-tabpanel="echo" role="tabpanel">
-    <div id="echoPre" class="card">
-      <div id="echoBox" class="echo">
-        <div class="echo-head">
-          <h2>🎤 回聲（KTV 效果）</h2>
-          <button id="echoToggle" class="gtog on" aria-pressed="true">回聲：開</button>
-        </div>
-        <div class="chips" id="echoChips" role="group" aria-label="回聲風格">
-          <button type="button" data-p="off" data-i="🚫">關</button>
-          <button type="button" data-p="soft" data-i="🌿">輕柔</button>
-          <button type="button" data-p="ktv" data-i="🎤" class="sel">KTV</button>
-          <button type="button" data-p="hall" data-i="🏛️">大廳</button>
-          <button type="button" data-p="warm" data-i="🔥">溫暖</button>
-          <button type="button" data-p="studio" data-i="🎧">錄音室</button>
-          <button type="button" data-p="airy" data-i="✨">空靈</button>
-        </div>
-        <label class="row" for="eamt">回聲量<b id="eamtV" class="val"></b></label>
-        <input id="eamt" type="range" min="0" max="100" value="40">
-        <label class="row" for="elen">回聲長度<b id="elenV" class="val"></b></label>
-        <input id="elen" type="range" min="0" max="100" value="50">
-        <label class="row" for="edly">回聲快慢<b id="edlyV" class="val"></b></label>
-        <input id="edly" type="range" min="60" max="400" step="10" value="180">
-        <p class="hint">數字越小，回聲跟得越緊；越大，回聲越慢、越拉開。</p>
-        <p class="muted">回聲只加在你的歌聲上，不會動到伴奏和導唱。錄音檔本身是乾淨的，錄完還能隨時再調，試聽和下載都會套用。</p>
+    <div class="card">
+      <h2>🎯 音準</h2>
+      <label class="muted"><input type="checkbox" id="pshow" checked> 顯示音準動態（影片下方的 KTV 音準線；有導唱時會出現目標音條和分數）</label>
+      <div class="muted" style="margin:10px 0 2px">音準判定</div>
+      <div class="chips j3" id="judgeChips" role="group" aria-label="音準判定">
+        <button type="button" data-j="loose" class="sel">寬鬆</button>
+        <button type="button" data-j="std">標準</button>
+        <button type="button" data-j="strict">嚴格</button>
       </div>
+      <p class="hint">寬鬆比較像一般 KTV，差一點也給分；標準是差 1 個半音內才算；嚴格只算非常準的時候。高低八度都算對。</p>
+      <div class="muted" style="margin:10px 0 2px">分數顯示</div>
+      <div class="chips j2" id="pdispChips" role="group" aria-label="分數顯示">
+        <button type="button" data-d="grade" class="sel">等級（SSS+～A-）</button>
+        <button type="button" data-d="pct">百分比</button>
+      </div>
+      <div id="gradeDemo" class="gdemo" aria-hidden="true"></div>
     </div>
-    <div id="echoMoved" class="card" hidden>
-      <p class="muted">🎤 錄完之後，回聲風格和滑桿會移到「混音」分頁，邊聽邊調最方便。</p>
-      <button type="button" id="echoGoMix" class="ok">到「混音」分頁</button>
-    </div>
+
   </div>
 
-    <div id="mixCard" class="card tabpanel" data-tabpanel="mix" role="tabpanel" hidden>
-    <h2>試聽與下載</h2>
+  <div class="tabpanel" data-tabpanel="post" role="tabpanel">
+    <div id="postEmpty" class="card">
+      <p class="muted">🎚️ 錄完一首歌，這裡會自動打開：試聽、調音量、修音、加回聲，再下載。<br>修音和回聲現在就能先設定好，會自動記住。</p>
+    </div>
+    <div id="mixCard" hidden>
+      <details class="sec" id="secPlay" open>
+        <summary><span class="secT">▶ 試聽與音量</span></summary>
+        <div class="secBody">
     <p class="muted">按 ▶ 試聽，邊聽邊拉滑桿，聲音會馬上改變。</p>
     <div class="player">
       <button id="pvPlay" class="ok">▶</button>
@@ -458,28 +490,23 @@
       <button type="button" id="rebal" class="small">重新平衡</button>
       <div id="abalMsg" class="hint"></div>
     </div>
-    <div id="echoMixSlot"></div>
+
+        </div>
+      </details>
+      <details class="sec" id="secAlign" open>
+        <summary><span class="secT">⏱️ 對齊</span><span class="secTag" id="offTag"></span></summary>
+        <div class="secBody">
     <label class="row" for="off">對齊（人聲提早或延後）<b id="offV" class="val"></b></label>
     <input id="off" type="range" min="-300" max="600" step="5" value="0">
     <label id="pvGuideRow" class="muted" hidden><input type="checkbox" id="pvGuide"> 試聽時加入導唱（只當參考，不會下載）</label>
     <p class="muted">聽起來歌聲比伴奏慢，就按「＋」或往右調；歌聲太快就按「－」或往左調。按住不放會連續調整。<br>錄完再改升降調只會改伴奏，你的歌聲不會跟著變。</p>
-    <div id="vxBox" class="export" hidden>
-      <button id="dlVid" class="primary">🎬 下載翻唱影片（MP4）</button>
-      <div id="vxProg" hidden><progress id="vxBar" max="100" value="0"></progress><div id="vxText" class="muted"></div></div>
-      <p id="vxDesc" class="muted">保留原本 MV 的畫面和字幕，聲音換成你調好的伴奏＋歌聲＋回聲（不含導唱）。</p>
-      <a id="dlVidLink" class="dl" hidden>影片沒有自動下載的話，點這裡</a>
-    </div>
-    <div class="flex">
-      <button id="dlMix" class="ok">下載混音（WAV）</button>
-      <a id="dlVox" class="dl" hidden>只下載人聲（乾聲）</a>
-      <a id="dlVoxEcho" class="dl" href="#" hidden>只下載人聲（含回聲）</a>
-    </div>
-    <a id="dlMixLink" class="dl" hidden>WAV 沒有自動下載的話，點這裡</a>
-  </div>
 
-  <div class="tabpanel" data-tabpanel="fx" role="tabpanel">
-    <div class="card" id="fxCard">
-      <div class="echo-head"><h2>🎛️ 修音</h2><span id="fxBusy" class="muted"></span></div>
+        </div>
+      </details>
+    </div>
+    <details class="sec" id="fxCard">
+      <summary><span class="secT">🎛️ 修音</span><span class="secTag" id="fxTag"></span><span id="fxBusy" class="secBusy"></span></summary>
+      <div class="secBody">
       <p class="hint">像音效卡一樣幫歌聲修飾，試聽、混音和下載的影片都會套用；原始錄音不會被改動。</p>
       <div class="chips" id="polChips" role="group" aria-label="修音風格">
         <button type="button" data-pp="off" data-i="🚫">關閉</button>
@@ -494,31 +521,62 @@
       <div class="fxrow"><label><input type="checkbox" id="fxon_bt"> 人聲亮度</label><input id="fx_bt" type="range" min="0" max="100" value="20"><b id="fx_btV" class="val"></b></div>
       <div class="fxrow"><label><input type="checkbox" id="fxon_wm"> 溫暖厚度</label><input id="fx_wm" type="range" min="0" max="100" value="0"><b id="fx_wmV" class="val"></b></div>
       <p class="hint">建議先用「自然」。效果開太重，聲音會變得不自然。錄音時耳機裡的回聲不受影響。</p>
-    </div>
-  </div>
 
-  <div class="tabpanel" data-tabpanel="pitch" role="tabpanel">
-    <div class="card">
-      <h2>🎯 音準</h2>
-      <label class="muted"><input type="checkbox" id="pshow" checked> 顯示音準動態（影片下方的 KTV 音準線；有導唱時會出現目標音條和分數）</label>
-      <div class="muted" style="margin:10px 0 2px">音準判定</div>
-      <div class="chips j3" id="judgeChips" role="group" aria-label="音準判定">
-        <button type="button" data-j="loose" class="sel">寬鬆</button>
-        <button type="button" data-j="std">標準</button>
-        <button type="button" data-j="strict">嚴格</button>
       </div>
-      <p class="hint">寬鬆比較像一般 KTV，差一點也給分；標準是差 1 個半音內才算；嚴格只算非常準的時候。高低八度都算對。</p>
-      <div class="muted" style="margin:10px 0 2px">分數顯示</div>
-      <div class="chips j2" id="pdispChips" role="group" aria-label="分數顯示">
-        <button type="button" data-d="grade" class="sel">等級（SSS+～A-）</button>
-        <button type="button" data-d="pct">百分比</button>
+    </details>
+    <details class="sec" id="echoCard">
+      <summary><span class="secT">🎤 回聲細調</span><span class="secTag" id="echoTag"></span></summary>
+      <div class="secBody">
+        <div id="echoBox" class="echo">
+          <div class="echo-head">
+            <p class="muted" style="margin:0;flex:1">風格也可以在「錄音」分頁選，兩邊是同一組設定。</p>
+            <button id="echoToggle" class="gtog on" aria-pressed="true">回聲：開</button>
+          </div>
+        <div class="chips" id="echoChips" role="group" aria-label="回聲風格">
+          <button type="button" data-p="off" data-i="🚫">關</button>
+          <button type="button" data-p="soft" data-i="🌿">輕柔</button>
+          <button type="button" data-p="ktv" data-i="🎤" class="sel">KTV</button>
+          <button type="button" data-p="hall" data-i="🏛️">大廳</button>
+          <button type="button" data-p="warm" data-i="🔥">溫暖</button>
+          <button type="button" data-p="studio" data-i="🎧">錄音室</button>
+          <button type="button" data-p="airy" data-i="✨">空靈</button>
+        </div>
+        <label class="row" for="eamt">回聲量<b id="eamtV" class="val"></b></label>
+        <input id="eamt" type="range" min="0" max="100" value="40">
+        <label class="row" for="elen">回聲長度<b id="elenV" class="val"></b></label>
+        <input id="elen" type="range" min="0" max="100" value="50">
+        <label class="row" for="edly">回聲快慢<b id="edlyV" class="val"></b></label>
+        <input id="edly" type="range" min="60" max="400" step="10" value="180">
+        <p class="hint">數字越小，回聲跟得越緊；越大，回聲越慢、越拉開。</p>
+        <p class="muted">回聲只加在你的歌聲上，不會動到伴奏和導唱。錄音檔本身是乾淨的，錄完還能隨時再調，試聽和下載都會套用。</p>
+
+        </div>
       </div>
-      <div id="gradeDemo" class="gdemo" aria-hidden="true"></div>
+    </details>
+    <div id="dlCard" hidden>
+      <details class="sec" id="secDl" open>
+        <summary><span class="secT">⬇️ 下載</span></summary>
+        <div class="secBody">
+    <div id="vxBox" class="export" hidden>
+      <button id="dlVid" class="primary">🎬 下載翻唱影片（MP4）</button>
+      <div id="vxProg" hidden><progress id="vxBar" max="100" value="0"></progress><div id="vxText" class="muted"></div></div>
+      <p id="vxDesc" class="muted">保留原本 MV 的畫面和字幕，聲音換成你調好的伴奏＋歌聲＋回聲（不含導唱）。</p>
+      <a id="dlVidLink" class="dl" hidden>影片沒有自動下載的話，點這裡</a>
     </div>
-    <div class="card">
-      <h2>🏆 我的最高紀錄</h2>
-      <div id="bestList" class="muted">還沒有紀錄，載入導唱、錄一首歌就會出現分數。</div>
+    <div class="flex">
+      <button id="dlMix" class="ok">下載混音（WAV）</button>
+      <a id="dlVox" class="dl" hidden>只下載人聲（乾聲）</a>
+      <a id="dlVoxEcho" class="dl" href="#" hidden>只下載人聲（含回聲）</a>
     </div>
+    <a id="dlMixLink" class="dl" hidden>WAV 沒有自動下載的話，點這裡</a>
+
+        </div>
+      </details>
+    </div>
+    <details class="sec" id="secBest">
+      <summary><span class="secT">🏆 我的最高紀錄</span></summary>
+      <div class="secBody"><div id="bestList" class="muted">還沒有紀錄，載入導唱、錄一首歌就會出現分數。</div></div>
+    </details>
   </div>
 
   <div class="tabpanel" data-tabpanel="tpl" role="tabpanel">
@@ -553,13 +611,33 @@
     </div>
   </div>
 
-  <div class="tabpanel" data-tabpanel="set" role="tabpanel">
+
+
+  <footer class="card foot">
+    <p class="hi">💚 歡迎大家一起來練唱！</p>
+    <p>本工具免費開放使用、沒有廣告，也不蒐集姓名、電話等個人資料。錄音只存在你自己的手機裡，請安心使用。</p>
+    <p>🎵 伴奏請自行準備。</p>
+    <div id="countLine" class="count">🎤 已累計練唱 <b id="cnt">…</b> 次</div>
+    <div class="credit">Made with <span class="heart">♥</span> by <b>OZ/P</b></div>
+    <div class="loc">📍 Tainan, Taiwan</div>
+    <div class="ver" style="margin-top:6px;font-size:12px;opacity:.55;letter-spacing:.5px">版本 261209v7.0</div>
+  </footer>
+</main>
+<div id="mascot" class="away">
+  <div id="bubble" role="status">一起來唱歌吧！🎤</div>
+  <img src="ozp.webp" alt="OZ/P 的 Q 版形象" width="68" height="100" decoding="async">
+</div>
+
+<div id="setSheet" data-tabpanel="set" role="dialog" aria-modal="true" aria-label="設定" hidden>
+  <div class="shead"><b>⚙️ 設定</b><button id="setClose" type="button" aria-label="關閉設定">✕</button></div>
+  <div class="sbody">
       <div id="slotCard" class="card">
     <h2>💾 我的設定</h2>
     <p class="muted">音量、回聲、監聽、升降調等設定會自動記住，下次打開直接沿用。也可以存成三組常用設定，一鍵套用（長按名稱或按 ✏️ 可以改名）。</p>
     <div id="slots"></div>
     <div id="slotMsg" class="muted"></div>
   </div>
+
     <div class="card">
       <h2>🧰 其他</h2>
       <div class="flex">
@@ -576,24 +654,10 @@
         <p class="histFoot">從 v1.0 一路到現在，謝謝你陪著一起唱 💚</p>
       </div>
     </div>
+
     </div>
   </div>
-
-  <footer class="card foot">
-    <p class="hi">💚 歡迎大家一起來練唱！</p>
-    <p>本工具免費開放使用、沒有廣告，也不蒐集姓名、電話等個人資料。錄音只存在你自己的手機裡，請安心使用。</p>
-    <p>🎵 伴奏請自行準備。</p>
-    <div id="countLine" class="count">🎤 已累計練唱 <b id="cnt">…</b> 次</div>
-    <div class="credit">Made with <span class="heart">♥</span> by <b>OZ/P</b></div>
-    <div class="loc">📍 Tainan, Taiwan</div>
-    <div class="ver" style="margin-top:6px;font-size:12px;opacity:.55;letter-spacing:.5px">版本 261209v6.9</div>
-  </footer>
-</main>
-<div id="mascot" class="away">
-  <div id="bubble" role="status">一起來唱歌吧！🎤</div>
-  <img src="ozp.webp" alt="OZ/P 的 Q 版形象" width="68" height="100" decoding="async">
 </div>
-
 <div id="help" role="dialog" aria-modal="true" aria-label="使用說明" hidden>
   <div class="hhead"><b>使用說明</b><span id="helpNo">1 / 10</span><button id="helpClose" type="button" aria-label="關閉說明">✕</button></div>
   <div class="hview" id="helpView"><div class="htrack" id="helpTrack"></div></div>
@@ -1147,12 +1211,7 @@ $('echoToggle').addEventListener('click', () => {
 ['eamt', 'elen', 'edly'].forEach((id) => $(id).addEventListener('input', () => { if (!echo.on) echo.on = true; echoChanged(); }));
 $('mtrim').addEventListener('input', echoChanged);
 $('eamt').dataset.nudge = 5; $('elen').dataset.nudge = 5; $('edly').dataset.nudge = 10; $('mtrim').dataset.nudge = 5;
-function placeEcho() {         // 錄音前放在錄音區；錄完放進試聽區、人聲音量下方
-  const inMix = !!vocalBuffer && !recording && !$('mixCard').hidden;
-  const slot = inMix ? $('echoMixSlot') : $('echoPre');
-  if ($('echoBox').parentNode !== slot) slot.appendChild($('echoBox'));
-  $('echoPre').hidden = inMix; $('echoMoved').hidden = !inMix;
-}
+function placeEcho() {}      // v7.0：回聲只有一組控制（後製分頁），錄音分頁用下拉選單選風格
 function emonUi() {
   const ec = $('ec').checked, on = $('emon').checked && !ec;
   $('emon').disabled = ec; $('mvol').disabled = ec; $('mtrim').disabled = ec;
@@ -2446,25 +2505,37 @@ slotsRender();
 
 /* ================= v6.6：分頁 ================= */
 var TAB_KEY = 'ozp-karaoke-tab-v1', curTab = 'song';
-var TAB_NAMES = ['song', 'rec', 'echo', 'mix', 'fx', 'pitch', 'tpl', 'set'];
+var TAB_NAMES = ['song', 'rec', 'post', 'tpl', 'set'];
+var TAB_ALIAS = { echo: 'post', mix: 'post', fx: 'post', pitch: 'rec' };            // 舊程式／舊測試用的名字
+var TAB_MIGRATE = { echo: 'post', mix: 'song', fx: 'post', pitch: 'rec', set: 'song' };   // 舊版記住的分頁 → 新分頁
 function showTab(name, user) {
-  if (TAB_NAMES.indexOf(name) < 0) name = 'song';
-  if (name === 'mix' && $('mixCard').hidden) name = 'rec';
+  const raw = name; name = TAB_ALIAS[name] || name;
+  if (name === 'set') { setOpen(); return; }
+  if (['song', 'rec', 'post', 'tpl'].indexOf(name) < 0) name = 'song';
+  setClose();
   curTab = name;
   document.querySelectorAll('[data-tabpanel]').forEach((p) => p.classList.toggle('active', p.dataset.tabpanel === name));
   document.querySelectorAll('#tabs [data-tab]').forEach((b) => { const s = b.dataset.tab === name; b.classList.toggle('sel', s); b.setAttribute('aria-selected', s ? 'true' : 'false'); });
+  if (raw === 'fx') secOpen('fxCard'); else if (raw === 'echo') secOpen('echoCard');
   if (user) { try { localStorage.setItem(TAB_KEY, name); } catch (e) {} }
-  if (name === 'pitch') bestRender();
+  if (name === 'post') bestRender();
   if (name === 'tpl') { tplThumbsDirty = true; tplThumbsRefresh(); }
 }
 document.querySelectorAll('#tabs [data-tab]').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab, true)));
 new MutationObserver(() => {
   const vis = !$('mixCard').hidden;
-  $('tabBtnMix').hidden = !vis;
-  if (vis) showTab('mix');
-  else if (curTab === 'mix') showTab('rec');
+  $('dlCard').hidden = !vis; $('postEmpty').hidden = vis;
+  if (vis) showTab('post');
+  else if (curTab === 'post') showTab('rec');      // 開始錄音：回到錄音分頁
 }).observe($('mixCard'), { attributes: true, attributeFilter: ['hidden'] });
-$('echoGoMix').addEventListener('click', () => showTab('mix', true));
+function setOpen() {
+  $('setSheet').hidden = false; $('gearBtn').classList.add('sel'); document.body.style.overflow = 'hidden'; slotsRender();
+}
+function setClose() { if ($('setSheet').hidden) return; $('setSheet').hidden = true; $('gearBtn').classList.remove('sel'); if ($('help').hidden) document.body.style.overflow = ''; }
+$('gearBtn').addEventListener('click', () => { if ($('setSheet').hidden) setOpen(); else setClose(); });
+$('setClose').addEventListener('click', setClose);
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('help').hidden) setClose(); });
+function secOpen(id) { const d = $(id); if (d && !d.open) d.open = true; }
 function bestRender() {
   const o = lsGet(BEST_KEY) || {}, rows = [];
   const lab = { loose: '寬鬆', std: '標準', strict: '嚴格' };
@@ -2985,21 +3056,35 @@ var HELP_PAGES = [
       ['🎛️', '錄音時不用管回聲、修音、音量比例，錄完都能調；原始錄音不會被改到。'],
       ['🔁', '唱錯不用停，唱完再重錄一次就好，設定會自動記住。'],
       ['🤫', '找安靜的房間，關掉風扇、冷氣。'] ] },
-  { img: 'help-2', title: '有線耳機與回聲監聽', lines: ['建議戴有線耳機；藍牙耳機延遲比較大。', '到「錄音」分頁，勾選「錄音時耳機聽回聲」。', '覺得回聲來得太晚，把「監聽延遲微調」往左；太早就往右。', '回聲只在耳機裡聽得到，不會錄進檔案。'] },
+  { img: 'help-2', title: '有線耳機與回聲監聽', lines: ['建議戴有線耳機；藍牙耳機延遲比較大。', '到「錄音」分頁，勾選「錄音時耳機聽回聲」。', '即時回聲在部分手機和耳機上會延遲；影響唱歌就先關掉，錄完到「後製」再加。', '覺得回聲來得太晚，把「監聽延遲微調」往左；太早就往右。'] },
   { img: 'help-3', title: '音量條與爆音', lines: ['錄音時，影片下方會出現音量條。', '綠色正常、黃色快到上限、紅色就是爆音了。', '看到紅色，離麥克風遠一點或小聲一點。', '錄音一律關閉降噪和自動增益，保留乾淨原聲。'] },
-  { img: 'help-4', title: '回聲風格與快慢', lines: ['到「回聲」分頁，點卡片換風格：KTV、溫暖、錄音室、空靈…', '「回聲量」「回聲長度」「回聲快慢」三條滑桿可以微調。', '數字越小回聲跟得越緊，越大越拉開。', '錄完之後還可以在「混音」分頁邊聽邊調。'] },
+  { img: 'help-4', title: '回聲風格與快慢', lines: ['風格在「錄音」分頁的下拉選單選：KTV、溫暖、錄音室、空靈…', '到「後製」→「🎤 回聲細調」，用「回聲量」「長度」「快慢」三條滑桿微調。', '數字越小回聲跟得越緊，越大越拉開。', '錄完在「後製」分頁邊聽邊調，成品一定會加上回聲。'] },
   { img: 'help-5', title: '開始錄音與音準線', lines: ['按「● 開始錄音」，MV 會從頭播放，跟著唱就好。', '影片下方是 KTV 音準線：色條是導唱的音高，線是你的聲音。', '線對上色條就會得分，右上角即時顯示音準。', '唱完或按「■ 停止」就會結束。'] },
-  { img: 'help-6', title: '音準判定與分數', lines: ['到「音準」分頁選判定方式（寬鬆／標準／嚴格），和分數顯示：等級 SSS+～A-（預設）或百分比。', '音準線會自動平滑；差不多唱準就會吸到色條上變成金色。每首歌都會記住最高分。', '破紀錄時會跳出「🔥 新紀錄！」。', '載入導唱才會有目標音條和分數。'] },
-  { img: 'help-7', title: '爆音修復', lines: ['錄完後在「混音」分頁，會顯示偵測到幾處爆音、在哪個時間。', '勾選「🩹 爆音修復」，試聽和下載都會套用。', '原始錄音不會被改動，隨時可以關掉。', '「修音」分頁可以修飾唇齒音、呼吸聲、低頻雜音，選「自然」最保險。'] },
+  { img: 'help-6', title: '音準判定與分數', lines: ['到「錄音」分頁的「🎯 音準」選判定方式（寬鬆／標準／嚴格），和分數顯示：等級 SSS+～A-（預設）或百分比。', '音準線會自動平滑；差不多唱準就會吸到色條上變成金色。每首歌都會記住最高分。', '破紀錄時會跳出「🔥 新紀錄！」。', '載入導唱才會有目標音條和分數。'] },
+  { img: 'help-7', title: '爆音修復', lines: ['錄完後在「後製」分頁，會顯示偵測到幾處爆音、在哪個時間。', '勾選「🩹 爆音修復」，試聽和下載都會套用。', '原始錄音不會被改動，隨時可以關掉。', '「後製」→「🎛️ 修音」可以修飾唇齒音、呼吸聲、低頻雜音，選「自然」最保險；按預設會自動重新平衡音量。'] },
   { img: 'help-8', title: '畫面模板與照片', lines: ['到「模板」分頁，選唱盤、風景、簡約播放器或拍立得。', '按「上傳我的照片」，用自己的照片當唱片中央或背景；也可以選內建背景。', '可以再選一個歌詞檔（.lrc、.srt、.ass），畫面就會顯示歌詞。', '點畫面可以播放／暫停；下載影片時會套用這個畫面。'] },
-  { img: 'help-9', title: '試聽、下載與儲存', lines: ['到「混音」分頁按 ▶ 試聽；錄完會自動平衡人聲和伴奏，也可以自己調。', '滿意了就按「🎬 下載翻唱影片」，或下載 WAV 混音、只下載人聲。', '檔案會存在手機的「下載」資料夾。', '錄音只存在你的手機裡，不會上傳。'] },
-  { img: 'help-10', title: '我的設定', lines: ['音量、回聲、對齊、監聽延遲、修音等設定都會自動記住。', '到「設定」分頁，可以存成三組常用設定，一鍵套用。', '長按名稱或按 ✏️ 可以改名。', '想再看一次說明，按右上角「❓ 說明」。'] }
+  { img: 'help-9', title: '試聽、下載與儲存', lines: ['錄完會自動打開「後製」分頁，按 ▶ 試聽；人聲和伴奏會自動平衡，也可以自己調。', '滿意了就按「🎬 下載翻唱影片」，或下載 WAV 混音、只下載人聲。', '檔案會存在手機的「下載」資料夾。', '錄音只存在你的手機裡，不會上傳。'] },
+  { img: 'help-10', title: '我的設定', lines: ['音量、回聲、對齊、監聽延遲、修音等設定都會自動記住。', '按分頁列右邊的 ⚙️ 打開「設定」，可以存成三組常用設定，一鍵套用。', '長按名稱或按 ✏️ 可以改名。', '想再看一次說明，按右上角「❓ 說明」。'] },
+  { about: true, title: '💚 關於這個網頁',
+    welcome: '歡迎大家免費使用，練唱開心最重要！',
+    paras: ['這個網頁由 OZ/P 設計製作，從 v1.0 一路改到現在。', '可以盡量分享網址給朋友；請勿複製網頁內容、改名重新發布或拿去商業使用。', '歌曲、伴奏與 MV 的版權屬於原唱與原版權方，僅供個人練唱。'],
+    small: '影片匯出使用開源元件 mediabunny（MPL-2.0 授權）', copy: '© 2026 OZ/P · 📍 Tainan, Taiwan' }
 ];
 function helpBuild() {
   if (helpBuilt) return; helpBuilt = true;
   const tr = $('helpTrack'), dots = $('helpDots');
   HELP_PAGES.forEach((p, i) => {
     const s = document.createElement('section'); s.className = 'hpage'; s.setAttribute('aria-label', '第 ' + (i + 1) + ' 頁');
+    if (p.about) { s.classList.add('habout'); s.dataset.about = '1';
+      const f = document.createElement('div'); f.className = 'himg'; const big = document.createElement('div'); big.className = 'aboutHeart'; big.textContent = '💚'; big.setAttribute('aria-hidden', 'true'); f.appendChild(big);
+      const h = document.createElement('h3'); const n = document.createElement('i'); n.textContent = i + 1; h.append(n, document.createTextNode(p.title));
+      const body = document.createElement('div'); body.className = 'aboutBody';
+      const w = document.createElement('div'); w.className = 'aboutWelcome'; w.textContent = p.welcome; body.appendChild(w);
+      const ul = document.createElement('ul'); ul.className = 'aboutList'; p.paras.forEach((t) => { const li = document.createElement('li'); li.textContent = t; ul.appendChild(li); }); body.appendChild(ul);
+      const sm = document.createElement('p'); sm.className = 'aboutSmall'; sm.textContent = p.small; const cp = document.createElement('p'); cp.className = 'aboutCopy'; cp.textContent = p.copy; body.append(sm, cp);
+      s.append(f, h, body); tr.appendChild(s);
+      const d = document.createElement('button'); d.type = 'button'; d.setAttribute('role', 'tab'); d.setAttribute('aria-label', '第 ' + (i + 1) + ' 頁'); d.addEventListener('click', () => helpGo(i)); dots.appendChild(d);
+      return; }
     if (p.tips) { s.classList.add('htips'); s.dataset.tips = '1';
       const f = document.createElement('div'); f.className = 'himg'; f.innerHTML = TIPS_ART;
       const h = document.createElement('h3'); const n = document.createElement('i'); n.textContent = i + 1; h.append(n, document.createTextNode(p.title));
@@ -3054,7 +3139,9 @@ document.addEventListener('keydown', (e) => { if ($('help').hidden) return; if (
 /* ================= v6.6：啟動 ================= */
 (function () {
   let t = null; try { t = localStorage.getItem(TAB_KEY); } catch (e) {}
-  showTab(TAB_NAMES.indexOf(t) >= 0 && t !== 'mix' ? t : 'song');
+  const m = TAB_MIGRATE[t] || t;      // 舊版記住的分頁換成新分頁
+  if (m && t !== m) { try { localStorage.setItem(TAB_KEY, m); } catch (e) {} }
+  showTab(['song', 'rec', 'post', 'tpl'].indexOf(m) >= 0 ? m : 'song');
   tplInit();
   let seen = null; try { seen = localStorage.getItem(HELP_KEY); } catch (e) {}
   if (!seen) setTimeout(() => helpOpen(0), 600);
@@ -3176,6 +3263,7 @@ function autoBalanceCalc(voc, acc, accStart) {
 function autoBalance(force) {
   if (!vocalBuffer || !activeAcc) return null;
   if (!force && (!$('abal').checked || abalUserMoved)) return null;
+  if (!polValid()) { polishReady().then(() => autoBalance(force)); return null; }      // 一定用「修音後」的聲音來量
   const r = autoBalanceCalc(polOut(vocalBuffer), activeAcc, accStartSec());
   if (!r) { $('abalMsg').textContent = '錄音太短或太小聲，沒辦法自動平衡。'; return null; }
   const ga = +$('acc').value / 100, pct = clamp(Math.round(ga * Math.pow(10, r.ratioDb / 20) * 100), 20, 250);
@@ -3191,7 +3279,7 @@ function autoBalance(force) {
 var nudge0 = nudge;
 nudge = function (inp, dir) { if (inp && (inp.id === 'acc' || inp.id === 'vox')) abalUserMoved = true; return nudge0(inp, dir); };
 $('rebal').addEventListener('click', async () => { await polishReady(); abalUserMoved = false; autoBalance(true); });
-$('abal').addEventListener('change', () => { if ($('abal').checked && vocalBuffer) { abalUserMoved = false; autoBalance(); } });
+$('abal').addEventListener('change', async () => { if ($('abal').checked && vocalBuffer) { await polishReady(); abalUserMoved = false; autoBalance(); } });
 async function v67AfterTake() {
   abalUserMoved = false;
   try { await polishReady(); } catch (e) {}
@@ -3217,7 +3305,7 @@ function polSetPreset(name, save) {
   polPreset = name; FX.forEach((k) => { $('fxon_' + k).checked = !!p[k][0]; $('fx_' + k).value = p[k][1]; });
   polUi(); polishSoon(); if (save) saveSoon();
 }
-document.querySelectorAll('#polChips button').forEach((b) => b.addEventListener('click', () => polSetPreset(b.dataset.pp, true)));
+document.querySelectorAll('#polChips button').forEach((b) => b.addEventListener('click', () => { polSetPreset(b.dataset.pp, true); polRebalance(); }));   // 套用預設＝整組重來，音量一起重新平衡
 FX.forEach((k) => ['fx_' + k, 'fxon_' + k].forEach((id) => $(id).addEventListener(id.startsWith('fxon') ? 'change' : 'input', () => {
   if (id.startsWith('fx_') && !$('fxon_' + k).checked) $('fxon_' + k).checked = true;
   polPreset = 'custom'; polUi(); polishSoon();
@@ -3225,10 +3313,12 @@ FX.forEach((k) => ['fx_' + k, 'fxon_' + k].forEach((id) => $(id).addEventListene
 var polC = { src: null, key: '', out: null }, polJob = 0, polTimer = null, polRunning = null;
 function polOut(buf) { return (buf && polC.src === buf && polC.key === polKey(polCfg()) && polC.out) || buf; }
 function polishSoon(ms) { clearTimeout(polTimer); polTimer = setTimeout(() => { polishRun(); }, ms == null ? 250 : ms); }
-function polishReady() {
-  const buf = vocalBuffer; if (!buf) return Promise.resolve();
-  if (polC.src === buf && polC.key === polKey(polCfg())) return Promise.resolve();
-  clearTimeout(polTimer); return polishRun();
+async function polishReady() {      // 一定等到「目前的修音設定」處理完才回來（中途又被改動就再跑一次）
+  for (let n = 0; n < 6; n++) {
+    const buf = vocalBuffer; if (!buf) return;
+    if (polC.src === buf && polC.key === polKey(polCfg())) return;
+    clearTimeout(polTimer); await polishRun();
+  }
 }
 async function polishRun() {
   const buf = vocalBuffer; if (!buf) return;
@@ -3328,6 +3418,13 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && sav
 
 /* ================= v6.8：改版歷程（新版本只要在最前面加一筆） ================= */
 var CHANGELOG = [   // 新 → 舊；tag：新增 / 優化 / 修正 / 調整
+  { v: 'v7.0', date: '2026/12/09', head: '分頁精簡、後製整理好，修音預設會自動平衡音量', items: [
+    ['調整', '八個分頁精簡成「歌曲」「錄音」「後製」「模板」四個，設定改成右邊的 ⚙️ 按鈕。'],
+    ['調整', '「後製」把試聽、音量、對齊、修音、回聲細調、下載和最高紀錄放在同一頁，分區可以收合，並記住你的開合狀態。'],
+    ['調整', '音準設定移到「錄音」分頁；回聲風格在「錄音」分頁用下拉選單選，量、長度、快慢在「後製」調（同一組設定）。'],
+    ['新增', '「錄音」分頁提醒：即時回聲在部分手機和耳機上會延遲，影響錄音就先關閉，錄完到「後製」再加。'],
+    ['修正', '按修音預設後人聲音量會跑掉：現在按下預設會自動重新平衡音量（單獨微調某個效果則不動音量），並一律用修音後的聲音計算。'],
+    ['新增', '使用說明最後一頁加上「💚 關於這個網頁」：使用說明與版權小提醒。'] ] },
   { v: 'v6.9', date: '2026/12/09', head: '使用說明加入錄音小技巧懶人包', items: [
     ['新增', '使用說明第 2 頁新增「🎤 錄音小技巧懶人包」：黃金守則「先專心唱，錄完再調」，加上 6 個小技巧。'],
     ['新增', '「錄音」分頁加入「💡 錄音小技巧懶人包」連結，一按就打開這一頁。'] ] },
@@ -3426,6 +3523,47 @@ function histBuild() {
 
 /* ================= v6.9：錄音小技巧懶人包 ================= */
 $('tipsLink').addEventListener('click', () => helpOpen(HELP_PAGES.findIndex((p) => p.tips)));
+
+/* ================= v7.0：後製分區、回聲、修音連動 ================= */
+var SEC_KEY = 'ozp-karaoke-sec-v1';
+function secLoad() { try { return JSON.parse(localStorage.getItem(SEC_KEY)) || {}; } catch (e) { return {}; } }
+(function secInit() {
+  const st = secLoad();
+  document.querySelectorAll('details.sec').forEach((d) => {
+    if (typeof st[d.id] === 'boolean') d.open = st[d.id];
+    d.addEventListener('toggle', () => { const s = secLoad(); s[d.id] = d.open; try { localStorage.setItem(SEC_KEY, JSON.stringify(s)); } catch (e) {} if (d.id === 'secBest' && d.open) bestRender(); });
+  });
+})();
+function placeEcho() {}
+/* 回聲：錄音分頁的下拉選單和後製分頁的細調共用同一組設定 */
+var echoChanged0 = echoChanged;
+echoChanged = function () {
+  echoChanged0();
+  const v = echo.on ? echo.preset : 'off'; if ($('echoStyle').value !== v) $('echoStyle').value = v;
+  const lab = { off: '關', soft: '輕柔', ktv: 'KTV', hall: '大廳', warm: '溫暖', studio: '錄音室', airy: '空靈' };
+  $('echoTag').textContent = (echo.on ? lab[echo.preset] || echo.preset : '關') + (echo.on ? ' · ' + $('eamt').value + '%' : '');
+};
+$('echoStyle').addEventListener('change', () => { echoSetPreset($('echoStyle').value); saveSoon(); });
+echoChanged();
+var offTagUi = () => { const v = +$('off').value; $('offTag').textContent = (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v) + ' ms'; };
+$('off').addEventListener('input', offTagUi); offTagUi();
+var updateLabels0 = updateLabels; updateLabels = function () { updateLabels0(); offTagUi(); fxTagUi(); };
+function fxTagUi() { const n = { off: '關閉', natural: '自然', ktv: 'KTV 亮麗', studio: '錄音室', custom: '自訂' }; $('fxTag').textContent = n[polPreset] || '自訂'; }
+var polUi0 = polUi; polUi = function () { polUi0(); fxTagUi(); }; fxTagUi();
+bestRender();
+
+/* 修音預設 → 重新平衡；個別微調不動音量 */
+function polValid() { const b = vocalBuffer; return !b || (polC.src === b && polC.key === polKey(polCfg())); }
+async function polRebalance() {
+  if (!vocalBuffer || !activeAcc || !$('abal').checked) return null;
+  await polishReady(); abalUserMoved = false;
+  const r = autoBalance(true);
+  if (r) {
+    $('abalMsg').textContent = '已重新平衡音量：人聲 ' + r.pct + '%（套用「' + ({ off: '關閉', natural: '自然', ktv: 'KTV 亮麗', studio: '錄音室' }[polPreset] || '修音') + '」後重新計算）。';
+    const t = $('fxBusy'); t.textContent = '已重新平衡音量'; clearTimeout(t._t); t._t = setTimeout(() => { if (t.textContent === '已重新平衡音量') t.textContent = ''; }, 3500);
+  }
+  return r;
+}
 </script>
 </body>
 </html>

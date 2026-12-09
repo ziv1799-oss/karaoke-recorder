@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>練唱錄音 · by OZ/P</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%8E%A4%3C/text%3E%3C/svg%3E">
-<!-- version: v6.7 (261208v6.7) -->
+<!-- version: v6.8 (261209v6.8) -->
 <style>
   :root { color-scheme: light; --ink: #2b2d42; --muted: #667085; --accent: #7c6cf0; }
   * { box-sizing: border-box; }
@@ -250,6 +250,42 @@
   .gdemo { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 2px; }
   .gdemo .gbox { font-size: 14px; }
   @media (prefers-reduced-motion: reduce) { .grade, .gbox::before, .gbox::after { animation: none !important; } }
+  /* ===== v6.8：改版歷程 ===== */
+  .histBox { margin-top: 12px; border-top: 1px dashed #d9d3fb; padding-top: 6px; }
+  button.histHead { display: flex; align-items: center; gap: 8px; width: 100%; margin: 0; padding: 9px 6px; border: 0; border-radius: 12px; background: transparent;
+    color: var(--ink); font: inherit; font-size: 15px; text-align: left; box-shadow: none; cursor: pointer; }
+  button.histHead:active { background: #f1eefe; }
+  .histIco { font-size: 17px; }
+  .histTitle { font-weight: 700; }
+  .histSum { margin-left: auto; font-size: 12.5px; color: #8a8fa8; font-variant-numeric: tabular-nums; }
+  .histChev { font-size: 13px; color: #7c6cf0; transition: transform .25s; }
+  .histHead[aria-expanded=true] .histChev { transform: rotate(180deg); }
+  .histBody { padding: 4px 2px 2px; }
+  .histStats { margin: 2px 4px 10px; font-size: 13px; color: #6b6f8a; letter-spacing: .3px; }
+  .histStats b { color: #5a4fd6; }
+  .histList { list-style: none; margin: 0; padding: 0 0 0 18px; position: relative; }
+  .histList::before { content: ""; position: absolute; left: 6px; top: 14px; bottom: 14px; width: 2px; border-radius: 2px; background: linear-gradient(#7c6cf0, #d9d3fb); }
+  .histItem { position: relative; margin: 0 0 8px; }
+  .histItem::before { content: ""; position: absolute; left: -17px; top: 16px; width: 8px; height: 8px; border-radius: 50%; background: #fff; border: 2px solid #b9b0f3; box-sizing: content-box; }
+  .histItem.latest::before { background: #7c6cf0; border-color: #d9d3fb; box-shadow: 0 0 0 3px rgba(124,108,240,.18); }
+  .histCard { border: 1px solid #e6e2fb; border-radius: 12px; background: rgba(255,255,255,.72); overflow: hidden; }
+  .histItem.latest .histCard { border-color: #c9c1f7; background: linear-gradient(135deg, rgba(241,238,254,.95), rgba(255,255,255,.8)); }
+  button.histBtn { display: grid; grid-template-columns: auto auto auto 1fr auto; align-items: center; gap: 5px 8px; width: 100%; margin: 0; padding: 9px 10px; border: 0; border-radius: 0;
+    background: transparent; color: var(--ink); font: inherit; text-align: left; box-shadow: none; cursor: pointer; }
+  .histVer { font-weight: 800; font-size: 14px; color: #5a4fd6; font-variant-numeric: tabular-nums; }
+  .histDate { font-size: 12px; color: #8a8fa8; font-variant-numeric: tabular-nums; }
+  .histHd { grid-column: 1 / 5; font-size: 13.5px; color: #3c3f5a; line-height: 1.4; }
+  .histNow { font-size: 11px; padding: 1px 7px; border-radius: 999px; background: #7c6cf0; color: #fff; font-weight: 700; justify-self: start; }
+  .histArrow { grid-column: 5; grid-row: 1; font-size: 12px; color: #9d95e6; transition: transform .2s; }
+  .histBtn[aria-expanded=true] .histArrow { transform: rotate(180deg); }
+  .histUl { list-style: none; margin: 0; padding: 0 10px 9px; }
+  .histUl li { display: flex; align-items: flex-start; gap: 7px; margin: 5px 0 0; font-size: 13px; line-height: 1.5; color: #3c3f5a; }
+  .hchip { flex: none; margin-top: 1px; font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 6px; line-height: 1.5; }
+  .hc-add { background: #e3f6ec; color: #1d8a5b; }
+  .hc-opt { background: #e6effd; color: #2f63c4; }
+  .hc-fix { background: #fdeaea; color: #c43a45; }
+  .hc-adj { background: #f3ecfd; color: #7a4fd0; }
+  .histFoot { margin: 8px 4px 2px; font-size: 12px; color: #9a9eb5; text-align: center; }
 </style>
 </head>
 <body>
@@ -510,6 +546,16 @@
         <button id="helpAgain" type="button">❓ 看使用說明</button>
         <button id="tplReset" type="button">清除照片與模板</button>
       </div>
+    <div class="histBox" id="histBox">
+      <button type="button" class="histHead" id="histToggle" aria-expanded="false" aria-controls="histBody">
+        <span class="histIco">📜</span><span class="histTitle">改版歷程</span><span class="histSum" id="histSum"></span><span class="histChev" aria-hidden="true">▾</span>
+      </button>
+      <div class="histBody" id="histBody" hidden>
+        <p class="histStats" id="histStats"></p>
+        <ol class="histList" id="histList"></ol>
+        <p class="histFoot">從 v1.0 一路到現在，謝謝你陪著一起唱 💚</p>
+      </div>
+    </div>
     </div>
   </div>
 
@@ -520,7 +566,7 @@
     <div id="countLine" class="count">🎤 已累計練唱 <b id="cnt">…</b> 次</div>
     <div class="credit">Made with <span class="heart">♥</span> by <b>OZ/P</b></div>
     <div class="loc">📍 Tainan, Taiwan</div>
-    <div class="ver" style="margin-top:6px;font-size:12px;opacity:.55;letter-spacing:.5px">版本 261208v6.7</div>
+    <div class="ver" style="margin-top:6px;font-size:12px;opacity:.55;letter-spacing:.5px">版本 261209v6.8</div>
   </footer>
 </main>
 <div id="mascot" class="away">
@@ -3238,6 +3284,101 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && sav
   if (so && (so.pdisp === 'grade' || so.pdisp === 'pct')) pdispSet(so.pdisp);
   if (!so || so.fx_de === undefined) polSetPreset(so && POL_PRESETS[so.polPreset] ? so.polPreset : 'natural');
   else { polPreset = typeof so.polPreset === 'string' ? so.polPreset : 'custom'; polUi(); }
+})();
+
+/* ================= v6.8：改版歷程（新版本只要在最前面加一筆） ================= */
+var CHANGELOG = [   // 新 → 舊；tag：新增 / 優化 / 修正 / 調整
+  { v: 'v6.8', date: '2026/12/09', head: '設定裡多了改版歷程', items: [
+    ['新增', '「設定」→「其他」加入「📜 改版歷程」，從 v1.0 到現在一次看完。'],
+    ['新增', '每個版本列出新增、優化、修正、調整了什麼，點一下就能展開。'] ] },
+  { v: 'v6.7', date: '2026/12/08', head: '設定會記住、音準線更順、新增等級與修音', items: [
+    ['修正', '「對齊」每次錄完都會被重設，現在會記住你調好的值；回聲、監聽延遲、音量等設定也都會記住。'],
+    ['優化', '音準線變平滑，有歡歌那種手感；差不多唱準就會吸到目標音條上、變成金色。'],
+    ['新增', '音準分數可以用等級（SSS+～A-）顯示，SSS+ 有火焰特效；也能切回百分比。'],
+    ['新增', '「🎚️ 自動平衡」：錄完自動把人聲和伴奏調到合適的比例。'],
+    ['新增', '「修音」分頁：修飾唇齒音、呼吸聲、低頻雜音，還有壓縮、亮度、溫暖厚度。'],
+    ['調整', '唱盤轉慢，大約 9 秒轉一圈。'] ] },
+  { v: 'v6.6', date: '2026/12/07', head: '分成好找的分頁，加上照片模板與滑動說明', items: [
+    ['新增', '分成歌曲、錄音、回聲、混音、音準、模板、設定等分頁。'],
+    ['新增', '畫面模板：唱盤、風景、簡約播放器、拍立得，可以放自己的照片，下載影片時一起套用。'],
+    ['新增', '可以載入歌詞檔（.lrc、.srt、.ass），畫面會顯示歌詞。'],
+    ['新增', '10 頁左右滑動的使用說明。'],
+    ['新增', '頁尾加上「📍 Tainan, Taiwan」。'] ] },
+  { v: 'v6.5', date: '2026/12/07', head: '音準判定更寬鬆，像一般 KTV', items: [
+    ['優化', '音準判定放寬：差一點也有部分分數，前後 150 毫秒內都算，太短的音和起音不算。'],
+    ['新增', '依分數給不同的鼓勵語。'],
+    ['新增', '每首歌記住最高分。'],
+    ['新增', '音準判定可選「寬鬆」「標準」「嚴格」。'] ] },
+  { v: 'v6.4', date: '2026/12/06', head: 'KTV 風格的音準動態', items: [
+    ['新增', 'KTV 風格音準線：目標音條加上你的音高線，錄音時即時顯示。'],
+    ['新增', '音準分數：差 1 個半音內算準，高低八度都算對；錄完顯示這次分數，試聽時也能看到音準線。'],
+    ['優化', '音量條縮小，放到影片正下方。'],
+    ['優化', '自動分析導唱的音高；完整版導唱也能扣掉伴奏、抓出人聲。'] ] },
+  { v: 'v6.3', date: '2026/12/06', head: '更多回聲風格、爆音修復、設定記憶', items: [
+    ['新增', '「回聲快慢」滑桿和「監聽延遲微調」。'],
+    ['新增', '新回聲風格：溫暖、錄音室、空靈。'],
+    ['新增', '輸入音量條、爆音偵測和「爆音修復」，原始錄音不會被改動。'],
+    ['新增', '設定自動記住，還能存成三組常用設定。'],
+    ['新增', '頁尾開始顯示版本號。'] ] },
+  { v: 'v6.2', date: '2026/12/06', head: '耳機監聽回聲更不延遲', items: [
+    ['優化', '錄音時耳機裡只聽回聲（不加乾聲），並補償延遲。'],
+    ['新增', '監聽音量滑桿。'],
+    ['新增', '延遲提示，並向手機要求低延遲麥克風。'] ] },
+  { v: 'v6.1', date: '2026/12/06', head: '導唱可以選影片', items: [
+    ['新增', '「選擇導唱」也能選影片檔，會自動用裡面的聲音。'],
+    ['優化', '用 KTV 導唱影片當導唱也可以，不用先轉成音檔。'] ] },
+  { v: 'v6.0', date: '2026/12/05', head: '歌聲加上 KTV 回聲', items: [
+    ['新增', '人聲加上 KTV 回聲，有多種風格，可調「回聲量」「回聲長度」。'],
+    ['新增', '回聲會加進下載的 WAV、影片和人聲。'],
+    ['新增', '錄音時可以選擇在耳機裡聽回聲。'],
+    ['調整', '練唱次數改成錄超過 20 秒才算一次。'] ] },
+  { v: 'v5.0', date: '2026/12/01', head: '滑桿微調按鈕與翻唱影片下載', items: [
+    ['新增', '每條滑桿兩旁都有 ± 微調按鈕，按住會連續調。'],
+    ['新增', '「🎬 下載翻唱影片」：保留 MV 畫面，換成你調好的混音。'] ] },
+  { v: 'v4.0', date: '2026/12/01', head: 'OZ/P 署名、練唱次數與 Q 版吉祥物', items: [
+    ['新增', '頁尾加上「Made with ♥ by OZ/P」。'],
+    ['新增', '練唱次數統計。'],
+    ['新增', '粉嫩漸層背景。'],
+    ['新增', 'Q 版吉祥物。'] ] },
+  { v: 'v3.0', date: '2026/12/01', head: '加入導唱', items: [
+    ['新增', '可以載入導唱（原唱人聲）當參考，只從耳機放出來帶你唱。'],
+    ['新增', '導唱可以開關、調音量，升降調時會一起變。'],
+    ['調整', '導唱不會錄進錄音，也不會出現在下載的混音裡。'] ] },
+  { v: 'v2.0', date: '2026/11/29', head: '升降調與即時試聽', items: [
+    ['新增', '升降調：每次升或降半音，只改伴奏音高，速度不變。'],
+    ['新增', '即時試聽：邊聽邊拉滑桿，聲音馬上改變。'] ] },
+  { v: 'v1.0', date: '2026/11/23', head: '第一版練唱錄音網頁', items: [
+    ['新增', '選一支伴奏 MV，邊看邊唱、錄下自己的歌聲。'],
+    ['新增', '錄完可以試聽，調整伴奏、人聲音量和「對齊」。'],
+    ['新增', '下載混音（WAV）或只下載人聲。'] ] }
+];
+var HIST_CLS = { '新增': 'hc-add', '優化': 'hc-opt', '修正': 'hc-fix', '調整': 'hc-adj' };
+function histBuild() {
+  const list = $('histList'); if (!list || list.children.length) return;
+  const n = CHANGELOG.length, since = CHANGELOG[n - 1].date;
+  $('histSum').textContent = '共 ' + n + ' 次 · ' + CHANGELOG[0].v;
+  $('histStats').replaceChildren(document.createTextNode('共 '), Object.assign(document.createElement('b'), { textContent: n + ' 次改版' }), document.createTextNode(' · ' + since + ' 起'));
+  CHANGELOG.forEach((e, i) => {
+    const li = document.createElement('li'); li.className = 'histItem' + (i === 0 ? ' latest' : ''); li.dataset.v = e.v;
+    const card = document.createElement('div'); card.className = 'histCard';
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'histBtn'; b.setAttribute('aria-expanded', i === 0 ? 'true' : 'false');
+    const ver = document.createElement('span'); ver.className = 'histVer'; ver.textContent = e.v;
+    const dt = document.createElement('span'); dt.className = 'histDate'; dt.textContent = e.date;
+    const hd = document.createElement('span'); hd.className = 'histHd'; hd.textContent = e.head;
+    const ar = document.createElement('span'); ar.className = 'histArrow'; ar.setAttribute('aria-hidden', 'true'); ar.textContent = '▾';
+    b.append(ver, dt); if (i === 0) { const now = document.createElement('span'); now.className = 'histNow'; now.textContent = '最新'; b.append(now); }
+    b.append(hd, ar);
+    const ul = document.createElement('ul'); ul.className = 'histUl'; ul.hidden = i !== 0;
+    e.items.forEach(([tag, txt]) => { const l = document.createElement('li'); const c = document.createElement('span'); c.className = 'hchip ' + (HIST_CLS[tag] || 'hc-add'); c.textContent = tag;
+      const s = document.createElement('span'); s.textContent = txt; l.append(c, s); ul.appendChild(l); });
+    b.addEventListener('click', () => { const open = b.getAttribute('aria-expanded') !== 'true'; b.setAttribute('aria-expanded', open ? 'true' : 'false'); ul.hidden = !open; });
+    card.append(b, ul); li.appendChild(card); list.appendChild(li);
+  });
+}
+(function () {
+  histBuild();
+  const t = $('histToggle'), body = $('histBody');
+  t.addEventListener('click', () => { const open = t.getAttribute('aria-expanded') !== 'true'; t.setAttribute('aria-expanded', open ? 'true' : 'false'); body.hidden = !open; });
 })();
 </script>
 </body>

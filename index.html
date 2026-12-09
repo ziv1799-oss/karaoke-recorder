@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>練唱錄音 · by OZ/P</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%8E%A4%3C/text%3E%3C/svg%3E">
-<!-- version: v6.8 (261209v6.8) -->
+<!-- version: v6.9 (261209v6.9) -->
 <style>
   :root { color-scheme: light; --ink: #2b2d42; --muted: #667085; --accent: #7c6cf0; }
   * { box-sizing: border-box; }
@@ -286,6 +286,25 @@
   .hc-fix { background: #fdeaea; color: #c43a45; }
   .hc-adj { background: #f3ecfd; color: #7a4fd0; }
   .histFoot { margin: 8px 4px 2px; font-size: 12px; color: #9a9eb5; text-align: center; }
+  /* ===== v6.9：錄音小技巧懶人包 ===== */
+  .tipArt { display: block; width: 100%; max-width: 420px; height: auto; max-height: 100%; border-radius: 18px; font-family: system-ui, -apple-system, "Noto Sans TC", sans-serif; }
+  .htips .himg { flex: 0 1 auto; }
+  .htips .tipbody { flex: 0 0 auto; width: 100%; }
+  .tiprule { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 8px 0 8px; padding: 9px 12px; border-radius: 14px;
+    background: linear-gradient(90deg, #fff4cf, #ffe39a); border: 1.5px solid #f2c14e; color: #6b4300; font-size: 19px; font-weight: 800; letter-spacing: .5px; box-shadow: 0 3px 10px rgba(230,170,40,.22); }
+  .tiprule small { font-size: 12px; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: #fff; color: #b07a00; letter-spacing: 0; }
+  .tipList { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .tipList li { display: grid; grid-template-columns: 34px 1fr; align-items: center; gap: 9px; padding: 6px 10px 6px 6px; border-radius: 12px; background: rgba(255,255,255,.82); border: 1px solid #e6e2fb;
+    font-size: 14.5px; line-height: 1.4; color: #3d4261; }
+  .tipList li i { font-style: normal; display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 10px; font-size: 18px; background: linear-gradient(135deg, #f4f1ff, #e3f3ec); }
+  button.tipsLink { display: block; width: 100%; margin: 10px 0 0; padding: 10px 12px; border-radius: 12px; border: 1px dashed #e0b44a; background: #fff8e3; color: #7a5200; font-size: 14.5px; font-weight: 600; text-align: left; }
+  @media (max-height: 700px) {
+    .tiprule { margin: 5px 0 5px; padding: 6px 10px; font-size: 17px; }
+    .tipList { gap: 4px; }
+    .tipList li { padding: 3px 8px 3px 4px; font-size: 13px; line-height: 1.3; grid-template-columns: 28px 1fr; }
+    .tipList li i { width: 28px; height: 28px; font-size: 15px; }
+    .htips h3 { margin: 4px 0 0; }
+  }
 </style>
 </head>
 <body>
@@ -378,6 +397,7 @@
       <p id="emonNote" class="muted" hidden>耳機只會聽到回聲，不會重複聽到自己；建議用有線耳機，藍牙延遲較大。回聲不會錄進檔案。</p>
       <div class="sep"></div>
       <p class="muted">🎚️ 錄音時，影片下方會出現音量條：綠色正常、黃色接近上限、紅色表示爆音，離麥克風遠一點或小聲一點就好。錄音一律關閉降噪和自動增益，保留最乾淨的原聲。</p>
+      <button type="button" class="tipsLink" id="tipsLink">💡 錄音小技巧懶人包：先專心唱，錄完再調 ›</button>
     </div>
   </div>
 
@@ -566,7 +586,7 @@
     <div id="countLine" class="count">🎤 已累計練唱 <b id="cnt">…</b> 次</div>
     <div class="credit">Made with <span class="heart">♥</span> by <b>OZ/P</b></div>
     <div class="loc">📍 Tainan, Taiwan</div>
-    <div class="ver" style="margin-top:6px;font-size:12px;opacity:.55;letter-spacing:.5px">版本 261209v6.8</div>
+    <div class="ver" style="margin-top:6px;font-size:12px;opacity:.55;letter-spacing:.5px">版本 261209v6.9</div>
   </footer>
 </main>
 <div id="mascot" class="away">
@@ -2953,8 +2973,18 @@ function dlVidLabel() { return tplExportOn() ? '🎬 下載翻唱影片（MP4・
 
 /* ================= v6.6：使用說明（全螢幕、一頁一步、左右滑動） ================= */
 var HELP_KEY = 'ozp-karaoke-help-seen-v1', helpI = 0, helpBuilt = false;
+var TIPS_ART = "<svg class=\"tipArt\" viewBox=\"0 0 360 150\" role=\"img\" aria-label=\"麥克風、音量條與「先錄 → 再調」流程示意\">   <defs>     <linearGradient id=\"tipBg\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#ffffff\"/><stop offset=\"1\" stop-color=\"#f1edff\"/></linearGradient>     <linearGradient id=\"tipMic\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#a79bf6\"/><stop offset=\"1\" stop-color=\"#6d5de0\"/></linearGradient>     <linearGradient id=\"tipGold\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"0\"><stop offset=\"0\" stop-color=\"#ffd86b\"/><stop offset=\"1\" stop-color=\"#ffb43a\"/></linearGradient>   </defs>   <rect x=\"1\" y=\"1\" width=\"358\" height=\"148\" rx=\"18\" fill=\"url(#tipBg)\" stroke=\"#e3ddfb\"/>   <!-- 麥克風 -->   <circle cx=\"70\" cy=\"72\" r=\"48\" fill=\"#e9e4fd\"/>   <rect x=\"55\" y=\"30\" width=\"30\" height=\"54\" rx=\"15\" fill=\"url(#tipMic)\"/>   <path d=\"M60 44h20M60 52h20M60 60h20\" stroke=\"#fff\" stroke-opacity=\".55\" stroke-width=\"2\" stroke-linecap=\"round\"/>   <path d=\"M46 66a24 24 0 0 0 48 0\" fill=\"none\" stroke=\"#6d5de0\" stroke-width=\"4\" stroke-linecap=\"round\"/>   <path d=\"M70 90v14M56 106h28\" stroke=\"#6d5de0\" stroke-width=\"4\" stroke-linecap=\"round\"/>   <!-- 拳頭距離 -->   <path d=\"M96 40q14 -6 26 0\" fill=\"none\" stroke=\"#f0a36b\" stroke-width=\"2\" stroke-dasharray=\"3 3\"/>   <text x=\"110\" y=\"30\" font-size=\"11\" text-anchor=\"middle\" fill=\"#c27a3e\">✊ 一個拳頭</text>   <!-- 音量條 -->   <g transform=\"translate(150 0)\">     <rect x=\"0\" y=\"26\" width=\"16\" height=\"84\" rx=\"8\" fill=\"#e6e8f2\"/>     <rect x=\"0\" y=\"26\" width=\"16\" height=\"20\" rx=\"8\" fill=\"#ef5b66\"/>     <rect x=\"0\" y=\"40\" width=\"16\" height=\"22\" fill=\"#f6c343\"/>     <rect x=\"0\" y=\"58\" width=\"16\" height=\"52\" rx=\"8\" fill=\"#3cc27f\"/>     <rect x=\"0\" y=\"58\" width=\"16\" height=\"6\" fill=\"#3cc27f\"/>     <path d=\"M22 60h10\" stroke=\"#3cc27f\" stroke-width=\"2.5\" stroke-linecap=\"round\"/>     <text x=\"36\" y=\"40\" font-size=\"11\" fill=\"#d8454f\" font-weight=\"700\">紅：爆音</text>     <text x=\"36\" y=\"56\" font-size=\"11\" fill=\"#c8951a\" font-weight=\"700\">黃：接近上限</text>     <text x=\"36\" y=\"84\" font-size=\"11\" fill=\"#23935f\" font-weight=\"700\">綠：剛剛好</text>   </g>   <!-- 流程 -->   <g transform=\"translate(128 118)\">     <rect x=\"0\" y=\"0\" width=\"62\" height=\"24\" rx=\"12\" fill=\"#7c6cf0\"/>     <text x=\"31\" y=\"16.5\" font-size=\"12.5\" text-anchor=\"middle\" fill=\"#fff\" font-weight=\"700\">① 先錄</text>     <path d=\"M68 12h18m-5 -5 5 5 -5 5\" fill=\"none\" stroke=\"#9a90e8\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>     <rect x=\"92\" y=\"0\" width=\"92\" height=\"24\" rx=\"12\" fill=\"url(#tipGold)\"/>     <text x=\"138\" y=\"16.5\" font-size=\"12.5\" text-anchor=\"middle\" fill=\"#5a3a00\" font-weight=\"700\">② 錄完再調</text>   </g> </svg> ";
 var HELP_PAGES = [
   { img: 'help-1', title: '載入伴奏與導唱', lines: ['先到「歌曲」分頁，按「選擇伴奏 MV」，影片或音檔都可以。', '導唱（原唱人聲）可以不選；音檔或影片都行。', '導唱只會從耳機放出來帶你唱，不會錄進你的檔案。', '想換調？用「升降調」的 ＋／－，速度不變。'] },
+  { tips: true, title: '🎤 錄音小技巧懶人包',
+    rule: '先專心唱，錄完再調',
+    items: [
+      ['🎧', '戴有線耳機，伴奏才不會被錄進去。'],
+      ['🎚️', '錄音前先試唱最大聲的段落，音量條保持綠色／黃色，不要碰到紅色。'],
+      ['✊', '嘴巴離麥克風約一個拳頭（10–15 公分），高音時稍微拉遠。'],
+      ['🎛️', '錄音時不用管回聲、修音、音量比例，錄完都能調；原始錄音不會被改到。'],
+      ['🔁', '唱錯不用停，唱完再重錄一次就好，設定會自動記住。'],
+      ['🤫', '找安靜的房間，關掉風扇、冷氣。'] ] },
   { img: 'help-2', title: '有線耳機與回聲監聽', lines: ['建議戴有線耳機；藍牙耳機延遲比較大。', '到「錄音」分頁，勾選「錄音時耳機聽回聲」。', '覺得回聲來得太晚，把「監聽延遲微調」往左；太早就往右。', '回聲只在耳機裡聽得到，不會錄進檔案。'] },
   { img: 'help-3', title: '音量條與爆音', lines: ['錄音時，影片下方會出現音量條。', '綠色正常、黃色快到上限、紅色就是爆音了。', '看到紅色，離麥克風遠一點或小聲一點。', '錄音一律關閉降噪和自動增益，保留乾淨原聲。'] },
   { img: 'help-4', title: '回聲風格與快慢', lines: ['到「回聲」分頁，點卡片換風格：KTV、溫暖、錄音室、空靈…', '「回聲量」「回聲長度」「回聲快慢」三條滑桿可以微調。', '數字越小回聲跟得越緊，越大越拉開。', '錄完之後還可以在「混音」分頁邊聽邊調。'] },
@@ -2970,6 +3000,16 @@ function helpBuild() {
   const tr = $('helpTrack'), dots = $('helpDots');
   HELP_PAGES.forEach((p, i) => {
     const s = document.createElement('section'); s.className = 'hpage'; s.setAttribute('aria-label', '第 ' + (i + 1) + ' 頁');
+    if (p.tips) { s.classList.add('htips'); s.dataset.tips = '1';
+      const f = document.createElement('div'); f.className = 'himg'; f.innerHTML = TIPS_ART;
+      const h = document.createElement('h3'); const n = document.createElement('i'); n.textContent = i + 1; h.append(n, document.createTextNode(p.title));
+      const body = document.createElement('div'); body.className = 'tipbody';
+      const rule = document.createElement('div'); rule.className = 'tiprule'; rule.append(Object.assign(document.createElement('small'), { textContent: '黃金守則' }), document.createTextNode('「' + p.rule + '」'));
+      const ul = document.createElement('ul'); ul.className = 'tipList';
+      p.items.forEach(([ic, t]) => { const li = document.createElement('li'); const e = document.createElement('i'); e.textContent = ic; e.setAttribute('aria-hidden', 'true'); const sp = document.createElement('span'); sp.textContent = t; li.append(e, sp); ul.appendChild(li); });
+      body.append(rule, ul); s.append(f, h, body); tr.appendChild(s);
+      const d = document.createElement('button'); d.type = 'button'; d.setAttribute('role', 'tab'); d.setAttribute('aria-label', '第 ' + (i + 1) + ' 頁'); d.addEventListener('click', () => helpGo(i)); dots.appendChild(d);
+      return; }
     const f = document.createElement('div'); f.className = 'himg'; const im = document.createElement('img'); im.alt = p.title + '（畫面示意）'; im.decoding = 'async'; im.draggable = false; im.dataset.src = 'img/' + p.img + '.webp'; f.appendChild(im);
     const h = document.createElement('h3'); const n = document.createElement('i'); n.textContent = i + 1; h.append(n, document.createTextNode(p.title));
     const ul = document.createElement('ul'); ul.className = 'hlines'; p.lines.forEach((t) => { const li = document.createElement('li'); li.textContent = t; ul.appendChild(li); });
@@ -3288,6 +3328,9 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && sav
 
 /* ================= v6.8：改版歷程（新版本只要在最前面加一筆） ================= */
 var CHANGELOG = [   // 新 → 舊；tag：新增 / 優化 / 修正 / 調整
+  { v: 'v6.9', date: '2026/12/09', head: '使用說明加入錄音小技巧懶人包', items: [
+    ['新增', '使用說明第 2 頁新增「🎤 錄音小技巧懶人包」：黃金守則「先專心唱，錄完再調」，加上 6 個小技巧。'],
+    ['新增', '「錄音」分頁加入「💡 錄音小技巧懶人包」連結，一按就打開這一頁。'] ] },
   { v: 'v6.8', date: '2026/12/09', head: '設定裡多了改版歷程', items: [
     ['新增', '「設定」→「其他」加入「📜 改版歷程」，從 v1.0 到現在一次看完。'],
     ['新增', '每個版本列出新增、優化、修正、調整了什麼，點一下就能展開。'] ] },
@@ -3380,6 +3423,9 @@ function histBuild() {
   const t = $('histToggle'), body = $('histBody');
   t.addEventListener('click', () => { const open = t.getAttribute('aria-expanded') !== 'true'; t.setAttribute('aria-expanded', open ? 'true' : 'false'); body.hidden = !open; });
 })();
+
+/* ================= v6.9：錄音小技巧懶人包 ================= */
+$('tipsLink').addEventListener('click', () => helpOpen(HELP_PAGES.findIndex((p) => p.tips)));
 </script>
 </body>
 </html>

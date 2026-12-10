@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>練唱錄音 · by OZ/P</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%8E%A4%3C/text%3E%3C/svg%3E">
-<!-- version: v7.2 (261210v7.2) -->
+<!-- version: v7.3 (261210v7.3) -->
 <style>
   :root { color-scheme: light; --ink: #2b2d42; --muted: #667085; --accent: #7c6cf0; }
   * { box-sizing: border-box; }
@@ -382,6 +382,18 @@
   #fname, #gname { flex: 1 0 100%; font-size: 14px; font-weight: 600; color: #1f7a52; word-break: break-all; margin: 0 0 4px; }
   #fname:empty, #gname:empty { display: none; }
   #fname:not(:empty)::before, #gname:not(:empty)::before { content: '✓ 已選：'; font-weight: 800; }
+
+  /* ===== v7.3：第一次使用的說明按鈕 ===== */
+  .helpbtn .hbIco { margin-right: 3px; }
+  .helpbtn.newuser { background: linear-gradient(135deg, #ff8a5b, #ff5f7e); color: #fff; padding: 6px 13px 6px 11px; font-size: 13.5px; line-height: 1.2;
+    display: flex; align-items: center; box-shadow: 0 3px 12px rgba(255,95,126,.45); animation: hbGlow 3.2s ease-in-out infinite; }
+  .helpbtn.newuser .hbShort { display: none; }
+  .helpbtn.newuser .hbLong { display: inline-block; text-align: left; }
+  .helpbtn.newuser .hbIco { font-size: 17px; margin-right: 6px; }
+  @keyframes hbGlow { 0%,100% { box-shadow: 0 3px 12px rgba(255,95,126,.40), 0 0 0 0 rgba(255,120,130,.45); transform: scale(1); }
+    50% { box-shadow: 0 3px 14px rgba(255,95,126,.55), 0 0 0 7px rgba(255,120,130,0); transform: scale(1.035); } }
+  @media (prefers-reduced-motion: reduce) { .helpbtn.newuser { animation: none; } }
+  @media (max-width: 380px) { .helpbtn.newuser { font-size: 12.5px; padding: 5px 10px 5px 9px; } .helpbtn.newuser .hbIco { font-size: 15px; margin-right: 4px; } }
 </style>
 </head>
 <body>
@@ -390,7 +402,7 @@
   <div class="topbar">
     <h1>練唱錄音<span class="by">by OZ/P</span></h1>
   </div>
-  <button id="helpBtn" type="button" class="helpbtn" aria-label="使用說明">❓ 說明</button>
+  <button id="helpBtn" type="button" class="helpbtn" aria-label="使用說明"><span class="hbIco">❓</span><span class="hbShort">說明</span><span class="hbLong" hidden>第一次使用？<br>請看說明</span></button>
 
   <canvas id="tplCv" hidden aria-label="畫面模板預覽"></canvas>
   <video id="vid" playsinline></video>
@@ -663,7 +675,7 @@
     <div id="countLine" class="count">🎤 已累計練唱 <b id="cnt">…</b> 次</div>
     <div class="credit">Made with <span class="heart">♥</span> by <b>OZ/P</b></div>
     <div class="loc">📍 Tainan, Taiwan</div>
-    <div class="ver" style="margin-top:6px;font-size:12px;opacity:.55;letter-spacing:.5px">版本 261210v7.2</div>
+    <div class="ver" style="margin-top:6px;font-size:12px;opacity:.55;letter-spacing:.5px">版本 261210v7.3</div>
   </footer>
 </main>
 <div id="mascot" class="away">
@@ -3122,7 +3134,7 @@ var HELP_PAGES = [
   { img: 'help-2', title: '有線耳機與回聲監聽', lines: ['建議戴有線耳機；藍牙耳機延遲比較大。', '到「錄音」分頁，勾選「錄音時耳機聽回聲」。', '即時回聲在部分手機和耳機上會延遲；影響唱歌就先關掉，錄完到「後製」再加。', '覺得回聲來得太晚，把「監聽延遲微調」往左；太早就往右。'] },
   { img: 'help-3', title: '音量條與爆音', lines: ['錄音時，影片下方會出現音量條。', '綠色正常、黃色快到上限、紅色就是爆音了。', '看到紅色，離麥克風遠一點或小聲一點。', '錄音一律關閉降噪和自動增益，保留乾淨原聲。'] },
   { img: 'help-4', title: '回聲風格與快慢', lines: ['風格在「錄音」分頁的下拉選單選：KTV、溫暖、錄音室、空靈…', '到「後製」→「🎤 回聲細調」，用「回聲量」「長度」「快慢」三條滑桿微調。', '數字越小回聲跟得越緊，越大越拉開。', '錄完在「後製」分頁邊聽邊調，成品一定會加上回聲。'] },
-  { img: 'help-5', title: '開始錄音與音準線', lines: ['按「● 開始錄音」，MV 會從頭播放，跟著唱就好。', '影片下方是 KTV 音準線：色條是導唱的音高，線是你的聲音。', '線對上色條就會得分，右上角即時顯示音準。', '唱完或按「■ 停止」就會結束。'] },
+  { img: 'help-5', title: '開始錄音與音準線', lines: ['按「● 開始錄音」，MV 會從頭播放，跟著唱就好。', '影片下方是 KTV 音準線：色條是導唱的音高，線是你的聲音。', '線對上色條就會得分，右上角即時顯示音準。', '錄音中可以按「⏸ 暫停」（例如間奏喝水），按「▶ 繼續」就接著錄，不用從頭。提早按「■ 停止」，成品也只到你停止的地方。'] },
   { img: 'help-6', title: '音準判定與分數', lines: ['到「錄音」分頁的「🎯 音準」選判定方式（寬鬆／標準／嚴格），和分數顯示：等級 SSS+～A-（預設）或百分比。', '音準線會自動平滑；差不多唱準就會吸到色條上變成金色。每首歌都會記住最高分。', '破紀錄時會跳出「🔥 新紀錄！」。', '載入導唱才會有目標音條和分數。'] },
   { img: 'help-7', title: '爆音修復', lines: ['錄完後在「後製」分頁，會顯示偵測到幾處爆音、在哪個時間。', '勾選「🩹 爆音修復」，試聽和下載都會套用。', '原始錄音不會被改動，隨時可以關掉。', '「後製」→「🎛️ 修音」可以修飾唇齒音、呼吸聲、低頻雜音，選「自然」最保險；按預設會自動重新平衡音量。'] },
   { img: 'help-8', title: '畫面模板與照片', lines: ['到「模板」分頁，選唱盤、風景、簡約播放器或拍立得。', '按「上傳我的照片」，用自己的照片當唱片中央或背景；也可以選內建背景。', '可以再選一個歌詞檔（.lrc、.srt、.ass），畫面就會顯示歌詞。', '點畫面可以播放／暫停；下載影片時會套用這個畫面。'] },
@@ -3177,7 +3189,7 @@ function helpOpen(i) {
   helpBuild(); $('help').hidden = false; document.body.style.overflow = 'hidden'; helpGo(i || 0);
   try { localStorage.setItem(HELP_KEY, '1'); } catch (e) {}
 }
-function helpClose() { $('help').hidden = true; document.body.style.overflow = ''; }
+function helpClose() { $('help').hidden = true; document.body.style.overflow = ''; helpMarkClosed(); }
 $('helpBtn').addEventListener('click', () => helpOpen(0));
 $('helpAgain').addEventListener('click', () => helpOpen(0));
 $('helpClose').addEventListener('click', helpClose);
@@ -3207,7 +3219,7 @@ document.addEventListener('keydown', (e) => { if ($('help').hidden) return; if (
   showTab(['song', 'rec', 'post', 'tpl'].indexOf(m) >= 0 ? m : 'song');
   tplInit();
   let seen = null; try { seen = localStorage.getItem(HELP_KEY); } catch (e) {}
-  if (!seen) setTimeout(() => helpOpen(0), 600);
+  if (!seen) { try { localStorage.setItem(HELP_CLOSED_KEY, 'pending'); } catch (e) {} helpBtnSync(); setTimeout(() => helpOpen(0), 600); }
 })();
 
 /* ================= v6.7：等級顯示 ================= */
@@ -3481,6 +3493,10 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && sav
 
 /* ================= v6.8：改版歷程（新版本只要在最前面加一筆） ================= */
 var CHANGELOG = [   // 新 → 舊；tag：新增 / 優化 / 修正 / 調整
+  { v: 'v7.3', date: '2026/12/10', head: '第一次使用的說明按鈕更明顯、說明圖片更新', items: [
+    ['新增', '還沒看過使用說明時，右上角的按鈕會變成醒目的「❓ 第一次使用？請看說明」，輕輕發光；看過說明並關閉後，就會變回原本的「❓ 說明」。'],
+    ['優化', '使用說明的截圖全部換成新版畫面（四個分頁、色塊選檔按鈕、暫停按鈕、錄音提醒）。'],
+    ['新增', '使用說明加入「暫停」：錄音中可以按 ⏸ 暫停（例如間奏喝水），按 ▶ 繼續就接著錄；提早按停止，成品也只到你停止的地方。'] ] },
   { v: 'v7.2', date: '2026/12/10', head: '提醒更清楚、選檔按鈕更醒目、錄音可暫停、提早停止會裁短成品', items: [
     ['新增', '錄音中可以按「⏸ 暫停」（例如間奏喝水），再按「▶ 繼續」接著錄；伴奏、導唱、音準線和計時都會一起暫停，成品跟伴奏一樣對齊，暫停的時間不會被錄進去。'],
     ['修正', '錄到一半按停止，下載的翻唱影片現在也會只到你停止的位置（再多留約 1 秒讓回聲唱完），不會再跑完整首歌。'],
@@ -3718,6 +3734,23 @@ async function resumeRec() {
 }
 $('pauseBtn').addEventListener('click', () => { if (recPaused) resumeRec(); else pauseRec(); });
 
+/* ================= v7.3：第一次使用的說明按鈕 =================
+   長按鈕「第一次使用？請看說明」一直顯示，直到使用者「關閉」過說明（自動彈出的說明不算，要關掉才算）。
+   舊使用者：載入時就已經有「看過說明」旗標，而且不是這次才第一次來 → 直接用短按鈕。 */
+var HELP_CLOSED_KEY = 'ozp-karaoke-help-closed-v1';
+function helpBtnSync() {
+  let closed = null; try { closed = localStorage.getItem(HELP_CLOSED_KEY); } catch (e) {}
+  const b = $('helpBtn'), nu = closed !== '1';
+  b.classList.toggle('newuser', nu);
+  b.querySelector('.hbLong').hidden = !nu;
+}
+function helpMarkClosed() { try { localStorage.setItem(HELP_CLOSED_KEY, '1'); } catch (e) {} helpBtnSync(); }
+(function () {
+  let seen = null, closed = null;
+  try { seen = localStorage.getItem(HELP_KEY); closed = localStorage.getItem(HELP_CLOSED_KEY); } catch (e) {}
+  if (seen && !closed) { try { localStorage.setItem(HELP_CLOSED_KEY, '1'); } catch (e) {} }   // 在 v7.3 以前就看過說明的舊使用者
+  helpBtnSync();
+})();
 </script>
 </body>
 </html>

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>練唱錄音 · by OZ/P</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%8E%A4%3C/text%3E%3C/svg%3E">
-<!-- version: v7.4 (261210v7.4) -->
+<!-- version: v7.4 (2612-v7.4) -->
 <style>
   :root { color-scheme: light; --ink: #2b2d42; --muted: #667085; --accent: #7c6cf0; }
   * { box-sizing: border-box; }
@@ -699,7 +699,7 @@
     <div id="countLine" class="count">🎤 已累計練唱 <b id="cnt">…</b> 次</div>
     <div class="credit">Made with <span class="heart">♥</span> by <b>OZ/P</b></div>
     <div class="loc">📍 Tainan, Taiwan</div>
-    <div class="ver" style="margin-top:6px;font-size:12px;opacity:.55;letter-spacing:.5px">版本 261210v7.4</div>
+    <div class="ver" style="margin-top:6px;font-size:12px;opacity:.55;letter-spacing:.5px">版本 2612-v7.4</div>
   </footer>
 </main>
 <div id="mascot" class="away">
@@ -1759,7 +1759,7 @@ $('dlVid').addEventListener('click', async () => {
   $('dlVid').textContent = '製作中…'; $('dlVidLink').hidden = true;
   let lock = null; try { if (navigator.wakeLock) lock = await navigator.wakeLock.request('screen'); } catch (e) {}
   vxProgress(0);
-  let res = null;
+  let res = null, name = '';
   if (tplExportOn()) {
     try {
       if (window.__forceTplRealtime) throw new Error('forced');
@@ -1784,12 +1784,11 @@ $('dlVid').addEventListener('click', async () => {
   if (res) {
     if (vidUrl) URL.revokeObjectURL(vidUrl);
     vidUrl = URL.createObjectURL(res.blob);
-    const name = coverName(res.ext);
+    name = coverName(res.ext);
     const l = $('dlVidLink'); l.href = vidUrl; l.download = name; l.hidden = false;
-    const savedV = await saveBlob(res.blob, name, '翻唱影片');
     window.__lastExport = { name, size: res.blob.size, mode: res.mode, vcodec: res.vcodec, acodec: res.acodec, w: res.w, h: res.h, dur: res.dur, tpl: res.mode && res.mode.indexOf('tpl') === 0 ? TPL.id : 'default' };
-    $('vxText').textContent = '影片完成（' + (res.blob.size / 1048576).toFixed(1) + ' MB）' + (savedV ? '，已開始下載：' : '，尚未下載。要下載時，按下方「影片沒有自動下載的話，點這裡」：') + name;
-    setStatus(savedV ? '翻唱影片做好了，已開始下載。' : '翻唱影片做好了，已取消下載。');
+    $('vxText').textContent = '影片完成（' + (res.blob.size / 1048576).toFixed(1) + ' MB），請在確認視窗確認檔名後下載：' + name;
+    setStatus('翻唱影片做好了，請確認檔名後下載。');
   } else {
     $('vxProg').hidden = false; $('vxText').textContent = '影片製作失敗，可以先下載 WAV 混音。';
     setStatus('影片製作失敗，請再試一次，或改下載 WAV 混音。', 'rec');
@@ -1798,6 +1797,7 @@ $('dlVid').addEventListener('click', async () => {
   exporting = false;
   $('dlVid').textContent = dlVidLabel();
   ['dlVid', 'dlMix', 'pick'].forEach((id) => $(id).disabled = false); refreshRecBtn();
+  if (res) await saveBlob(res.blob, name, '翻唱影片');   // v7.4：製作完成後才問要不要下載（確認視窗）
 });
 refreshExportUi();
 
@@ -3618,17 +3618,18 @@ var CHANGELOG = [   // 新 → 舊；tag：新增 / 優化 / 修正 / 調整
     ['新增', '下載混音（WAV）或只下載人聲。'] ] }
 ];
 var HIST_CLS = { '新增': 'hc-add', '優化': 'hc-opt', '修正': 'hc-fix', '調整': 'hc-adj' };
+function histYM(d) { return String(d || '').split('/').slice(0, 2).join('/'); }   // v7.4：改版歷程只顯示年/月
 function histBuild() {
   const list = $('histList'); if (!list || list.children.length) return;
   const n = CHANGELOG.length, since = CHANGELOG[n - 1].date;
   $('histSum').textContent = CHANGELOG[0].v;
-  $('histStats').replaceChildren(document.createTextNode(since + ' 起'));
+  $('histStats').replaceChildren(document.createTextNode(histYM(since) + ' 起'));
   CHANGELOG.forEach((e, i) => {
     const li = document.createElement('li'); li.className = 'histItem' + (i === 0 ? ' latest' : ''); li.dataset.v = e.v;
     const card = document.createElement('div'); card.className = 'histCard';
     const b = document.createElement('button'); b.type = 'button'; b.className = 'histBtn'; b.setAttribute('aria-expanded', i === 0 ? 'true' : 'false');
     const ver = document.createElement('span'); ver.className = 'histVer'; ver.textContent = e.v;
-    const dt = document.createElement('span'); dt.className = 'histDate'; dt.textContent = e.date;
+    const dt = document.createElement('span'); dt.className = 'histDate'; dt.textContent = histYM(e.date);
     const hd = document.createElement('span'); hd.className = 'histHd'; hd.textContent = e.head;
     const ar = document.createElement('span'); ar.className = 'histArrow'; ar.setAttribute('aria-hidden', 'true'); ar.textContent = '▾';
     b.append(ver, dt); if (i === 0) { const now = document.createElement('span'); now.className = 'histNow'; now.textContent = '最新'; b.append(now); }

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>練唱錄音 · by OZ/P</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%8E%A4%3C/text%3E%3C/svg%3E">
-<!-- version: v7.3 (261210v7.3) -->
+<!-- version: v7.4 (261210v7.4) -->
 <style>
   :root { color-scheme: light; --ink: #2b2d42; --muted: #667085; --accent: #7c6cf0; }
   * { box-sizing: border-box; }
@@ -394,6 +394,30 @@
     50% { box-shadow: 0 3px 14px rgba(255,95,126,.55), 0 0 0 7px rgba(255,120,130,0); transform: scale(1.035); } }
   @media (prefers-reduced-motion: reduce) { .helpbtn.newuser { animation: none; } }
   @media (max-width: 380px) { .helpbtn.newuser { font-size: 12.5px; padding: 5px 10px 5px 9px; } .helpbtn.newuser .hbIco { font-size: 15px; margin-right: 4px; } }
+
+  /* ===== v7.4：下載前確認 ===== */
+  #dlSheet { position: fixed; inset: 0; z-index: 120; display: flex; align-items: flex-end; justify-content: center; background: rgba(40,40,80,.38); padding: 0; }
+  #dlSheet[hidden] { display: none; }
+  #dlSheet .dlCard2 { width: 100%; max-width: 480px; box-sizing: border-box; background: linear-gradient(170deg, #f4f8ff 0%, #f6f0ff 100%); border-radius: 22px 22px 0 0;
+    padding: 14px 16px calc(14px + env(safe-area-inset-bottom)); box-shadow: 0 -6px 30px rgba(60,60,120,.25); max-height: 100dvh; overflow-y: auto; }
+  #dlSheet .dlHead { display: flex; align-items: center; margin-bottom: 8px; }
+  #dlSheet .dlHead b { flex: 1; font-size: 18px; }
+  #dlSheet .dlHead button { margin: 0; width: 38px; height: 38px; padding: 0; border-radius: 50%; background: #fff; font-size: 17px; box-shadow: 0 1px 6px rgba(80,90,150,.2); }
+  #dlSheet label.dlLab { display: block; font-size: 13px; color: #5b5f7a; margin: 4px 0 4px; }
+  #dlSheet .dlNameRow { display: flex; align-items: center; gap: 6px; background: #fff; border: 2px solid #cfc6fb; border-radius: 14px; padding: 4px 10px 4px 4px; }
+  #dlSheet .dlNameRow:focus-within { border-color: #8d7bff; }
+  #dlSheet #dlName { flex: 1; min-width: 0; border: 0; outline: 0; font-size: 17px; padding: 10px 8px; background: transparent; font-family: inherit; color: var(--ink); }
+  #dlSheet #dlExt { flex: 0 0 auto; font-weight: 700; color: #5a4fd6; background: #ece8ff; border-radius: 10px; padding: 5px 9px; font-size: 15px; }
+  #dlSheet .dlInfo { margin: 10px 0 0; font-size: 14px; color: #3d4060; line-height: 1.5; }
+  #dlSheet .dlWhere { margin: 8px 0 0; padding: 9px 12px; border-radius: 12px; background: #fff6dc; color: #6b4f00; font-size: 13.5px; line-height: 1.5; }
+  #dlSheet .dlBtns { display: flex; gap: 10px; margin-top: 12px; }
+  #dlSheet .dlBtns button { flex: 1; margin: 0; padding: 13px 10px; font-size: 16px; font-weight: 700; border-radius: 14px; }
+  #dlSheet #dlCancel { background: #e9eaf3; color: #44486a; }
+  #dlSheet #dlOk { background: #ef4d5a; color: #fff; box-shadow: 0 3px 10px rgba(239,77,90,.3); }
+  #dlSheet #dlPickLoc { display: block; width: 100%; margin: 10px 0 0; padding: 11px; border-radius: 14px; background: #e3f4ea; color: #17603c; font-weight: 700; font-size: 15px; }
+  #dlSheet #dlPickLoc[hidden] { display: none; }
+  @media (min-width: 600px) { #dlSheet { align-items: center; } #dlSheet .dlCard2 { border-radius: 22px; } }
+  @media (max-height: 560px) { #dlSheet .dlCard2 { padding-top: 8px; } #dlSheet .dlInfo { margin-top: 6px; } }
 </style>
 </head>
 <body>
@@ -675,7 +699,7 @@
     <div id="countLine" class="count">🎤 已累計練唱 <b id="cnt">…</b> 次</div>
     <div class="credit">Made with <span class="heart">♥</span> by <b>OZ/P</b></div>
     <div class="loc">📍 Tainan, Taiwan</div>
-    <div class="ver" style="margin-top:6px;font-size:12px;opacity:.55;letter-spacing:.5px">版本 261210v7.3</div>
+    <div class="ver" style="margin-top:6px;font-size:12px;opacity:.55;letter-spacing:.5px">版本 261210v7.4</div>
   </footer>
 </main>
 <div id="mascot" class="away">
@@ -720,6 +744,18 @@
   <div class="hnav"><button id="helpPrev" type="button">上一頁</button><button id="helpNext" type="button" class="primary">下一頁</button></div>
 </div>
 
+
+<div id="dlSheet" hidden role="dialog" aria-modal="true" aria-labelledby="dlSheetTitle">
+  <div class="dlCard2">
+    <div class="dlHead"><b id="dlSheetTitle">💾 確認儲存</b><button type="button" id="dlSheetX" aria-label="取消">✕</button></div>
+    <label class="dlLab" for="dlName">檔名（可以修改）</label>
+    <div class="dlNameRow"><input id="dlName" type="text" autocomplete="off" spellcheck="false" maxlength="120"><span id="dlExt">.wav</span></div>
+    <div class="dlInfo" id="dlInfo"></div>
+    <div class="dlWhere" id="dlWhere"></div>
+    <button type="button" id="dlPickLoc" hidden>📁 選擇位置…</button>
+    <div class="dlBtns"><button type="button" id="dlCancel">取消</button><button type="button" id="dlOk">確認下載</button></div>
+  </div>
+</div>
 <script id="psSrc" type="text/plain">
 function __ps(chs, sr, semis, onProg) {
   var r = Math.pow(2, semis / 12);           // 時間拉長倍率 = 音高倍率
@@ -1309,9 +1345,7 @@ $('dlVoxEcho').addEventListener('click', async (ev) => {
   const l = $('dlVoxEcho'), old = l.textContent; l.textContent = '處理中…';
   try {
     const wav = await renderVocalEcho();
-    const url = URL.createObjectURL(wav);
-    const a = document.createElement('a'); a.href = url; a.download = '人聲含回聲_' + stamp() + '.wav'; document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    await saveBlob(wav, '人聲含回聲_' + stamp() + '.wav', '人聲（含回聲）');
   } catch (err) { setStatus('處理失敗，請再試一次。', 'rec'); }
   l.textContent = old;
 });
@@ -1494,8 +1528,8 @@ $('dlMix').addEventListener('click', async () => {
     mixUrl = URL.createObjectURL(wav);
     const name = '練唱_' + stamp() + (activeKey ? '_' + (activeKey > 0 ? '升' : '降') + Math.abs(activeKey) : '') + '.wav';
     const l = $('dlMixLink'); l.href = mixUrl; l.download = name; l.hidden = false;
-    const a = document.createElement('a'); a.href = mixUrl; a.download = name; document.body.appendChild(a); a.click(); a.remove();
-    setStatus('混音完成，已開始下載。');
+    const saved = await saveBlob(wav, name, '混音');
+    setStatus(saved ? '混音完成，已開始下載。' : '混音完成。要下載時，按下方「WAV 沒有自動下載的話，點這裡」。');
   } catch (err) {
     setStatus('混音失敗，請再試一次。', 'rec');
   }
@@ -1752,10 +1786,10 @@ $('dlVid').addEventListener('click', async () => {
     vidUrl = URL.createObjectURL(res.blob);
     const name = coverName(res.ext);
     const l = $('dlVidLink'); l.href = vidUrl; l.download = name; l.hidden = false;
-    const a = document.createElement('a'); a.href = vidUrl; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    const savedV = await saveBlob(res.blob, name, '翻唱影片');
     window.__lastExport = { name, size: res.blob.size, mode: res.mode, vcodec: res.vcodec, acodec: res.acodec, w: res.w, h: res.h, dur: res.dur, tpl: res.mode && res.mode.indexOf('tpl') === 0 ? TPL.id : 'default' };
-    $('vxText').textContent = '影片完成（' + (res.blob.size / 1048576).toFixed(1) + ' MB），已開始下載：' + name;
-    setStatus('翻唱影片做好了，已開始下載。');
+    $('vxText').textContent = '影片完成（' + (res.blob.size / 1048576).toFixed(1) + ' MB）' + (savedV ? '，已開始下載：' : '，尚未下載。要下載時，按下方「影片沒有自動下載的話，點這裡」：') + name;
+    setStatus(savedV ? '翻唱影片做好了，已開始下載。' : '翻唱影片做好了，已取消下載。');
   } else {
     $('vxProg').hidden = false; $('vxText').textContent = '影片製作失敗，可以先下載 WAV 混音。';
     setStatus('影片製作失敗，請再試一次，或改下載 WAV 混音。', 'rec');
@@ -3493,6 +3527,9 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && sav
 
 /* ================= v6.8：改版歷程（新版本只要在最前面加一筆） ================= */
 var CHANGELOG = [   // 新 → 舊；tag：新增 / 優化 / 修正 / 調整
+  { v: 'v7.4', date: '2026/12/10', head: '下載前先確認檔名與儲存位置', items: [
+    ['新增', '按任何下載（翻唱影片、混音 WAV、人聲、人聲含回聲）都會先跳出確認視窗：可以改檔名（副檔名固定）、看檔案類型和大小、知道會存到哪裡。'],
+    ['新增', '電腦版 Chrome／Edge 可以按「選擇位置…」自己挑要存的資料夾；手機則會存到「下載（Download）」資料夾。'] ] },
   { v: 'v7.3', date: '2026/12/10', head: '第一次使用的說明按鈕更明顯、說明圖片更新', items: [
     ['新增', '還沒看過使用說明時，右上角的按鈕會變成醒目的「❓ 第一次使用？請看說明」，輕輕發光；看過說明並關閉後，就會變回原本的「❓ 說明」。'],
     ['優化', '使用說明的截圖全部換成新版畫面（四個分頁、色塊選檔按鈕、暫停按鈕、錄音提醒）。'],
@@ -3751,6 +3788,84 @@ function helpMarkClosed() { try { localStorage.setItem(HELP_CLOSED_KEY, '1'); } 
   if (seen && !closed) { try { localStorage.setItem(HELP_CLOSED_KEY, '1'); } catch (e) {} }   // 在 v7.3 以前就看過說明的舊使用者
   helpBtnSync();
 })();
+/* ================= v7.4：下載前確認檔名與位置 ================= */
+var DL_TYPES = { wav: 'WAV 音檔', mp4: 'MP4 影片', webm: 'WebM 影片', m4a: 'M4A 音檔', mp3: 'MP3 音檔' };
+function dlSplitName(name) {
+  const m = /\.([A-Za-z0-9]{2,5})$/.exec(name || '');
+  return m ? { base: name.slice(0, m.index), ext: '.' + m[1] } : { base: name || '練唱', ext: '' };
+}
+function dlCleanBase(b) { return String(b || '').replace(/[\\/:*?"<>|\u0000-\u001f]/g, '').replace(/\s+/g, ' ').replace(/^[.\s]+|[.\s]+$/g, '').slice(0, 120); }
+function dlFmtSize(n) { if (!n && n !== 0) return ''; return n >= 1048576 ? '約 ' + (n / 1048576).toFixed(1) + ' MB' : '約 ' + Math.max(1, Math.round(n / 1024)) + ' KB'; }
+function dlIsMobile() { return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent)); }
+var dlAskState = null;
+// 回傳 Promise<{ok, name}>；name = 使用者確認的完整檔名（含副檔名）
+function confirmDownload(o) {   // o: {name, size, label}
+  return new Promise((resolve) => {
+    const sh = $('dlSheet'), sp = dlSplitName(o.name);
+    $('dlExt').textContent = sp.ext; $('dlName').value = sp.base;
+    const e0 = sp.ext.slice(1).toLowerCase();
+    const t = (e0 === 'webm' && /人聲/.test(o.label || '') && !/影片/.test(o.label || '')) ? 'WebM 音檔' : (DL_TYPES[e0] || (e0 ? e0.toUpperCase() + ' 檔案' : '檔案'));
+    $('dlInfo').textContent = (o.label ? o.label + '　·　' : '') + '檔案類型：' + t + (o.size ? '　·　大小：' + dlFmtSize(o.size) : '');
+    const picker = typeof window.showSaveFilePicker === 'function' && !dlIsMobile();
+    $('dlWhere').textContent = picker ? '會存到瀏覽器預設的下載位置；也可以按下面的「選擇位置…」自己挑資料夾。'
+      : '會存到' + (dlIsMobile() ? '手機' : '電腦') + '的「下載（Download）」資料夾' + (dlIsMobile() ? '；Chrome 可能會再問一次。' : '。');
+    $('dlPickLoc').hidden = !picker;
+    dlAskState = { resolve, ext: sp.ext, picker };
+    sh.hidden = false; document.body.style.overflow = 'hidden';
+    setTimeout(() => { try { $('dlName').focus({ preventScroll: true }); $('dlName').select(); } catch (e) {} }, 60);
+  });
+}
+function dlAskDone(ok, name) {
+  const st = dlAskState; if (!st) return; dlAskState = null;
+  $('dlSheet').hidden = true; if ($('help').hidden && (!$('setSheet') || $('setSheet').hidden)) document.body.style.overflow = '';
+  st.resolve({ ok, name });
+}
+function dlAskName() { const st = dlAskState; return dlCleanBase($('dlName').value) ? dlCleanBase($('dlName').value) + st.ext : '練唱' + st.ext; }
+$('dlOk').addEventListener('click', () => dlAskDone(true, dlAskName()));
+$('dlCancel').addEventListener('click', () => dlAskDone(false));
+$('dlSheetX').addEventListener('click', () => dlAskDone(false));
+$('dlSheet').addEventListener('click', (e) => { if (e.target === $('dlSheet')) dlAskDone(false); });
+$('dlName').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); dlAskDone(true, dlAskName()); } });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && dlAskState) { e.stopPropagation(); dlAskDone(false); } }, true);
+$('dlPickLoc').addEventListener('click', async () => {
+  const st = dlAskState; if (!st) return;
+  const name = dlAskName();
+  try {
+    const h = await window.showSaveFilePicker({ suggestedName: name });
+    dlAskState = null; $('dlSheet').hidden = true; document.body.style.overflow = '';
+    st.resolve({ ok: true, name, handle: h });
+  } catch (e) { /* 取消或失敗：留在確認視窗 */ }
+});
+// 儲存一個 blob：確認 → 下載（或寫入使用者選的位置）
+async function saveBlob(blob, name, label) {
+  const r = await confirmDownload({ name, size: blob.size, label });
+  if (!r.ok) return false;
+  if (r.handle) {
+    try { const w = await r.handle.createWritable(); await w.write(blob); await w.close(); return true; }
+    catch (e) { /* 寫入失敗就改用一般下載 */ }
+  }
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = r.name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+  return true;
+}
+// 直接點連結下載的（人聲、備援連結）：先攔下來確認
+['dlVox', 'dlVidLink', 'dlMixLink'].forEach((id) => {
+  const el = $(id); if (!el) return;
+  el.addEventListener('click', async (ev) => {
+    if (el.dataset.dlGo === '1') { el.dataset.dlGo = ''; return; }
+    ev.preventDefault();
+    const href = el.href, name = el.getAttribute('download') || '練唱';
+    let size = 0; try { size = (await fetch(href).then((x) => x.blob())).size; } catch (e) {}
+    const r = await confirmDownload({ name, size, label: el.textContent.trim() });
+    if (!r.ok) return;
+    if (r.handle) {
+      try { const b = await fetch(href).then((x) => x.blob()); const w = await r.handle.createWritable(); await w.write(b); await w.close(); return; } catch (e) {}
+    }
+    const a = document.createElement('a'); a.href = href; a.download = r.name; document.body.appendChild(a); a.click(); a.remove();
+  });
+});
+
 </script>
 </body>
 </html>

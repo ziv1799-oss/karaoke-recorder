@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>練唱錄音 · by OZ/P</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%8E%A4%3C/text%3E%3C/svg%3E">
-<!-- version: v7.4 (2612-v7.4) -->
+<!-- version: v7.5 (2612-v7.5) -->
 <style>
   :root { color-scheme: light; --ink: #2b2d42; --muted: #667085; --accent: #7c6cf0; }
   * { box-sizing: border-box; }
@@ -224,9 +224,16 @@
   #polChips button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 2px 7px; font-size: 13px; }
   #polChips button::before { content: attr(data-i); display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 12px; font-size: 21px; background: linear-gradient(135deg, #fff, #e7e2ff); }
   #polChips button.sel { background: #7c6cf0; }
-  .fxrow { display: grid; grid-template-columns: 1fr 110px 48px; align-items: center; gap: 6px; margin: 8px 0; font-size: 14px; }
-  .fxrow label { color: var(--ink); }
+  .fxrow { display: grid; grid-template-columns: 1fr 54px; align-items: center; gap: 0 6px; margin: 6px 0 8px; font-size: 14px; }
+  .fxrow label { color: var(--ink); grid-column: 1; grid-row: 1; }
+  .fxrow .srow { grid-column: 1 / -1; grid-row: 2; margin: 0; gap: 6px; }
+  .fxrow b.val { grid-column: 2; grid-row: 1; }
+  .fxrow button.step { width: 40px; height: 40px; font-size: 22px; }
   .fxrow input[type=range] { margin: 0; }
+  button.nrBtn { width: 100%; min-height: 44px; margin: 4px 0; padding: 8px 12px; border-radius: 12px; background: #f1eefe; color: #4b3fc0; font-size: 15px; font-weight: 600; box-shadow: inset 0 0 0 1.5px #d9d3fb; }
+  button.nrBtn.main { background: #7c6cf0; color: #fff; font-size: 17px; box-shadow: 0 3px 10px rgba(124,108,240,.3); }
+  button.nrBtn:disabled { opacity: .55; }
+  .nrCount { font-size: 42px; font-weight: 800; color: #5a4fd6; text-align: center; padding: 6px 0; }
   .fxrow b.val { font-size: 13px; text-align: center; padding: 1px 4px; border-radius: 999px; background: #f1eefe; color: #4b3fc0; font-variant-numeric: tabular-nums; }
   .fxrow.off input[type=range], .fxrow.off b.val { opacity: .4; }
   .abal { margin: 10px 0 2px; padding: 8px 10px; border-radius: 12px; background: #f6f5ff; }
@@ -518,6 +525,15 @@
       <p class="muted">🎚️ 錄音時，影片下方會出現音量條：綠色正常、黃色接近上限、紅色表示爆音，離麥克風遠一點或小聲一點就好。錄音一律關閉降噪和自動增益，保留最乾淨的原聲。</p>
       <button type="button" class="tipsLink" id="tipsLink">💡 錄音小技巧懶人包：先專心唱，錄完再調 ›</button>
     </div>
+    <div class="card" id="nrCard2">
+      <h2>🔇 背景噪音（選用，消風扇／冷氣聲更準）</h2>
+      <p class="muted">先錄 5 秒「只有環境音」的聲音，後製的降噪就能照著這個樣本精準消除。</p>
+      <button type="button" id="nrRecBtn" class="nrBtn main">🔇 錄 5 秒環境音</button>
+      <div id="nrCountBox" class="nrCount" hidden aria-live="polite">🤫 <span id="nrCount">5</span></div>
+      <p class="hint">這 5 秒請不要出聲，讓風扇、冷氣聲被錄進去。</p>
+      <p class="muted" id="nrRecStat" aria-live="polite"></p>
+      <button type="button" id="nrClear" class="nrBtn" hidden>清除環境音樣本</button>
+    </div>
     <div class="card">
       <h2>🎯 音準</h2>
       <label class="muted"><input type="checkbox" id="pshow" checked> 顯示音準動態（影片下方的 KTV 音準線；有導唱時會出現目標音條和分數）</label>
@@ -601,6 +617,15 @@
       <div class="fxrow"><label><input type="checkbox" id="fxon_wm"> 溫暖厚度</label><input id="fx_wm" type="range" min="0" max="100" value="0"><b id="fx_wmV" class="val"></b></div>
       <p class="hint">建議先用「自然」。效果開太重，聲音會變得不自然。錄音時耳機裡的回聲不受影響。</p>
 
+      </div>
+    </details>
+    <details class="sec" id="nrCard">
+      <summary><span class="secT">🔇 去除背景噪音</span><span class="secTag" id="nrTag"></span></summary>
+      <div class="secBody">
+      <p class="hint">專門消除風扇、冷氣這類一直在的聲音；人聲不會被動到。開得越大消得越乾淨，太大聲音可能會變悶。</p>
+      <div class="fxrow"><label><input type="checkbox" id="fxon_nr"> 去除背景噪音</label><input id="fx_nr" type="range" min="0" max="100" value="50"><b id="fx_nrV" class="val"></b></div>
+      <p class="muted" id="nrStat" aria-live="polite"></p>
+      <button type="button" id="nrGoRec" class="nrBtn">🔇 去「錄音」分頁錄 5 秒環境音</button>
       </div>
     </details>
     <details class="sec" id="echoCard">
@@ -699,7 +724,7 @@
     <div id="countLine" class="count">🎤 已累計練唱 <b id="cnt">…</b> 次</div>
     <div class="credit">Made with <span class="heart">♥</span> by <b>OZ/P</b></div>
     <div class="loc">📍 Tainan, Taiwan</div>
-    <div class="ver" style="margin-top:6px;font-size:12px;opacity:.55;letter-spacing:.5px">版本 2612-v7.4</div>
+    <div class="ver" style="margin-top:6px;font-size:12px;opacity:.55;letter-spacing:.5px">版本 2612-v7.5</div>
   </footer>
 </main>
 <div id="mascot" class="away">
@@ -1052,6 +1077,7 @@ $('pick').addEventListener('change', async (e) => {
 });
 
 $('rec').addEventListener('click', async () => {
+  if (nrRecBusy) return;      // 正在錄環境音
   try {
     const ec = $('ec').checked, mon = $('emon').checked && !ec;
     // 錄音一律關掉降噪和自動增益；開監聽（有線耳機）時再多要求最低延遲，不會改變錄音內容
@@ -1304,7 +1330,7 @@ $('echoToggle').addEventListener('click', () => {
 });
 ['eamt', 'elen', 'edly'].forEach((id) => $(id).addEventListener('input', () => { if (!echo.on) echo.on = true; echoChanged(); }));
 $('mtrim').addEventListener('input', echoChanged);
-$('eamt').dataset.nudge = 5; $('elen').dataset.nudge = 5; $('edly').dataset.nudge = 10; $('mtrim').dataset.nudge = 5;
+$('eamt').dataset.nudge = 1; $('elen').dataset.nudge = 1; $('edly').dataset.nudge = 10; $('mtrim').dataset.nudge = 5;
 function placeEcho() {}      // v7.0：回聲只有一組控制（後製分頁），錄音分頁用下拉選單選風格
 function emonUi() {
   const ec = $('ec').checked, on = $('emon').checked && !ec;
@@ -1539,20 +1565,24 @@ $('dlMix').addEventListener('click', async () => {
 /* ---------------- 滑桿微調按鈕（按一下動一格，按住連續調） ---------------- */
 function holdRepeat(btn, fn, every) {
   let t1 = null, t2 = null;
-  const stop = () => { clearTimeout(t1); clearInterval(t2); t1 = t2 = null; btn.classList.remove('held'); };
+  const stop = () => { clearTimeout(t1); clearTimeout(t2); t1 = t2 = null; btn.classList.remove('held'); };
   btn.addEventListener('pointerdown', (e) => {
     if (btn.disabled || (e.pointerType === 'mouse' && e.button !== 0)) return;
     e.preventDefault(); stop(); btn.classList.add('held');
     try { btn.setPointerCapture(e.pointerId); } catch (err) {}
-    if (fn() === false) return;
-    t1 = setTimeout(() => { t2 = setInterval(() => { if (fn() === false) stop(); }, every || 80); }, 400);
+    if (fn(0) === false) return;
+    t1 = setTimeout(() => {      // 按住：先慢慢連續，越按越快
+      let n = 0; const base = every || 80;
+      const tick = () => { n++; if (fn(n) === false) { stop(); return; } t2 = setTimeout(tick, base * (n < 6 ? 1 : n < 16 ? 0.6 : 0.35)); };
+      tick();
+    }, 400);
   });
   ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((ev) => btn.addEventListener(ev, stop));
   btn.addEventListener('click', (e) => { if (e.detail === 0) fn(); });   // 鍵盤操作
   btn.addEventListener('contextmenu', (e) => e.preventDefault());       // 長按不跳選單
 }
-function nudge(inp, dir) {
-  const st = +inp.dataset.nudge || +inp.step || 1;
+function nudge(inp, dir, n) {
+  const st = (+inp.dataset.nudge || +inp.step || 1) * (n > 50 ? 5 : n > 25 ? 2 : 1);   // 按住很久才加大步伐
   const v = clamp(+inp.value + dir * st, +inp.min, +inp.max);
   if (v === +inp.value) return false;
   inp.value = v;
@@ -1565,11 +1595,12 @@ function makeStepper(id, name) {
   row.className = 'srow';
   inp.parentNode.insertBefore(row, inp);
   const mk = (txt, dir) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'step'; b.id = id + (dir < 0 ? 'Dn' : 'Up');
-    b.textContent = txt; b.setAttribute('aria-label', name + (dir < 0 ? '減少' : '增加')); holdRepeat(b, () => nudge(inp, dir)); return b; };
+    b.textContent = txt; b.setAttribute('aria-label', name + (dir < 0 ? '減少' : '增加')); holdRepeat(b, (n) => nudge(inp, dir, n)); return b; };
   row.append(mk('－', -1), inp, mk('＋', 1));
 }
-$('acc').dataset.nudge = 1; $('vox').dataset.nudge = 1; $('gvol').dataset.nudge = 1; $('mvol').dataset.nudge = 5; $('off').dataset.nudge = 5;
+$('acc').dataset.nudge = 1; $('vox').dataset.nudge = 1; $('gvol').dataset.nudge = 1; $('mvol').dataset.nudge = 1; $('off').dataset.nudge = 5;
 makeStepper('gvol', '導唱音量'); makeStepper('mvol', '回聲監聽音量'); makeStepper('acc', '伴奏音量'); makeStepper('vox', '人聲音量'); makeStepper('off', '對齊'); makeStepper('eamt', '回聲量'); makeStepper('elen', '回聲長度'); makeStepper('edly', '回聲快慢'); makeStepper('mtrim', '監聽延遲微調');
+[['de', '唇齒音'], ['br', '呼吸聲'], ['lc', '去低頻雜音'], ['cp', '音量平均'], ['bt', '人聲亮度'], ['wm', '溫暖厚度'], ['nr', '去除背景噪音']].forEach((a) => makeStepper('fx_' + a[0], a[1]));
 function pvJump(d) {
   const dur = pvDur(); if (!dur) return false;
   const t = clamp(pvPos() + d, 0, Math.max(0, dur - 0.1));
@@ -2513,8 +2544,8 @@ pitchUi();
 
 /* ---------------- 設定記憶（自動儲存＋三組自訂） ---------------- */
 var SET_KEY = 'ozp-karaoke-settings-v1', SLOT_KEY = 'ozp-karaoke-slots-v1', restoring = false, saveTimer = null;
-var SET_RANGES = ['acc', 'vox', 'gvol', 'eamt', 'elen', 'edly', 'mvol', 'mtrim', 'off', 'fx_de', 'fx_br', 'fx_lc', 'fx_cp', 'fx_bt', 'fx_wm'],
-    SET_CHECKS = ['ec', 'emon', 'declip', 'pshow', 'abal', 'fxon_de', 'fxon_br', 'fxon_lc', 'fxon_cp', 'fxon_bt', 'fxon_wm'];
+var SET_RANGES = ['acc', 'vox', 'gvol', 'eamt', 'elen', 'edly', 'mvol', 'mtrim', 'off', 'fx_de', 'fx_br', 'fx_lc', 'fx_cp', 'fx_bt', 'fx_wm', 'fx_nr'],
+    SET_CHECKS = ['ec', 'emon', 'declip', 'pshow', 'abal', 'fxon_de', 'fxon_br', 'fxon_lc', 'fxon_cp', 'fxon_bt', 'fxon_wm', 'fxon_nr'];
 function lsGet(k) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
 function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
 function collectSettings() {
@@ -3164,13 +3195,13 @@ var HELP_PAGES = [
       ['✊', '嘴巴離麥克風約一個拳頭（10–15 公分），高音時稍微拉遠。'],
       ['🎛️', '錄音時不用管回聲、修音、音量比例，錄完都能調；原始錄音不會被改到。'],
       ['🔁', '唱錯不用停，唱完再重錄一次就好，設定會自動記住。'],
-      ['🤫', '找安靜的房間，關掉風扇、冷氣。'] ] },
+      ['🤫', '找安靜的房間；關不掉風扇、冷氣的話，到「錄音」分頁先錄 5 秒環境音。'] ] },
   { img: 'help-2', title: '有線耳機與回聲監聽', lines: ['建議戴有線耳機；藍牙耳機延遲比較大。', '到「錄音」分頁，勾選「錄音時耳機聽回聲」。', '即時回聲在部分手機和耳機上會延遲；影響唱歌就先關掉，錄完到「後製」再加。', '覺得回聲來得太晚，把「監聽延遲微調」往左；太早就往右。'] },
   { img: 'help-3', title: '音量條與爆音', lines: ['錄音時，影片下方會出現音量條。', '綠色正常、黃色快到上限、紅色就是爆音了。', '看到紅色，離麥克風遠一點或小聲一點。', '錄音一律關閉降噪和自動增益，保留乾淨原聲。'] },
   { img: 'help-4', title: '回聲風格與快慢', lines: ['風格在「錄音」分頁的下拉選單選：KTV、溫暖、錄音室、空靈…', '到「後製」→「🎤 回聲細調」，用「回聲量」「長度」「快慢」三條滑桿微調。', '數字越小回聲跟得越緊，越大越拉開。', '錄完在「後製」分頁邊聽邊調，成品一定會加上回聲。'] },
   { img: 'help-5', title: '開始錄音與音準線', lines: ['按「● 開始錄音」，MV 會從頭播放，跟著唱就好。', '影片下方是 KTV 音準線：色條是導唱的音高，線是你的聲音。', '線對上色條就會得分，右上角即時顯示音準。', '錄音中可以按「⏸ 暫停」（例如間奏喝水），按「▶ 繼續」就接著錄，不用從頭。提早按「■ 停止」，成品也只到你停止的地方。'] },
   { img: 'help-6', title: '音準判定與分數', lines: ['到「錄音」分頁的「🎯 音準」選判定方式（寬鬆／標準／嚴格），和分數顯示：等級 SSS+～A-（預設）或百分比。', '音準線會自動平滑；差不多唱準就會吸到色條上變成金色。每首歌都會記住最高分。', '破紀錄時會跳出「🔥 新紀錄！」。', '載入導唱才會有目標音條和分數。'] },
-  { img: 'help-7', title: '爆音修復', lines: ['錄完後在「後製」分頁，會顯示偵測到幾處爆音、在哪個時間。', '勾選「🩹 爆音修復」，試聽和下載都會套用。', '原始錄音不會被改動，隨時可以關掉。', '「後製」→「🎛️ 修音」可以修飾唇齒音、呼吸聲、低頻雜音，選「自然」最保險；按預設會自動重新平衡音量。'] },
+  { img: 'help-7', title: '爆音修復與降噪', lines: ['錄完後在「後製」分頁，會顯示偵測到幾處爆音、在哪個時間。', '勾選「🩹 爆音修復」，試聽和下載都會套用。', '原始錄音不會被改動，隨時可以關掉。', '「後製」→「🎛️ 修音」修飾唇齒音、呼吸聲，選「自然」最保險。', '風扇、冷氣聲：先到「錄音」分頁錄 5 秒環境音，再開「去除背景噪音」。', '滑桿旁的 －／＋ 可以一格一格微調，按住會連續調。'] },
   { img: 'help-8', title: '畫面模板與照片', lines: ['到「模板」分頁，選唱盤、風景、簡約播放器或拍立得。', '按「上傳我的照片」，用自己的照片當唱片中央或背景；也可以選內建背景。', '可以再選一個歌詞檔（.lrc、.srt、.ass），畫面就會顯示歌詞。', '點畫面可以播放／暫停；下載影片時會套用這個畫面。'] },
   { img: 'help-9', title: '試聽、下載與儲存', lines: ['錄完會自動打開「後製」分頁，按 ▶ 試聽；人聲和伴奏會自動平衡，也可以自己調。', '滿意了就按「🎬 下載翻唱影片」，或下載 WAV 混音、只下載人聲。', '檔案會存在手機的「下載」資料夾。', '錄音只存在你的手機裡，不會上傳。'] },
   { img: 'help-10', title: '我的設定', lines: ['音量、回聲、對齊、監聽延遲、修音等設定都會自動記住。', '按分頁列右邊的 ⚙️ 打開「設定」，可以存成三組常用設定，一鍵套用。', '長按名稱或按 ✏️ 可以改名。', '想再看一次說明，按右上角「❓ 說明」。'] },
@@ -3403,9 +3434,14 @@ var POL_PRESETS = {
   ktv:     { de: [1, 50], br: [1, 40], lc: [1, 60], cp: [1, 60], bt: [1, 60], wm: [1, 10] },
   studio:  { de: [1, 60], br: [1, 50], lc: [1, 50], cp: [1, 50], bt: [1, 35], wm: [1, 30] }
 };
-function polCfg() { const o = {}; FX.forEach((k) => { o[k] = $('fxon_' + k).checked ? +$('fx_' + k).value / 100 : 0; }); return o; }
-function polKey(c) { return FX.map((k) => c[k].toFixed(2)).join(','); }
+function polCfg() {
+  const o = {}; FX.forEach((k) => { o[k] = $('fxon_' + k).checked ? +$('fx_' + k).value / 100 : 0; });
+  o.nr = $('fxon_nr').checked ? +$('fx_nr').value / 100 : 0; o.nrp = o.nr ? (nrProf ? String(nrProf.t) : 'a') : '';      // v7.5：降噪（另外一組，不跟著修音風格走）
+  return o;
+}
+function polKey(c) { return FX.map((k) => c[k].toFixed(2)).join(',') + '|' + c.nr.toFixed(2) + c.nrp; }
 function polUi() {
+  $('fx_nrV').textContent = $('fx_nr').value; $('fx_nr').closest('.fxrow').classList.toggle('off', !$('fxon_nr').checked); nrStatUi();
   FX.forEach((k) => { $('fx_' + k + 'V').textContent = $('fx_' + k).value; $('fx_' + k).closest('.fxrow').classList.toggle('off', !$('fxon_' + k).checked); });
   document.querySelectorAll('#polChips button').forEach((b) => b.classList.toggle('sel', b.dataset.pp === polPreset));
 }
@@ -3437,7 +3473,7 @@ async function polishRun() {
   let out = buf;
   try { out = await polishBuffer(buf, cfg); } catch (e) { console.warn('polish failed', e); out = buf; }
   if (job !== polJob) return;
-  polC = { src: buf, key: k, out }; $('fxBusy').textContent = '';
+  polC = { src: buf, key: k, out }; $('fxBusy').textContent = ''; nrStatUi();
   if (pv.playing) pvStart(pvPos());
 }
 function envFollow(x, sr, att, rel) {     // 振幅包絡（平方的一階平滑後開根號）
@@ -3457,6 +3493,7 @@ function filtfilt(x, k) {   // 前後各濾一次 → 零相位
   run(x, y, false); const z = new Float32Array(n); run(y, z, true); return z;
 }
 async function polishBuffer(buf, c) {
+  if (c.nr) { try { const r = await nrReduce(buf, c.nr); if (r) buf = r; } catch (e) { console.warn('nr failed', e); } }      // v7.5：先降噪，再做其他修音
   if (FX.every((k) => !c[k])) return buf;
   const sr = buf.sampleRate, n = buf.length, C = buf.numberOfChannels;
   let cur = buf;
@@ -3525,8 +3562,160 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && sav
   else { polPreset = typeof so.polPreset === 'string' ? so.polPreset : 'custom'; polUi(); }
 })();
 
+/* ================= v7.5：用「環境音樣本」做頻譜降噪 ================= */
+var NR_N = 1024, NR_H = 512, NR_NB = 513, NR_KEY = 'ozp-karaoke-noise-v1', nrProf = null, nrUsed = '', nrRecBusy = false, nrWarn = '';
+var NR_WIN = (function () { const w = new Float32Array(NR_N); for (let i = 0; i < NR_N; i++) w[i] = Math.sqrt(0.5 - 0.5 * Math.cos(2 * Math.PI * i / NR_N)); return w; })();
+var NR_C = new Float64Array(NR_N / 2), NR_S = new Float64Array(NR_N / 2), NR_REV = new Uint16Array(NR_N);
+(function () {
+  for (let i = 0; i < NR_N / 2; i++) { NR_C[i] = Math.cos(2 * Math.PI * i / NR_N); NR_S[i] = -Math.sin(2 * Math.PI * i / NR_N); }
+  const bits = Math.log2(NR_N);
+  for (let i = 0; i < NR_N; i++) { let r = 0; for (let b = 0; b < bits; b++) if (i & (1 << b)) r |= 1 << (bits - 1 - b); NR_REV[i] = r; }
+})();
+function nrFFT(re, im, inv) {      // 原地 radix-2 FFT（inv＝反轉並除以 N）
+  const N = NR_N;
+  for (let i = 0; i < N; i++) { const j = NR_REV[i]; if (j > i) { let t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; } }
+  for (let len = 2; len <= N; len <<= 1) {
+    const half = len >> 1, step = N / len;
+    for (let i = 0; i < N; i += len) for (let j = 0, k = 0; j < half; j++, k += step) {
+      const wr = NR_C[k], wi = inv ? -NR_S[k] : NR_S[k], a = i + j, b = a + half;
+      const xr = re[b] * wr - im[b] * wi, xi = re[b] * wi + im[b] * wr;
+      re[b] = re[a] - xr; im[b] = im[a] - xi; re[a] += xr; im[a] += xi;
+    }
+  }
+  if (inv) for (let i = 0; i < N; i++) { re[i] /= N; im[i] /= N; }
+}
+function nrFramePow(x, s, re, im, pw) {     // 一個視窗的功率頻譜累加進 pw
+  for (let i = 0; i < NR_N; i++) { const j = s + i; re[i] = j >= 0 && j < x.length ? x[j] * NR_WIN[i] : 0; im[i] = 0; }
+  nrFFT(re, im, false);
+  for (let k = 0; k < NR_NB; k++) pw[k] += re[k] * re[k] + im[k] * im[k];
+}
+function nrProfileFromBuffer(buf, skipSec) {     // 環境音樣本：每個頻率的平均雜音強度（略過最大聲的 10% 視窗，避免咳嗽、按鈕聲）
+  const x = buf.getChannelData(0), sr = buf.sampleRate, st = Math.floor((skipSec || 0) * sr), re = new Float64Array(NR_N), im = new Float64Array(NR_N);
+  const fr = []; for (let s = st; s + NR_N <= x.length; s += NR_H) { const pw = new Float64Array(NR_NB); nrFramePow(x, s, re, im, pw); let e = 0; for (let k = 0; k < NR_NB; k++) e += pw[k]; fr.push({ pw, e }); }
+  if (fr.length < 4) return null;
+  const keep = fr.slice().sort((a, b) => a.e - b.e).slice(0, Math.max(3, Math.floor(fr.length * 0.9))), p = new Float32Array(NR_NB);
+  for (const f of keep) for (let k = 0; k < NR_NB; k++) p[k] += f.pw[k];
+  for (let k = 0; k < NR_NB; k++) p[k] = Math.sqrt(p[k] / keep.length);
+  const es = fr.map((f) => f.e).sort((a, b) => a - b), spread = 10 * Math.log10((es[es.length - 1] + 1e-12) / (es[Math.floor(es.length / 2)] + 1e-12));
+  return { t: Date.now(), sr, p, src: 'mic', spread };
+}
+var nrAutoC = { src: null, prof: null };
+function nrAutoProfile(buf) {      // 沒有樣本時：從這首歌「最安靜的 15% 片段」估計；歌聲幾乎沒停過就放棄
+  if (nrAutoC.src === buf) return nrAutoC.prof;
+  const x = buf.getChannelData(0), sr = buf.sampleRate, F = NR_N, nf = Math.floor(x.length / F); let prof = null;
+  if (nf >= 40) {
+    const e = new Float64Array(nf); for (let f = 0; f < nf; f++) { let s = 0; for (let i = f * F; i < f * F + F; i++) s += x[i] * x[i]; e[f] = s / F; }
+    const idx = Array.from(e.keys()).sort((a, b) => e[a] - e[b]), q = Math.max(8, Math.floor(nf * 0.15)), lo = e[idx[q]] + 1e-14, hi = e[idx[Math.floor(nf * 0.9)]] + 1e-14;
+    if (10 * Math.log10(hi / lo) >= 12) {
+      const re = new Float64Array(NR_N), im = new Float64Array(NR_N), pw = new Float64Array(NR_NB), p = new Float32Array(NR_NB);
+      for (let j = 0; j < q; j++) { const s = idx[j] * F; nrFramePow(x, s, re, im, pw); nrFramePow(x, s + NR_H, re, im, pw); }
+      for (let k = 0; k < NR_NB; k++) p[k] = Math.sqrt(pw[k] / (2 * q));
+      prof = { t: 0, sr, p, src: 'auto' };
+    }
+  }
+  nrAutoC = { src: buf, prof }; return prof;
+}
+function nrNoiseFor(prof, sr) {      // 把樣本換算到目前取樣率的頻率格
+  const out = new Float32Array(NR_NB), ratio = (sr / prof.sr);
+  for (let k = 0; k < NR_NB; k++) { const q = k * ratio; if (q >= NR_NB - 1) { out[k] = prof.p[NR_NB - 1]; continue; } const i = Math.floor(q), f = q - i; out[k] = prof.p[i] * (1 - f) + prof.p[i + 1] * f; }
+  return out;
+}
+async function nrReduce(buf, strength) {
+  const prof = nrProf || nrAutoProfile(buf);
+  if (!prof) { nrUsed = 'none'; return null; }
+  nrUsed = prof.src;
+  const sr = buf.sampleRate, n = buf.length, C = buf.numberOfChannels, noise = nrNoiseFor(prof, sr), N2 = new Float32Array(NR_NB);
+  for (let k = 0; k < NR_NB; k++) N2[k] = noise[k] * noise[k];
+  const alpha = 2 + 4 * strength, floor = Math.pow(10, -(8 + 20 * strength) / 20);      // 門檻＝樣本×倍率；最多壓到 −8～−28 dB，留一點底噪才不會像在水裡
+  const re = new Float64Array(NR_N), im = new Float64Array(NR_N), P = new Float32Array(NR_NB), out = new AudioBuffer({ length: n, numberOfChannels: C, sampleRate: sr });
+  for (let ch = 0; ch < C; ch++) {
+    const x = buf.getChannelData(ch), y = new Float32Array(n), prev = new Float32Array(NR_NB).fill(1);
+    const nfr = Math.ceil(n / NR_H) + 1;
+    for (let f = 0; f < nfr; f++) {
+      const s = f * NR_H - NR_H;
+      for (let i = 0; i < NR_N; i++) { const j = s + i; re[i] = j >= 0 && j < n ? x[j] * NR_WIN[i] : 0; im[i] = 0; }
+      nrFFT(re, im, false);
+      for (let k = 0; k < NR_NB; k++) P[k] = re[k] * re[k] + im[k] * im[k];
+      for (let k = 0; k < NR_NB; k++) {
+        const ps = (P[k > 0 ? k - 1 : 0] + 2 * P[k] + P[k < NR_NB - 1 ? k + 1 : k]) / 4;      // 頻率方向平滑
+        let g = ps > 1e-20 ? Math.sqrt(Math.max(floor * floor, 1 - alpha * N2[k] / ps)) : floor;
+        g = g > prev[k] ? 0.25 * prev[k] + 0.75 * g : 0.6 * prev[k] + 0.4 * g;                  // 時間方向平滑：快開、慢關
+        prev[k] = g; re[k] *= g; im[k] *= g;
+        if (k > 0 && k < NR_NB - 1) { re[NR_N - k] *= g; im[NR_N - k] *= g; }
+      }
+      nrFFT(re, im, true);
+      for (let i = 0; i < NR_N; i++) { const j = s + i; if (j >= 0 && j < n) y[j] += re[i] * NR_WIN[i]; }
+      if ((f & 255) === 255) await new Promise((r) => setTimeout(r, 0));
+    }
+    out.copyToChannel(y, ch);
+  }
+  return out;
+}
+function nrWhen(t) { const d = new Date(t), p = (v) => String(v).padStart(2, '0'); return d.getFullYear() + '/' + p(d.getMonth() + 1) + '/' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()); }
+function nrStatUi() {
+  const on = $('fxon_nr').checked, v = $('fx_nr').value;
+  $('nrRecBtn').textContent = nrProf ? '🔇 重錄 5 秒環境音' : '🔇 錄 5 秒環境音'; $('nrClear').hidden = !nrProf;
+  if (!nrRecBusy) $('nrRecStat').textContent = nrProf ? '✅ 已有環境音樣本（' + nrWhen(nrProf.t) + ' 錄製），降噪會優先用它。' + nrWarn : '還沒有環境音樣本。沒錄的話，降噪會用這首歌最安靜的片段來估計。';
+  let st;
+  if (nrProf) st = '使用：你錄的環境音樣本（' + nrWhen(nrProf.t) + ' 錄製）';
+  else if (nrUsed === 'auto') st = '使用：從這首歌最安靜的片段估計的雜音（錄一段 5 秒環境音會更準）';
+  else if (nrUsed === 'none') st = '⚠️ 這首歌找不到夠安靜的片段，降噪沒有作用。請到「錄音」分頁錄 5 秒環境音。';
+  else st = '還沒有環境音樣本時，會自動用這首歌最安靜的片段估計。';
+  $('nrStat').textContent = st; $('nrTag').textContent = on ? '開 ' + v : '';
+}
+function nrLoad() {
+  try { const o = JSON.parse(localStorage.getItem(NR_KEY)); if (o && o.t && o.p && o.p.length === NR_NB) nrProf = { t: o.t, sr: o.sr, p: Float32Array.from(o.p), src: 'mic' }; } catch (e) {}
+}
+function nrSave() {
+  try { if (nrProf) localStorage.setItem(NR_KEY, JSON.stringify({ t: nrProf.t, sr: nrProf.sr, p: Array.from(nrProf.p, (v) => +v.toPrecision(5)) })); else localStorage.removeItem(NR_KEY); } catch (e) {}
+}
+function nrSetProfile(p) { nrWarn = ''; nrProf = p; nrSave(); nrStatUi(); polishSoon(0); }
+async function nrCapture() {
+  if (nrRecBusy) return;
+  if (recording) { $('nrRecStat').textContent = '正在錄音，錄完再錄環境音。'; return; }
+  const stat = $('nrRecStat'), btn = $('nrRecBtn'); let stream = null;
+  nrRecBusy = true; btn.disabled = true;
+  try { pvPause(); stopLive(); vid.pause(); } catch (e) {}
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 } });
+  } catch (e) { stat.textContent = '沒有取得麥克風權限，請允許使用麥克風後再試一次。'; nrRecBusy = false; btn.disabled = false; return; }
+  try {
+    await getCtx().resume();
+    const mime = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4'].find((m) => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || '';
+    const rec = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined), parts = [];
+    rec.ondataavailable = (ev) => { if (ev.data.size) parts.push(ev.data); };
+    const stopped = new Promise((r) => { rec.onstop = r; });
+    rec.start(); const t0 = performance.now();
+    const tick = () => { const left = Math.max(1, Math.ceil(5 - (performance.now() - t0) / 1000)); stat.textContent = '🤫 請不要出聲… 還有 ' + left + ' 秒'; $('nrCount').textContent = left; };
+    tick(); $('nrCountBox').hidden = false; const iv = setInterval(tick, 200);
+    await new Promise((r) => setTimeout(r, 5000)); clearInterval(iv); rec.stop(); await stopped;
+    stream.getTracks().forEach((t) => t.stop()); stream = null; $('nrCountBox').hidden = true;
+    stat.textContent = '分析中…';
+    const ab = await getCtx().decodeAudioData(await new Blob(parts, { type: rec.mimeType || 'audio/webm' }).arrayBuffer());
+    const p = nrProfileFromBuffer(ab, 0.25);
+    if (!p) throw new Error('too short');
+    nrRecBusy = false; nrSetProfile(p);
+    if (p.spread > 12) { nrWarn = '（中間好像有出聲，建議安靜一點再重錄一次）'; nrStatUi(); }
+  } catch (e) { stat.textContent = '錄環境音失敗，請再試一次。'; console.warn(e); }
+  if (stream) stream.getTracks().forEach((t) => t.stop());
+  $('nrCountBox').hidden = true; nrRecBusy = false; btn.disabled = false; nrStatUi();
+}
+$('nrRecBtn').addEventListener('click', nrCapture);
+$('nrClear').addEventListener('click', () => { nrSetProfile(null); });
+$('nrGoRec').addEventListener('click', () => { showTab('rec', true); setTimeout(() => $('nrCard2').scrollIntoView({ block: 'center' }), 50); });
+['fx_nr', 'fxon_nr'].forEach((id) => $(id).addEventListener(id === 'fxon_nr' ? 'change' : 'input', () => {
+  if (id === 'fx_nr' && !$('fxon_nr').checked) $('fxon_nr').checked = true;
+  nrStatUi(); polishSoon(); saveSoon();
+}));
+nrLoad(); nrStatUi();
+
 /* ================= v6.8：改版歷程（新版本只要在最前面加一筆） ================= */
 var CHANGELOG = [   // 新 → 舊；tag：新增 / 優化 / 修正 / 調整
+  { v: 'v7.5', date: '2026/12/10', head: '滑桿都能用 －／＋ 微調，新增「環境音降噪」', items: [
+    ['新增', '「修音」的每一條滑桿（唇齒音、呼吸聲、低頻、壓縮、亮度、溫暖）和新的降噪滑桿，左右都有 －／＋ 按鈕，一次動 1 格，按住會連續調、越按越快；旁邊直接顯示數字。'],
+    ['新增', '「錄音」分頁新增「🔇 錄 5 秒環境音」：錄一段風扇、冷氣的聲音當樣本，會記住，之後每首歌都能照著樣本把雜音消掉。'],
+    ['新增', '「後製」新增「🔇 去除背景噪音」：用頻譜降噪，只壓低雜音、保留人聲；沒有錄樣本時，會自動用整首歌最安靜的片段估計。'],
+    ['優化', '回聲、監聽音量的 －／＋ 改成一次動 1 格，方便調到個位數。'] ] },
   { v: 'v7.4', date: '2026/12/10', head: '下載前先確認檔名與儲存位置', items: [
     ['新增', '按任何下載（翻唱影片、混音 WAV、人聲、人聲含回聲）都會先跳出確認視窗：可以改檔名（副檔名固定）、看檔案類型和大小、知道會存到哪裡。'],
     ['新增', '電腦版 Chrome／Edge 可以按「選擇位置…」自己挑要存的資料夾；手機則會存到「下載（Download）」資料夾。'] ] },

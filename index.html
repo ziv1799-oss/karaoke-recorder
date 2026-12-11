@@ -13,7 +13,7 @@
 <meta property="og:image" content="https://ziv1799-oss.github.io/karaoke-recorder/img/og-cover.png">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
-<!-- version: v8.1 (2612-v8.1) -->
+<!-- version: v8.2 (2612-v8.2) -->
 <style>
   :root { color-scheme: light; --ink: #2b2d42; --muted: #667085; --accent: #7c6cf0; }
   * { box-sizing: border-box; }
@@ -38,6 +38,8 @@
   #iabBanner .iabBtns { display: flex; gap: 6px; margin-top: 6px; }
   #iabBanner button { margin: 0; padding: 6px 12px; min-height: 36px; font-size: 13px; font-weight: 700; border-radius: 999px; background: rgba(255,255,255,.85); color: #8a4210; box-shadow: inset 0 0 0 1.5px rgba(240,160,110,.6); }
   #iabBanner #iabX { min-width: 40px; padding: 6px 10px; }
+  .nextStep { display: block; width: 100%; margin: 2px 0 10px; padding: 10px 12px; min-height: 40px; border-radius: 14px; background: rgba(255,255,255,.55); color: #5b4cc4; font-size: 14px; font-weight: 700; box-shadow: inset 0 0 0 1.5px rgba(120,110,220,.28); }
+  .nextStep[hidden] { display: none; }
   #stage { display: none; height: 150px; box-sizing: border-box; border-radius: 14px; overflow: hidden; padding: 8px 10px; text-align: center; color: #e0e7ff;
     background: radial-gradient(120% 140% at 85% 0%, #2a2c52 0%, rgba(42,44,82,0) 55%), linear-gradient(135deg, #121322, #1c1e36); box-shadow: 0 6px 20px rgba(60,70,120,.22), inset 0 0 0 1px rgba(165,180,252,.16); }
   body.stageOn #stage { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
@@ -740,27 +742,7 @@
         </div>
       </div>
     </details>
-    <div id="dlCard" hidden>
-      <details class="sec" id="secDl" open>
-        <summary><span class="secT">⬇️ 下載</span></summary>
-        <div class="secBody">
-    <div id="vxBox" class="export" hidden>
-      <button id="dlVid" class="primary">🎬 下載翻唱影片（MP4）</button>
-      <div id="vxProg" hidden><progress id="vxBar" max="100" value="0"></progress><div id="vxText" class="muted"></div></div>
-      <p id="vxWarn" class="vxWarn" hidden>📱 製作中請保持畫面開啟、不要切換 App，避免中斷。</p>
-      <p id="vxDesc" class="muted">保留原本 MV 的畫面和字幕，聲音換成你調好的伴奏＋歌聲＋回聲（不含導唱）。</p>
-      <a id="dlVidLink" class="dl" hidden>影片沒有自動下載的話，點這裡</a>
-    </div>
-    <div class="flex">
-      <button id="dlMix" class="ok">下載混音（WAV）</button>
-      <a id="dlVox" class="dl" hidden>只下載人聲（乾聲）</a>
-      <a id="dlVoxEcho" class="dl" href="#" hidden>只下載人聲（含回聲）</a>
-    </div>
-    <a id="dlMixLink" class="dl" hidden>WAV 沒有自動下載的話，點這裡</a>
-
-        </div>
-      </details>
-    </div>
+    <button type="button" id="postToTpl" class="nextStep" hidden>調好音了？前往「模板」選畫面與下載 →</button>
     <details class="sec" id="secBest">
       <summary><span class="secT">🏆 我的最高紀錄</span></summary>
       <div class="secBody"><div id="bestList" class="muted">還沒有紀錄，載入導唱、錄一首歌就會出現分數。</div></div>
@@ -797,6 +779,27 @@
       <p class="hint">歌詞檔支援 .lrc、.srt、.ass、.vtt（要有時間軸）。沒選歌詞檔，模板上就只顯示歌名。</p>
       <label class="muted"><input type="checkbox" id="tplExp" checked> 下載翻唱影片時套用模板</label>
     </div>
+    <div id="dlCard" hidden>
+      <details class="sec" id="secDl" open>
+        <summary><span class="secT">⬇️ 下載</span></summary>
+        <div class="secBody">
+    <div id="vxBox" class="export" hidden>
+      <button id="dlVid" class="primary">🎬 下載翻唱影片（MP4）</button>
+      <div id="vxProg" hidden><progress id="vxBar" max="100" value="0"></progress><div id="vxText" class="muted"></div></div>
+      <p id="vxWarn" class="vxWarn" hidden>📱 製作中請保持畫面開啟、不要切換 App，避免中斷。</p>
+      <p id="vxDesc" class="muted">保留原本 MV 的畫面和字幕，聲音換成你調好的伴奏＋歌聲＋回聲（不含導唱）。</p>
+      <a id="dlVidLink" class="dl" hidden>影片沒有自動下載的話，點這裡</a>
+    </div>
+    <div class="flex">
+      <button id="dlMix" class="ok">下載混音（WAV）</button>
+      <a id="dlVox" class="dl" hidden>只下載人聲（乾聲）</a>
+      <a id="dlVoxEcho" class="dl" href="#" hidden>只下載人聲（含回聲）</a>
+    </div>
+    <a id="dlMixLink" class="dl" hidden>WAV 沒有自動下載的話，點這裡</a>
+
+        </div>
+      </details>
+    </div>
   </div>
 
 
@@ -808,7 +811,7 @@
     <div id="countLine" class="count">🎤 已累計練唱 <b id="cnt">…</b> 次</div>
     <div class="credit">Made with <span class="heart">♥</span> by <b>OZ/P</b></div>
     <div class="loc">📍 Tainan, Taiwan</div>
-    <div class="ver" style="margin-top:6px;font-size:12px;opacity:.55;letter-spacing:.5px">版本 2612-v8.1</div>
+    <div class="ver" style="margin-top:6px;font-size:12px;opacity:.55;letter-spacing:.5px">版本 2612-v8.2</div>
   </footer>
 </main>
 <div id="mascot" class="away">
@@ -1138,6 +1141,7 @@ updateLabels();
 $('pick').addEventListener('change', async (e) => {
   const f = e.target.files[0];
   if (!f) return;
+  TPL.title = ''; $('tplTitle').value = ''; tplDirty = true;   // v8.2：換伴奏就清掉自訂歌名，改用新的伴奏檔名
   pvPause(); stopLive();
   $('fname').textContent = f.name;
   srcFile = f; srcIsVideo = false; refreshExportUi();
@@ -2756,10 +2760,11 @@ function showTab(name, user) {
 document.querySelectorAll('#tabs [data-tab]').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab, true)));
 new MutationObserver(() => {
   const vis = !$('mixCard').hidden;
-  $('dlCard').hidden = !vis; $('postEmpty').hidden = vis;
+  $('dlCard').hidden = !vis; $('postToTpl').hidden = !vis; $('postEmpty').hidden = vis;
   if (vis) showTab('post');
   else if (curTab === 'post') showTab('rec');      // 開始錄音：回到錄音分頁
 }).observe($('mixCard'), { attributes: true, attributeFilter: ['hidden'] });
+(() => { const vis = !$('mixCard').hidden; $('dlCard').hidden = !vis; $('postToTpl').hidden = !vis; })();   // v8.2：一開始（還沒錄音）模板最下方顯示提示
 function setOpen() {
   $('setSheet').hidden = false; $('gearBtn').classList.add('sel'); document.body.style.overflow = 'hidden'; slotsRender();
 }
@@ -2887,7 +2892,7 @@ function tplDims(ratio, k) {
   const b = ratio === '9:16' ? [720, 1280] : ratio === '1:1' ? [960, 960] : [1280, 720];
   return [Math.round(b[0] * (k || 1) / 2) * 2, Math.round(b[1] * (k || 1) / 2) * 2];
 }
-function tplSave() { lsSet(TPL_KEY, { id: TPL.id, ratio: TPL.ratio, bg: TPL.bg, title: TPL.title, exp: TPL.exp }); }
+function tplSave() { lsSet(TPL_KEY, { id: TPL.id, ratio: TPL.ratio, bg: TPL.bg, exp: TPL.exp }); }   // v8.2：歌名不再記住，每次預設用伴奏檔名
 function tplName(id) { const x = TPL_LIST.find((a) => a[0] === id); return x ? x[1] : ''; }
 function tplTitle() {
   const t = (TPL.title || '').trim(); if (t) return t;
@@ -3188,11 +3193,12 @@ $('tplReset').addEventListener('click', async () => {
 async function tplInit() {
   tplBuild();
   const o = lsGet(TPL_KEY);
+  if (o && typeof o === 'object' && 'title' in o) { delete o.title; lsSet(TPL_KEY, o); }   // v8.2：清掉舊版記住的歌名
   if (o && typeof o === 'object') {
     if (TPL_LIST.some((a) => a[0] === o.id)) TPL.id = o.id;
     if (['16:9', '9:16', '1:1'].indexOf(o.ratio) >= 0) TPL.ratio = o.ratio;
     if (BG_LIST.some((a) => a[0] === o.bg)) TPL.bg = o.bg;
-    if (typeof o.title === 'string') TPL.title = o.title.slice(0, 40);
+    TPL.title = '';
     if (typeof o.exp === 'boolean') TPL.exp = o.exp;
   }
   tplApply();
@@ -3294,7 +3300,7 @@ var HELP_PAGES = [
   { img: 'help-6', title: '音準判定與分數', lines: ['到「錄音」分頁的「🎯 音準」選判定方式（寬鬆／標準／嚴格），和分數顯示：等級 SSS+～A-（預設）或百分比。', '音準線會自動平滑；差不多唱準就會吸到色條上變成金色。每首歌都會記住最高分。', '破紀錄時會跳出「🔥 新紀錄！」。', '載入導唱才會有目標音條和分數。'] },
   { img: 'help-7', title: '爆音修復與降噪', lines: ['錄完後在「後製」分頁，會顯示偵測到幾處爆音、在哪個時間。', '勾選「🩹 爆音修復」，試聽和下載都會套用。', '原始錄音不會被改動，隨時可以關掉。', '「後製」→「🎛️ 修音」修飾唇齒音、呼吸聲，選「自然」最保險。', '風扇、冷氣聲：先到「錄音」分頁錄 5 秒環境音，再開「去除背景噪音」。', '滑桿旁的 －／＋ 可以一格一格微調，按住會連續調。'] },
   { img: 'help-8', title: '畫面模板與照片', lines: ['到「模板」分頁，選唱盤、風景、簡約播放器或拍立得。', '按「上傳我的照片」，用自己的照片當唱片中央或背景；也可以選內建背景。', '可以再選一個歌詞檔（.lrc、.srt、.ass），畫面就會顯示歌詞。', '點畫面可以播放／暫停；下載影片時會套用這個畫面。'] },
-  { img: 'help-9', title: '試聽、下載與儲存', lines: ['錄完會自動打開「後製」分頁，按 ▶ 試聽；人聲和伴奏會自動平衡，也可以自己調。', '滿意了就按「🎬 下載翻唱影片」，或下載 WAV 混音、只下載人聲。', '檔案會存在手機的「下載」資料夾。', '錄音只存在你的手機裡，不會上傳。'] },
+  { img: 'help-9', title: '試聽、下載與儲存', lines: ['錄完會自動打開「後製」分頁，按 ▶ 試聽；人聲和伴奏會自動平衡，也可以自己調。', '滿意了就到「模板」分頁最下方，按「🎬 下載翻唱影片」，或下載 WAV 混音、只下載人聲。', '檔案會存在手機的「下載」資料夾。', '錄音只存在你的手機裡，不會上傳。'] },
   { img: 'help-10', title: '我的設定', lines: ['音量、回聲、對齊、監聽延遲、修音等設定都會自動記住。', '按分頁列右邊的 ⚙️ 打開「設定」，可以存成三組常用設定，一鍵套用。', '長按名稱或按 ✏️ 可以改名。', '想再看一次說明，按右上角「❓ 說明」。'] },
   { about: true, title: '💚 關於這個網頁',
     welcome: '歡迎大家免費使用，練唱開心最重要！',
@@ -3992,8 +3998,15 @@ $('iabCopy').addEventListener('click', async () => {
 });
 iabUpdate();
 
+/* ================= v8.2：後製最下方的「前往模板」小連結 ================= */
+$('postToTpl').addEventListener('click', () => { showTab('tpl', true); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+
 /* ================= v6.8：改版歷程（新版本只要在最前面加一筆） ================= */
 var CHANGELOG = [   // 新 → 舊；tag：新增 / 優化 / 修正 / 調整
+  { v: 'v8.2', date: '2026/12/12', head: '下載按鈕移到「模板」最下方，歌名不再記住上次輸入', items: [
+    ['調整', '「⬇️ 下載」整張卡片從「後製」移到「🖼️ 模板」分頁最下方（歌詞下面），選好模板和歌詞就能直接下載。'],
+    ['調整', '「歌名」欄不再記住上次輸入；重新開啟或換一首伴奏時會清空，預設用這首伴奏的檔名。'],
+    ['新增', '「後製」最下方加了一個小連結，調好音後可以直接前往「模板」選畫面與下載。'] ] },
   { v: 'v8.1', date: '2026/12/12', head: '全新品牌「OZ/P STUDIO」與新吉祥物', items: [
     ['新增', '網頁正式命名為「OZ/P STUDIO｜隨身練唱錄音室」：新的標誌（聲波圖示＋BETA 標籤）、分頁標題、網站圖示，分享連結時也會顯示專屬的預覽圖。'],
     ['新增', '還沒載入伴奏時，影片位置不再是一塊黑色，改成深色的錄音室舞台卡，寫著品牌和「免下載｜免註冊｜錄音不上傳」；載入伴奏後就會自動換回影片。'],

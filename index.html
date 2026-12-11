@@ -54,6 +54,7 @@
   #meterBar.m-hot { background: #f0b400; } #meterBar.m-clip { background: #e0303e; }
   #meterMsg { min-height: 1.3em; font-size: 13px; line-height: 1.3; margin-top: 2px; color: var(--muted); }
   /* 音準動態 */
+  #pitchNote { margin: 4px 2px 0; font-size: 11.5px; line-height: 1.35; color: var(--muted); text-align: center; }
   #pitchBox { background: #0b1024; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 14px rgba(20,25,60,.25); }
   #pitchCv { display: block; width: 100%; height: 118px; }
   .prow { display: flex; align-items: center; gap: 8px; padding: 4px 10px 6px; color: #c9d6ff; font-size: 13px; font-variant-numeric: tabular-nums; }
@@ -454,6 +455,7 @@
       <canvas id="pitchCv" aria-label="音準動態"></canvas>
       <div class="prow"><span id="pTime">00:00 / 00:00</span><span id="pHint"></span><span id="pTier" hidden></span><span id="pScore" hidden>音準 —</span><button id="stop2" type="button" hidden>■ 停止</button></div>
     </div>
+    <p id="pitchNote" hidden>音準線僅供參考，實際唱法以原曲或個人詮釋為準。</p>
   </div>
 
   <div class="card recbar">
@@ -2424,7 +2426,7 @@ function pitchRecStart() {
 function pitchRecStop() { $('stop2').hidden = true; pitchKick(); }
 function pitchUi() {
   const show = $('pshow').checked && (!!accBuffer || !!guideBuffer || recording || !!vocalBuffer);
-  $('pitchBox').hidden = !show;
+  $('pitchBox').hidden = !show; $('pitchNote').hidden = !show;
   const hasT = !!(P.targets && P.targets.length);
   let hint = '';
   if (P.analysing) hint = '分析導唱音高中… ' + Math.round(P.prog * 100) + '%';
@@ -3206,7 +3208,7 @@ var HELP_PAGES = [
   { img: 'help-2', title: '有線耳機與回聲監聽', lines: ['建議戴有線耳機；藍牙耳機延遲比較大。', '到「錄音」分頁，勾選「錄音時耳機聽回聲」。', '即時回聲在部分手機和耳機上會延遲；影響唱歌就先關掉，錄完到「後製」再加。', '覺得回聲來得太晚，把「監聽延遲微調」往左；太早就往右。'] },
   { img: 'help-3', title: '音量條與爆音', lines: ['錄音時，影片下方會出現音量條。', '綠色正常、黃色快到上限、紅色就是爆音了。', '看到紅色，離麥克風遠一點或小聲一點。', '錄音一律關閉降噪和自動增益，保留乾淨原聲。'] },
   { img: 'help-4', title: '回聲風格與快慢', lines: ['風格在「錄音」分頁的下拉選單選：KTV、溫暖、錄音室、空靈…', '到「後製」→「🎤 回聲細調」，用「回聲量」「長度」「快慢」三條滑桿微調。', '數字越小回聲跟得越緊，越大越拉開。', '錄完在「後製」分頁邊聽邊調，成品一定會加上回聲。'] },
-  { img: 'help-5', title: '開始錄音與音準線', lines: ['按「● 開始錄音」，MV 會從頭播放，跟著唱就好。', '影片下方是 KTV 音準線：色條是導唱的音高，線是你的聲音。', '線對上色條就會得分，右上角即時顯示音準。', '錄音中可以按「⏸ 暫停」（例如間奏喝水），按「▶ 繼續」就接著錄，不用從頭。提早按「■ 停止」，成品也只到你停止的地方。'] },
+  { img: 'help-5', title: '開始錄音與音準線', lines: ['按「● 開始錄音」，MV 會從頭播放，跟著唱就好。', '影片下方是 KTV 音準線：色條是導唱的音高，線是你的聲音。', '線對上色條就會得分，右上角即時顯示音準。', '音準線為系統自動分析，僅供練唱參考（原曲伴奏較強或現場版可能會有偏差），實際音準以原曲或個人詮釋為準，放鬆唱就好。', '錄音中可以按「⏸ 暫停」（例如間奏喝水），按「▶ 繼續」就接著錄，不用從頭。提早按「■ 停止」，成品也只到你停止的地方。'] },
   { img: 'help-6', title: '音準判定與分數', lines: ['到「錄音」分頁的「🎯 音準」選判定方式（寬鬆／標準／嚴格），和分數顯示：等級 SSS+～A-（預設）或百分比。', '音準線會自動平滑；差不多唱準就會吸到色條上變成金色。每首歌都會記住最高分。', '破紀錄時會跳出「🔥 新紀錄！」。', '載入導唱才會有目標音條和分數。'] },
   { img: 'help-7', title: '爆音修復與降噪', lines: ['錄完後在「後製」分頁，會顯示偵測到幾處爆音、在哪個時間。', '勾選「🩹 爆音修復」，試聽和下載都會套用。', '原始錄音不會被改動，隨時可以關掉。', '「後製」→「🎛️ 修音」修飾唇齒音、呼吸聲，選「自然」最保險。', '風扇、冷氣聲：先到「錄音」分頁錄 5 秒環境音，再開「去除背景噪音」。', '滑桿旁的 －／＋ 可以一格一格微調，按住會連續調。'] },
   { img: 'help-8', title: '畫面模板與照片', lines: ['到「模板」分頁，選唱盤、風景、簡約播放器或拍立得。', '按「上傳我的照片」，用自己的照片當唱片中央或背景；也可以選內建背景。', '可以再選一個歌詞檔（.lrc、.srt、.ass），畫面就會顯示歌詞。', '點畫面可以播放／暫停；下載影片時會套用這個畫面。'] },
@@ -3780,7 +3782,8 @@ RNG_GUARD.forEach((id) => { const el = $(id); if (el) rngGuard(el); });
 /* ================= v6.8：改版歷程（新版本只要在最前面加一筆） ================= */
 var CHANGELOG = [   // 新 → 舊；tag：新增 / 優化 / 修正 / 調整
   { v: 'v7.8', date: '2026/12/11', head: '模板歌詞：間奏時預覽的「下一句」修正', items: [
-    ['修正', '模板畫面在間奏或一句唱完後，「下一句」會錯顯示成歌詞的第一句；現在會顯示接下來真正要唱的那一句，整首唱完後則不顯示。'] ] },
+    ['修正', '模板畫面在間奏或一句唱完後，「下一句」會錯顯示成歌詞的第一句；現在會顯示接下來真正要唱的那一句，整首唱完後則不顯示。'],
+    ['新增', '音準線下方加一行小字：「音準線僅供參考，實際唱法以原曲或個人詮釋為準。」；使用說明的「開始錄音與音準線」也加上同樣的提醒。'] ] },
   { v: 'v7.7', date: '2026/12/11', head: '「選擇伴奏」按鈕換顏色，和分頁不再混在一起', items: [
     ['優化', '「歌曲」分頁的「選擇伴奏」按鈕改成海洋藍到青綠的漸層，和上方紫色的分頁、下方黃色的「選擇導唱」都分得清楚。'] ] },
   { v: 'v7.6', date: '2026/12/11', head: '滑動頁面誤觸滑桿，數值不會再跳', items: [

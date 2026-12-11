@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>練唱錄音 · by OZ/P</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%8E%A4%3C/text%3E%3C/svg%3E">
-<!-- version: v7.6 (2612-v7.6) -->
+<!-- version: v7.7 (2612-v7.7) -->
 <style>
   :root { color-scheme: light; --ink: #2b2d42; --muted: #667085; --accent: #7c6cf0; }
   * { box-sizing: border-box; }
@@ -388,7 +388,10 @@
   label.fbtn .fbT { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
   label.fbtn b { font-size: 18px; font-weight: 800; }
   label.fbtn small { font-size: 12.5px; opacity: .85; }
-  label.fb-acc { background: linear-gradient(135deg, #8d7bff, #6f5ff0); color: #fff; box-shadow: 0 4px 14px rgba(111,95,240,.35); }
+  label.fb-acc { background: linear-gradient(135deg, #0284c7, #0d8a80); color: #fff; box-shadow: 0 4px 14px rgba(2,132,199,.35); }   /* v7.7：海洋藍→青綠，和紫色分頁區隔 */
+  @media (hover: hover) { label.fb-acc:hover { background: linear-gradient(135deg, #0369a1, #0b776e); } }
+  label.fb-acc:active { filter: brightness(.94); }
+  label.fb-acc:has(+ #pick:focus-visible) { outline: 3px solid #0c4a6e; outline-offset: 2px; }
   label.fb-gd { background: #ffe3a3; color: #5b3d00; border: 2px dashed #f2b94b; box-shadow: 0 3px 10px rgba(242,185,75,.25); }
   .flex:has(#fname:not(:empty)) label.fb-acc, .flex:has(#gname:not(:empty)) label.fb-gd { box-shadow: 0 0 0 3px rgba(34,160,107,.55); }
   #fname, #gname { flex: 1 0 100%; font-size: 14px; font-weight: 600; color: #1f7a52; word-break: break-all; margin: 0 0 4px; }
@@ -729,7 +732,7 @@
     <div id="countLine" class="count">🎤 已累計練唱 <b id="cnt">…</b> 次</div>
     <div class="credit">Made with <span class="heart">♥</span> by <b>OZ/P</b></div>
     <div class="loc">📍 Tainan, Taiwan</div>
-    <div class="ver" style="margin-top:6px;font-size:12px;opacity:.55;letter-spacing:.5px">版本 2612-v7.6</div>
+    <div class="ver" style="margin-top:6px;font-size:12px;opacity:.55;letter-spacing:.5px">版本 2612-v7.7</div>
   </footer>
 </main>
 <div id="mascot" class="away">
@@ -3777,6 +3780,8 @@ RNG_GUARD.forEach((id) => { const el = $(id); if (el) rngGuard(el); });
 
 /* ================= v6.8：改版歷程（新版本只要在最前面加一筆） ================= */
 var CHANGELOG = [   // 新 → 舊；tag：新增 / 優化 / 修正 / 調整
+  { v: 'v7.7', date: '2026/12/11', head: '「選擇伴奏」按鈕換顏色，和分頁不再混在一起', items: [
+    ['優化', '「歌曲」分頁的「選擇伴奏」按鈕改成海洋藍到青綠的漸層，和上方紫色的分頁、下方黃色的「選擇導唱」都分得清楚。'] ] },
   { v: 'v7.6', date: '2026/12/11', head: '滑動頁面誤觸滑桿，數值不會再跳', items: [
     ['修正', '上下滑動頁面時，手指不小心碰到滑桿，數值不會再跳到碰到的位置；點滑桿條的任何地方也不會改變數值。'],
     ['調整', '滑桿只有「按住圓點左右拖曳」或按兩旁的 －／＋ 才會改變數值；上下滑動照常捲動頁面。試聽的進度條維持原本點哪裡就跳到哪裡。'] ] },

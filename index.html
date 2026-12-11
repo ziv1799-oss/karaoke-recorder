@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>練唱錄音 · by OZ/P</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%8E%A4%3C/text%3E%3C/svg%3E">
-<!-- version: v7.7 (2612-v7.7) -->
+<!-- version: v7.8 (2612-v7.8) -->
 <style>
   :root { color-scheme: light; --ink: #2b2d42; --muted: #667085; --accent: #7c6cf0; }
   * { box-sizing: border-box; }
@@ -732,7 +732,7 @@
     <div id="countLine" class="count">🎤 已累計練唱 <b id="cnt">…</b> 次</div>
     <div class="credit">Made with <span class="heart">♥</span> by <b>OZ/P</b></div>
     <div class="loc">📍 Tainan, Taiwan</div>
-    <div class="ver" style="margin-top:6px;font-size:12px;opacity:.55;letter-spacing:.5px">版本 2612-v7.7</div>
+    <div class="ver" style="margin-top:6px;font-size:12px;opacity:.55;letter-spacing:.5px">版本 2612-v7.8</div>
   </footer>
 </main>
 <div id="mascot" class="away">
@@ -2999,8 +2999,7 @@ function tplState(t, playing, o) {
   if (st.hasLyrics) {
     const i = lyrIdx(st.t);
     if (i >= 0) { const L = LYR[i]; st.cur = L.text; st.prog = clamp((st.t - L.s) / Math.max(0.3, L.e - L.s), 0, 1); st.next = LYR[i + 1] ? LYR[i + 1].text : ''; }
-    else if (i === -1) st.next = LYR[0].text;
-    else { let j = LYR.findIndex((x) => x.s > st.t); st.next = j >= 0 ? LYR[j].text : ''; }
+    else { let j = LYR.findIndex((x) => x.s > st.t); st.next = j >= 0 ? LYR[j].text : ''; }      // v7.8：間奏／唱完（-1）也預覽「接下來要唱的那句」，不是第一句；最後一句之後就是空白
   }
   if (o.export) { const k = clamp(st.t / 0.8, 0, 1); st.arm = k; }
   return st;
@@ -3780,6 +3779,8 @@ RNG_GUARD.forEach((id) => { const el = $(id); if (el) rngGuard(el); });
 
 /* ================= v6.8：改版歷程（新版本只要在最前面加一筆） ================= */
 var CHANGELOG = [   // 新 → 舊；tag：新增 / 優化 / 修正 / 調整
+  { v: 'v7.8', date: '2026/12/11', head: '模板歌詞：間奏時預覽的「下一句」修正', items: [
+    ['修正', '模板畫面在間奏或一句唱完後，「下一句」會錯顯示成歌詞的第一句；現在會顯示接下來真正要唱的那一句，整首唱完後則不顯示。'] ] },
   { v: 'v7.7', date: '2026/12/11', head: '「選擇伴奏」按鈕換顏色，和分頁不再混在一起', items: [
     ['優化', '「歌曲」分頁的「選擇伴奏」按鈕改成海洋藍到青綠的漸層，和上方紫色的分頁、下方黃色的「選擇導唱」都分得清楚。'] ] },
   { v: 'v7.6', date: '2026/12/11', head: '滑動頁面誤觸滑桿，數值不會再跳', items: [

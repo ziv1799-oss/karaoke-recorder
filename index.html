@@ -3,9 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>練唱錄音 · by OZ/P</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%8E%A4%3C/text%3E%3C/svg%3E">
-<!-- version: v8.0 (2612-v8.0) -->
+<title>OZ/P STUDIO｜隨身練唱錄音室</title>
+<meta name="description" content="你的伴奏・你的聲音・你的舞台｜免下載、免註冊、錄音不上傳，打開就能開唱。">
+<link rel="icon" type="image/png" sizes="192x192" href="img/favicon.png">
+<link rel="apple-touch-icon" href="img/favicon.png">
+<meta name="theme-color" content="#cfe7fb">
+<meta property="og:title" content="OZ/P STUDIO｜隨身練唱錄音室">
+<meta property="og:description" content="你的伴奏・你的聲音・你的舞台｜免下載、免註冊、錄音不上傳，打開就能開唱。">
+<meta property="og:image" content="https://ziv1799-oss.github.io/karaoke-recorder/img/og-cover.png">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<!-- version: v8.1 (2612-v8.1) -->
 <style>
   :root { color-scheme: light; --ink: #2b2d42; --muted: #667085; --accent: #7c6cf0; }
   * { box-sizing: border-box; }
@@ -15,11 +23,39 @@
     background: linear-gradient(160deg, #cdf2e2 0%, #cfe7fb 50%, #e4d9fa 100%) fixed; }
   main { position: relative; z-index: 1; max-width: 640px; margin: 0 auto; padding: 16px 14px 140px; }
   h1 { font-size: 22px; margin: 6px 2px 12px; letter-spacing: .5px; }
+  /* v8.1：品牌標誌 */
+  .brand { display: flex; align-items: center; gap: 9px; min-width: 0; margin: 2px 0 8px 2px; }
+  .brandIco { width: 34px; height: 34px; flex: 0 0 auto; filter: drop-shadow(0 3px 6px rgba(111,95,240,.35)); }
+  .brandT { min-width: 0; }
+  .brandRow { display: flex; align-items: center; gap: 6px; }
+  .topbar .brand h1 { margin: 0; font-size: 19px; line-height: 1.15; letter-spacing: .4px; font-weight: 800; color: #2d2f4a; white-space: nowrap; }
+  .beta { font-size: 9.5px; font-weight: 800; letter-spacing: .8px; padding: 1px 6px; border-radius: 999px; color: #5a4fd6; background: #ece9ff; box-shadow: inset 0 0 0 1px #cfc8fb; line-height: 1.5; }
+  .brandSub { font-size: 11.5px; color: #7a7f9c; letter-spacing: 1.6px; margin-top: 1px; line-height: 1.2; }
+  @media (max-width: 380px) { .brand { gap: 7px; } .brandIco { width: 30px; height: 30px; } .topbar .brand h1 { font-size: 16.5px; letter-spacing: .2px; } .beta { font-size: 8.5px; padding: 1px 5px; } .brandSub { font-size: 10.5px; letter-spacing: 1.2px; } }
+  /* 影片還沒載入時的舞台卡（高度和空的影片框一樣，版面不會變高） */
+  #iabBanner { margin: 0 0 8px; padding: 8px 10px; border-radius: 14px; background: linear-gradient(135deg, #fff1d6, #ffe3e6); color: #6b3a14; font-size: 13px; line-height: 1.45; font-weight: 600; box-shadow: 0 2px 10px rgba(240,140,90,.18), inset 0 0 0 1px rgba(240,160,110,.45); }
+  #iabBanner[hidden] { display: none; }
+  #iabBanner .iabBtns { display: flex; gap: 6px; margin-top: 6px; }
+  #iabBanner button { margin: 0; padding: 6px 12px; min-height: 36px; font-size: 13px; font-weight: 700; border-radius: 999px; background: rgba(255,255,255,.85); color: #8a4210; box-shadow: inset 0 0 0 1.5px rgba(240,160,110,.6); }
+  #iabBanner #iabX { min-width: 40px; padding: 6px 10px; }
+  #stage { display: none; height: 150px; box-sizing: border-box; border-radius: 14px; overflow: hidden; padding: 8px 10px; text-align: center; color: #e0e7ff;
+    background: radial-gradient(120% 140% at 85% 0%, #2a2c52 0%, rgba(42,44,82,0) 55%), linear-gradient(135deg, #121322, #1c1e36); box-shadow: 0 6px 20px rgba(60,70,120,.22), inset 0 0 0 1px rgba(165,180,252,.16); }
+  body.stageOn #stage { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
+  body.stageOn #vid { display: none; }
+  #stage .stRow { display: flex; align-items: center; justify-content: center; gap: 7px; }
+  #stage .stIco { width: 26px; height: 26px; flex: 0 0 auto; }
+  #stage .stName { font-size: 19px; font-weight: 800; letter-spacing: .5px; color: #fff; line-height: 1.1; white-space: nowrap; }
+  #stage .beta { background: rgba(124,108,240,.28); color: #c7d2fe; box-shadow: inset 0 0 0 1px rgba(165,180,252,.6); }
+  #stage .stSub { font-size: 13.5px; font-weight: 700; color: #eef0ff; letter-spacing: 3px; margin-top: 1px; }
+  #stage .stTag { font-size: 12.5px; color: #a5b4fc; letter-spacing: .5px; }
+  #stage .stHr { width: 56%; height: 1px; background: rgba(255,255,255,.16); margin: 4px 0 3px; }
+  #stage .stFree { font-size: 12.5px; font-weight: 700; color: #e0e7ff; letter-spacing: .3px; }
+  #stage .stIndie { font-size: 11px; color: #949bc4; letter-spacing: .3px; }
   h1 .by { font-size: 12px; font-weight: 500; color: #8a8fa8; letter-spacing: 1px; margin-left: 6px; vertical-align: middle; }
   h2 { font-size: 16px; margin: 4px 0 8px; color: #4b4f6b; }
   video { width: 100%; background: #000; border-radius: 14px; display: block; box-shadow: 0 6px 20px rgba(60,70,120,.18); }
-  .card { background: rgba(255,255,255,.84); border: 1px solid rgba(255,255,255,.9); border-radius: 18px; padding: 14px; margin: 12px 0;
-    box-shadow: 0 4px 18px rgba(80,90,150,.10); }
+  .card { background: rgba(255,255,255,.80); border: 1px solid rgba(255,255,255,.8); border-radius: 18px; padding: 14px; margin: 12px 0;
+    box-shadow: 0 1px 2px rgba(80,90,150,.06), 0 6px 18px rgba(80,90,150,.09), 0 14px 32px rgba(80,90,150,.06); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
   button, .file { display: inline-block; font-size: 16px; padding: 12px 16px; border-radius: 12px; border: 0; background: #eef0f7; color: var(--ink); margin: 4px 6px 4px 0; font-family: inherit; }
   .file { background: #fff; box-shadow: inset 0 0 0 1.5px #c9c3f7; color: #5a4fd6; font-weight: 600; }
   button.primary { background: #ef4d5a; color: #fff; font-weight: 600; box-shadow: 0 3px 10px rgba(239,77,90,.3); }
@@ -136,13 +172,13 @@
   .foot .credit b { font-weight: 600; color: #7b7f99; }
 
   /* Q 版吉祥物 */
-  #mascot { position: fixed; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom)); z-index: 5; width: 68px; height: 100px;
+  #mascot { position: fixed; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom)); z-index: 5; width: 84px; height: 84px;
     transition: transform .35s ease, opacity .35s ease; -webkit-tap-highlight-color: transparent; }
-  #mascot img { width: 100%; height: 100%; display: block; filter: drop-shadow(0 3px 6px rgba(60,60,110,.25)); cursor: pointer; user-select: none; -webkit-user-drag: none; }
+  #mascot img { width: 100%; height: 100%; display: block; filter: drop-shadow(0 4px 8px rgba(60,60,110,.28)); cursor: pointer; user-select: none; -webkit-user-drag: none; }
   #mascot.away { transform: translateY(130%); opacity: 0; pointer-events: none; }
   #mascot.bounce img { animation: bounce .6s ease; }
   @keyframes bounce { 0%,100% { transform: translateY(0); } 30% { transform: translateY(-14px) rotate(-4deg); } 60% { transform: translateY(0) rotate(2deg); } 80% { transform: translateY(-5px); } }
-  #bubble { position: absolute; right: 58px; bottom: 74px; white-space: nowrap; background: #fff; color: var(--ink); font-size: 13px; font-weight: 600;
+  #bubble { position: absolute; right: 70px; bottom: 58px; white-space: nowrap; background: #fff; color: var(--ink); font-size: 13px; font-weight: 600;
     padding: 7px 11px; border-radius: 14px; box-shadow: 0 3px 12px rgba(60,60,110,.18); opacity: 0; transform: translateY(6px); transition: opacity .3s, transform .3s; pointer-events: none; }
   #bubble::after { content: ""; position: absolute; right: 6px; bottom: -6px; border: 7px solid transparent; border-top-color: #fff; border-bottom: 0; border-right: 0; }
   #bubble.show { opacity: 1; transform: translateY(0); }
@@ -326,7 +362,7 @@
   @media (max-width: 380px) { #tabs { gap: 2px; padding: 3px; } #tabs button { font-size: 14px; } #tabs button.gear { flex-basis: 40px; } }
   select#echoStyle { width: 100%; padding: 11px 12px; font-size: 16px; border-radius: 12px; border: 1.5px solid #d9d3fb; background: #fff; color: var(--ink); font-family: inherit; margin: 0 0 2px; }
   .warnNote { margin: 6px 0 4px; padding: 8px 10px; border-radius: 10px; background: #fff8e3; border: 1px solid #f3e0a6; color: #7a5a10; font-size: 13px; line-height: 1.5; }
-  details.sec { background: rgba(255,255,255,.84); border: 1px solid rgba(255,255,255,.9); border-radius: 18px; margin: 8px 0; box-shadow: 0 2px 10px rgba(80,90,150,.08); }
+  details.sec { background: rgba(255,255,255,.80); border: 1px solid rgba(255,255,255,.8); border-radius: 18px; margin: 8px 0; box-shadow: 0 1px 2px rgba(80,90,150,.06), 0 5px 14px rgba(80,90,150,.08); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
   details.sec > summary { display: flex; align-items: center; gap: 8px; padding: 13px 14px; cursor: pointer; list-style: none; font-weight: 700; font-size: 16px; color: #4b4f6b; user-select: none; -webkit-user-select: none; }
   details.sec > summary::-webkit-details-marker { display: none; }
   details.sec > summary::after { content: "▾"; margin-left: auto; color: #7c6cf0; font-size: 14px; transition: transform .2s; }
@@ -450,13 +486,33 @@
 <body>
 <div class="notes" aria-hidden="true"><span>♪</span><span>♫</span><span>♪</span><span>♬</span><span>♫</span><span>♪</span></div>
 <main>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><linearGradient id="swG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8d7bff"/><stop offset="1" stop-color="#6f5ff0"/></linearGradient></defs>
+    <symbol id="swIco" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="url(#swG)"/><g fill="#fff"><rect x="5.2" y="11.5" width="2.9" height="9" rx="1.45"/><rect x="10.1" y="7.8" width="2.9" height="16.4" rx="1.45"/><rect x="15" y="4.8" width="2.9" height="22.4" rx="1.45"/><rect x="19.9" y="9.5" width="2.9" height="13" rx="1.45"/><rect x="24.8" y="12.6" width="2.9" height="6.8" rx="1.45"/></g></symbol></svg>
   <div class="topbar">
-    <h1>練唱錄音<span class="by">by OZ/P</span></h1>
+    <div class="brand">
+      <svg class="brandIco" viewBox="0 0 32 32" aria-hidden="true"><use href="#swIco"/></svg>
+      <div class="brandT">
+        <div class="brandRow"><h1>OZ/P STUDIO</h1><span class="beta">BETA</span></div>
+        <div class="brandSub">隨身練唱錄音室</div>
+      </div>
+    </div>
   </div>
   <button id="helpBtn" type="button" class="helpbtn" aria-label="使用說明"><span class="hbIco">❓</span><span class="hbShort">說明</span><span class="hbLong" hidden>第一次使用？<br>請看說明</span></button>
 
+  <div id="iabBanner" hidden role="alert">
+    <span class="iabTxt">偵測到你正在使用 App 內建瀏覽器，錄音或下載可能會異常。建議點右上角選單改用 Chrome 或 Safari 開啟。</span>
+    <span class="iabBtns"><button type="button" id="iabCopy">📋 複製網址</button><button type="button" id="iabX" aria-label="關閉提醒">✕</button></span>
+  </div>
   <canvas id="tplCv" hidden aria-label="畫面模板預覽"></canvas>
   <video id="vid" playsinline></video>
+  <div id="stage" aria-label="OZ/P STUDIO 隨身練唱錄音室">
+    <div class="stRow"><svg class="stIco" viewBox="0 0 32 32" aria-hidden="true"><use href="#swIco"/></svg><b class="stName">OZ/P STUDIO</b><span class="beta">BETA</span></div>
+    <div class="stSub">隨身練唱錄音室</div>
+    <div class="stTag">你的伴奏・你的聲音・你的舞台</div>
+    <div class="stHr"></div>
+    <div class="stFree">免下載｜免註冊｜錄音不上傳</div>
+    <div class="stIndie">個人獨立開發・一起玩・一起測試</div>
+  </div>
   <div id="underVid">
     <div id="meterBox" hidden>
       <div class="meter" role="meter" aria-label="麥克風音量"><div id="meterBar"></div></div>
@@ -746,18 +802,18 @@
 
 
   <footer class="card foot">
-    <p class="hi">💚 歡迎大家一起來練唱！</p>
+    <p class="hi">💚 歡迎來到 OZ/P STUDIO，一起來練唱！</p>
     <p>本工具免費開放使用、沒有廣告，也不蒐集姓名、電話等個人資料。錄音只存在你自己的手機裡，請安心使用。</p>
     <p>🎵 伴奏請自行準備。</p>
     <div id="countLine" class="count">🎤 已累計練唱 <b id="cnt">…</b> 次</div>
     <div class="credit">Made with <span class="heart">♥</span> by <b>OZ/P</b></div>
     <div class="loc">📍 Tainan, Taiwan</div>
-    <div class="ver" style="margin-top:6px;font-size:12px;opacity:.55;letter-spacing:.5px">版本 2612-v8.0</div>
+    <div class="ver" style="margin-top:6px;font-size:12px;opacity:.55;letter-spacing:.5px">版本 2612-v8.1</div>
   </footer>
 </main>
 <div id="mascot" class="away">
   <div id="bubble" role="status">一起來唱歌吧！🎤</div>
-  <img src="ozp.webp" alt="OZ/P 的 Q 版形象" width="68" height="100" decoding="async">
+  <img src="img/mascot.webp" alt="OZ/P 的 Q 版形象" width="84" height="84" decoding="async">
 </div>
 
 <div id="setSheet" data-tabpanel="set" role="dialog" aria-modal="true" aria-label="設定" hidden>
@@ -3242,7 +3298,7 @@ var HELP_PAGES = [
   { img: 'help-10', title: '我的設定', lines: ['音量、回聲、對齊、監聽延遲、修音等設定都會自動記住。', '按分頁列右邊的 ⚙️ 打開「設定」，可以存成三組常用設定，一鍵套用。', '長按名稱或按 ✏️ 可以改名。', '想再看一次說明，按右上角「❓ 說明」。'] },
   { about: true, title: '💚 關於這個網頁',
     welcome: '歡迎大家免費使用，練唱開心最重要！',
-    paras: ['這個網頁由 OZ/P 設計製作，從 v1.0 一路改到現在。', '可以盡量分享網址給朋友；請勿複製網頁內容、改名重新發布或拿去商業使用。', '歌曲、伴奏與 MV 的版權屬於原唱與原版權方，僅供個人練唱。'],
+    paras: ['OZ/P STUDIO 由 OZ/P 個人獨立設計製作，從 v1.0 一路改到現在。', '可以盡量分享網址給朋友；請勿複製網頁內容、改名重新發布或拿去商業使用。', '歌曲、伴奏與 MV 的版權屬於原唱與原版權方，僅供個人練唱。'],
     small: '影片匯出使用開源元件 mediabunny（MPL-2.0 授權）', copy: '© 2026 OZ/P · 📍 Tainan, Taiwan' }
 ];
 function helpBuild() {
@@ -3909,8 +3965,40 @@ $('skip5').addEventListener('click', () => { recSkipTo((recPaused ? recPauseVpos
 $('skipLyr').addEventListener('click', () => { const t = recPaused ? recPauseVpos : playPos(), nx = recNextLyric(t); if (nx) recSkipTo(Math.max(t, nx.s - 5), 'lyric', nx.s); });
 $('outroBtn').addEventListener('click', () => { if (!recording) return; keepFullOutro = true; stopRecording(); });
 
+
+/* ================= v8.1：影片還沒載入時的舞台卡 ================= */
+function stageUpdate() {
+  const on = !vid.getAttribute('src') && !recording && !tplActive();
+  document.body.classList.toggle('stageOn', on);
+}
+['loadstart', 'loadedmetadata', 'emptied', 'playing'].forEach((ev) => vid.addEventListener(ev, stageUpdate));
+$('pick').addEventListener('change', () => setTimeout(stageUpdate, 0));
+setInterval(stageUpdate, 250); stageUpdate();
+
+
+/* ================= v8.1：App 內建瀏覽器提醒（LINE、Facebook、IG… 錄音／下載常常不正常） ================= */
+function iabDetect(ua) {
+  ua = String(ua == null ? navigator.userAgent : ua);
+  return /\bLine\/|FBAN|FBAV|FB_IAB|Instagram|Barcelona|Messenger|MicroMessenger|BytedanceWebview|musical_ly|; wv\)/i.test(ua);
+}
+function iabShown() { try { return sessionStorage.getItem('ozp-iab-dismissed-v1') === '1'; } catch (e) { return false; } }
+function iabUpdate(ua) { $('iabBanner').hidden = !(iabDetect(ua) && !iabShown()); }
+$('iabX').addEventListener('click', () => { try { sessionStorage.setItem('ozp-iab-dismissed-v1', '1'); } catch (e) {} $('iabBanner').hidden = true; });
+$('iabCopy').addEventListener('click', async () => {
+  const b = $('iabCopy'), url = location.href; let ok = false;
+  try { await navigator.clipboard.writeText(url); ok = true; } catch (e) {}
+  if (!ok) { try { const t = document.createElement('textarea'); t.value = url; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;opacity:0;top:0;left:0'; document.body.appendChild(t); t.select(); ok = document.execCommand('copy'); t.remove(); } catch (e) {} }
+  b.textContent = ok ? '已複製！' : '長按網址列複製'; setTimeout(() => { b.textContent = '📋 複製網址'; }, 1800);
+});
+iabUpdate();
+
 /* ================= v6.8：改版歷程（新版本只要在最前面加一筆） ================= */
 var CHANGELOG = [   // 新 → 舊；tag：新增 / 優化 / 修正 / 調整
+  { v: 'v8.1', date: '2026/12/12', head: '全新品牌「OZ/P STUDIO」與新吉祥物', items: [
+    ['新增', '網頁正式命名為「OZ/P STUDIO｜隨身練唱錄音室」：新的標誌（聲波圖示＋BETA 標籤）、分頁標題、網站圖示，分享連結時也會顯示專屬的預覽圖。'],
+    ['新增', '還沒載入伴奏時，影片位置不再是一塊黑色，改成深色的錄音室舞台卡，寫著品牌和「免下載｜免註冊｜錄音不上傳」；載入伴奏後就會自動換回影片。'],
+    ['新增', '如果是在 LINE、Facebook、Instagram 等 App 內建瀏覽器開啟，頁面上方會出現提醒，建議改用 Chrome 或 Safari，並附「📋 複製網址」按鈕（一般瀏覽器不會出現）。'],
+    ['優化', '右下角的吉祥物換成新的 Q 版麥克風肖像；卡片改成更柔和的霧面玻璃質感和層次陰影。'] ] },
   { v: 'v8.0', date: '2026/12/11', head: '螢幕不自動變暗、錄音中可快進長間奏、自動結尾', items: [
     ['新增', '錄音和製作影片時，螢幕會保持開啟、不會自動變暗鎖屏；製作影片時也會提醒「請保持畫面開啟、不要切換 App」。'],
     ['新增', '錄音中可以按「⏩ +5 秒」快進伴奏；有載入歌詞時，間奏很長會出現「⏭ 跳到下一句前」，直接跳到下一句前 5 秒並倒數入歌。快進的部分人聲是安靜的，成品的伴奏仍然完整、歌聲對得上。'],

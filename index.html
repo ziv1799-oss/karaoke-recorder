@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>練唱錄音 · by OZ/P</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%8E%A4%3C/text%3E%3C/svg%3E">
-<!-- version: v7.5 (2612-v7.5) -->
+<!-- version: v7.6 (2612-v7.6) -->
 <style>
   :root { color-scheme: light; --ink: #2b2d42; --muted: #667085; --accent: #7c6cf0; }
   * { box-sizing: border-box; }
@@ -230,6 +230,11 @@
   .fxrow b.val { grid-column: 2; grid-row: 1; }
   .fxrow button.step { width: 40px; height: 40px; font-size: 22px; }
   .fxrow input[type=range] { margin: 0; }
+  /* v7.6：滑桿本體不接收點擊（由外層判斷是不是拖圓點），上下滑動照常捲頁 */
+  .rngG { position: relative; display: flex; align-items: center; flex: 1 1 auto; min-width: 0; touch-action: pan-y; cursor: pointer; border-radius: 8px; }
+  .rngG input[type=range] { pointer-events: none; width: 100%; }
+  .rngG:focus-visible { outline: 2px solid #7c6cf0; outline-offset: 2px; }
+  .rngG.drag { cursor: grabbing; }
   button.nrBtn { width: 100%; min-height: 44px; margin: 4px 0; padding: 8px 12px; border-radius: 12px; background: #f1eefe; color: #4b3fc0; font-size: 15px; font-weight: 600; box-shadow: inset 0 0 0 1.5px #d9d3fb; }
   button.nrBtn.main { background: #7c6cf0; color: #fff; font-size: 17px; box-shadow: 0 3px 10px rgba(124,108,240,.3); }
   button.nrBtn:disabled { opacity: .55; }
@@ -724,7 +729,7 @@
     <div id="countLine" class="count">🎤 已累計練唱 <b id="cnt">…</b> 次</div>
     <div class="credit">Made with <span class="heart">♥</span> by <b>OZ/P</b></div>
     <div class="loc">📍 Tainan, Taiwan</div>
-    <div class="ver" style="margin-top:6px;font-size:12px;opacity:.55;letter-spacing:.5px">版本 2612-v7.5</div>
+    <div class="ver" style="margin-top:6px;font-size:12px;opacity:.55;letter-spacing:.5px">版本 2612-v7.6</div>
   </footer>
 </main>
 <div id="mascot" class="away">
@@ -3709,8 +3714,72 @@ $('nrGoRec').addEventListener('click', () => { showTab('rec', true); setTimeout(
 }));
 nrLoad(); nrStatUi();
 
+/* ================= v7.6：滑桿要碰到圓點才能拖，點滑桿條或上下滑動都不會改數值 ================= */
+var RNG_GUARD = ['gvol', 'mvol', 'mtrim', 'acc', 'vox', 'off', 'fx_de', 'fx_br', 'fx_lc', 'fx_cp', 'fx_bt', 'fx_wm', 'fx_nr', 'eamt', 'elen', 'edly'];
+var RNG_HIT = 26, RNG_LOCK = 8, RNG_THUMB = 20;   // 圓點左右各約 26 px 內才抓得到；移動 8 px 後判斷方向
+function rngThumbX(inp) {
+  const r = inp.getBoundingClientRect(), min = +inp.min, max = +inp.max, f = max > min ? (+inp.value - min) / (max - min) : 0;
+  return r.left + RNG_THUMB / 2 + f * Math.max(0, r.width - RNG_THUMB);
+}
+function rngSnap(inp, v) {
+  const st = +inp.step || 1, min = +inp.min, max = +inp.max;
+  v = min + Math.round((v - min) / st) * st; v = +v.toFixed(4);
+  return clamp(v, min, max);
+}
+function rngGuard(inp) {
+  const w = document.createElement('div'); w.className = 'rngG';
+  inp.parentNode.insertBefore(w, inp); w.appendChild(inp);
+  inp.tabIndex = -1; w.tabIndex = inp.disabled ? -1 : 0; w.setAttribute('role', 'slider');
+  if (inp.getAttribute('aria-label')) w.setAttribute('aria-label', inp.getAttribute('aria-label'));
+  else { const lab = inp.closest('.fxrow') ? inp.closest('.fxrow').querySelector('label') : (inp.previousElementSibling && inp.previousElementSibling.tagName === 'LABEL' ? inp.previousElementSibling : null) || document.querySelector('label[for="' + inp.id + '"]');
+    if (lab) w.setAttribute('aria-label', lab.textContent.trim()); }
+  const sync = () => { w.setAttribute('aria-valuemin', inp.min); w.setAttribute('aria-valuemax', inp.max); w.setAttribute('aria-valuenow', inp.value); w.setAttribute('aria-disabled', inp.disabled ? 'true' : 'false'); };
+  sync(); ['input', 'change'].forEach((ev) => inp.addEventListener(ev, sync));
+  const setV = (v, end) => {
+    v = rngSnap(inp, v);
+    if (v !== +inp.value) { inp.value = v; inp.dispatchEvent(new Event('input', { bubbles: true })); }
+    if (end) inp.dispatchEvent(new Event('change', { bubbles: true }));
+  };
+  let st = null;
+  w.addEventListener('pointerdown', (e) => {
+    if (inp.disabled || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    st = { id: e.pointerId, x: e.clientX, y: e.clientY, hit: Math.abs(e.clientX - rngThumbX(inp)) <= RNG_HIT, mode: 0, v0: +inp.value, last: +inp.value };
+    try { w.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  w.addEventListener('pointermove', (e) => {
+    if (!st || e.pointerId !== st.id || st.mode < 0) return;
+    const dx = e.clientX - st.x, dy = e.clientY - st.y;
+    if (st.mode === 0) {
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < RNG_LOCK) return;
+      if (Math.abs(dy) >= Math.abs(dx) || !st.hit) { st.mode = -1; return; }      // 上下滑動（捲頁）或起點不在圓點附近：不動數值
+      st.mode = 1; w.classList.add('drag'); w.focus({ preventScroll: true });
+    }
+    const r = inp.getBoundingClientRect(), usable = Math.max(1, r.width - RNG_THUMB);
+    setV(st.v0 + dx / usable * (+inp.max - +inp.min), false);
+  });
+  const end = (e) => {
+    if (!st || e.pointerId !== st.id) return;
+    if (st.mode === 1) { w.classList.remove('drag'); inp.dispatchEvent(new Event('change', { bubbles: true })); }
+    st = null;
+  };
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((ev) => w.addEventListener(ev, end));
+  w.addEventListener('keydown', (e) => {      // 鍵盤：方向鍵 ±1 格、PageUp/PageDown 大一點、Home/End 到頭尾
+    if (inp.disabled) return;
+    const st0 = +inp.step || 1, v = +inp.value; let nv = null;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowUp') nv = v + st0; else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') nv = v - st0;
+    else if (e.key === 'PageUp') nv = v + st0 * 10; else if (e.key === 'PageDown') nv = v - st0 * 10;
+    else if (e.key === 'Home') nv = +inp.min; else if (e.key === 'End') nv = +inp.max;
+    if (nv === null) return;
+    e.preventDefault(); setV(nv, true);
+  });
+}
+RNG_GUARD.forEach((id) => { const el = $(id); if (el) rngGuard(el); });
+
 /* ================= v6.8：改版歷程（新版本只要在最前面加一筆） ================= */
 var CHANGELOG = [   // 新 → 舊；tag：新增 / 優化 / 修正 / 調整
+  { v: 'v7.6', date: '2026/12/11', head: '滑動頁面誤觸滑桿，數值不會再跳', items: [
+    ['修正', '上下滑動頁面時，手指不小心碰到滑桿，數值不會再跳到碰到的位置；點滑桿條的任何地方也不會改變數值。'],
+    ['調整', '滑桿只有「按住圓點左右拖曳」或按兩旁的 －／＋ 才會改變數值；上下滑動照常捲動頁面。試聽的進度條維持原本點哪裡就跳到哪裡。'] ] },
   { v: 'v7.5', date: '2026/12/10', head: '滑桿都能用 －／＋ 微調，新增「環境音降噪」', items: [
     ['新增', '「修音」的每一條滑桿（唇齒音、呼吸聲、低頻、壓縮、亮度、溫暖）和新的降噪滑桿，左右都有 －／＋ 按鈕，一次動 1 格，按住會連續調、越按越快；旁邊直接顯示數字。'],
     ['新增', '「錄音」分頁新增「🔇 錄 5 秒環境音」：錄一段風扇、冷氣的聲音當樣本，會記住，之後每首歌都能照著樣本把雜音消掉。'],

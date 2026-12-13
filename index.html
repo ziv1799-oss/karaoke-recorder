@@ -13,7 +13,7 @@
 <meta property="og:image" content="https://ziv1799-oss.github.io/karaoke-recorder/img/og-cover.png">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
-<!-- version: v8.3 (2612-v8.3) -->
+<!-- version: v9.0 (2612-v9.0) -->
 <style>
   :root { color-scheme: light; --ink: #2b2d42; --muted: #667085; --accent: #7c6cf0; }
   * { box-sizing: border-box; }
@@ -490,6 +490,68 @@
   #dlSheet #dlPickLoc[hidden] { display: none; }
   @media (min-width: 600px) { #dlSheet { align-items: center; } #dlSheet .dlCard2 { border-radius: 22px; } }
   @media (max-height: 560px) { #dlSheet .dlCard2 { padding-top: 8px; } #dlSheet .dlInfo { margin-top: 6px; } }
+
+  /* ===== v9.0 ===== */
+  .impCard { padding: 12px 14px; }
+  label.impBtn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin: 0; padding: 13px 12px; min-height: 52px; border-radius: 14px; background: linear-gradient(135deg, #7c6cf0, #5b8def); color: #fff; font-size: 16px; font-weight: 800; box-shadow: 0 4px 12px rgba(124,108,240,.32); text-align: center; line-height: 1.3; cursor: pointer; }
+  label.impBtn small { display: block; font-size: 12px; font-weight: 600; opacity: .9; }
+  .impSum { margin: 8px 2px 0; font-size: 14px; font-weight: 700; color: #1d7a50; }
+  .impSum:empty { display: none; }
+  .impNote { font-size: 12.5px; color: var(--muted); margin: 4px 2px 0; line-height: 1.45; }
+  .impNote:empty { display: none; }
+  .lyrList { max-height: 230px; overflow-y: auto; overscroll-behavior: contain; margin: 6px 0; border-radius: 12px; background: #f7f6ff; box-shadow: inset 0 0 0 1px #e4e0fb; -webkit-overflow-scrolling: touch; }
+  .lyrList:empty { display: none; }
+  .lyrList button { display: flex; gap: 8px; align-items: baseline; width: 100%; margin: 0; padding: 9px 10px; border-radius: 0; background: transparent; font-size: 15px; text-align: left; border-bottom: 1px solid #ece9fb; color: var(--ink); min-height: 40px; }
+  .lyrList button .lt { flex: 0 0 auto; font-size: 12px; color: #8a8fb0; font-variant-numeric: tabular-nums; }
+  .lyrList button .lx { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+  .lyrList button.cur { background: #ece8ff; color: #4b3fc0; font-weight: 700; }
+  .lyrList button.inAB { box-shadow: inset 4px 0 0 #ff9f1c; }
+  .abBar { position: relative; height: 22px; margin: 8px 0 4px; border-radius: 999px; background: #e3e6f2; overflow: hidden; cursor: pointer; touch-action: manipulation; }
+  .abBar .abFill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: rgba(124,108,240,.35); }
+  .abBar .abBand { position: absolute; top: 0; bottom: 0; background: rgba(255,159,28,.55); box-shadow: inset 2px 0 0 #ff7a00, inset -2px 0 0 #ff7a00; }
+  .abBar .abHead { position: absolute; top: 0; bottom: 0; width: 3px; margin-left: -1px; background: #4b3fc0; }
+  .abTime { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .abRow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 6px 0 2px; }
+  .abRow button { margin: 0; padding: 10px 2px; min-height: 44px; font-size: 14px; font-weight: 700; background: #f1eefe; color: #5a4fd6; box-shadow: inset 0 0 0 1.5px #d9d3fb; }
+  .abRow button.on { background: #ff9f1c; color: #fff; box-shadow: none; }
+  .abPickRow { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 4px; }
+  .abPickRow button { margin: 0; padding: 8px 12px; min-height: 40px; font-size: 14px; font-weight: 600; border-radius: 999px; }
+  .abPickRow button.on { background: #ff9f1c; color: #fff; }
+  .abInfo { font-size: 13.5px; font-weight: 700; color: #b35c00; }
+  .vuTrack { position: relative; height: 22px; border-radius: 999px; overflow: hidden; background: linear-gradient(90deg, #22a06b 0%, #4cc38a 60%, #f0b400 75%, #f0b400 91%, #e0303e 92%, #e0303e 100%); }
+  #vuMask { position: absolute; right: 0; top: 0; bottom: 0; width: 100%; background: #dfe2ee; transition: width .05s linear; }
+  #vuPeak { position: absolute; top: 0; bottom: 0; width: 3px; left: 0; background: #2b2d42; opacity: .7; }
+  .vuScale { display: grid; grid-template-columns: 20fr 55fr 17fr 8fr; font-size: 11px; color: var(--muted); text-align: center; margin-top: 2px; white-space: nowrap; }
+  .vuRow { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+  .vuRow button.nrBtn { flex: 1 1 auto; width: auto; margin: 0; }
+  .vuRow button.nrBtn.on { background: #22a06b; color: #fff; box-shadow: none; }
+  #vuDb { flex: 0 0 auto; min-width: 70px; text-align: right; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  #vuZone { font-weight: 800; }
+  #vuZone.z-quiet { color: #8a8fb0; } #vuZone.z-ok { color: #1d8a5b; } #vuZone.z-hot { color: #b07d00; } #vuZone.z-clip { color: #e0303e; }
+  button.vuClip { display: block; width: 100%; margin: 8px 0 0; padding: 10px 12px; border-radius: 12px; background: #e0303e; color: #fff; font-size: 14.5px; font-weight: 800; text-align: left; animation: vuBlink 1s ease-in-out infinite; }
+  @keyframes vuBlink { 50% { background: #b5121f; } }
+  .takeBar { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin: 6px 0; }
+  .takeBar:empty { display: none; }
+  .takeBar button.tk { margin: 0; padding: 8px 12px; min-height: 40px; border-radius: 999px; font-size: 14px; font-weight: 700; background: #f1eefe; color: #5a4fd6; box-shadow: inset 0 0 0 1.5px #d9d3fb; }
+  .takeBar button.tk.sel { background: #7c6cf0; color: #fff; box-shadow: none; }
+  .takeTools { display: flex; gap: 6px; flex-wrap: wrap; }
+  .takeTools button { margin: 0; padding: 8px 12px; min-height: 40px; font-size: 13.5px; font-weight: 600; border-radius: 999px; }
+  #post .takeBar, #mixCard > .takeWrap { margin: 0 0 8px; }
+  .takeWrap { background: rgba(255,255,255,.8); border-radius: 18px; padding: 10px 12px; margin: 8px 0; box-shadow: 0 1px 2px rgba(80,90,150,.06), 0 5px 14px rgba(80,90,150,.08); }
+  .takeWrap .tkT { font-size: 14px; font-weight: 700; color: #4b4f6b; }
+  #punchBar { margin: 8px 0 2px; padding: 10px 12px; border-radius: 14px; background: rgba(20,24,52,.9); color: #fff; font-size: 17px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+  #punchBar.rec { background: linear-gradient(135deg, #ff5a5f, #c81d3a); }
+  #punchBar .pbTxt { flex: 1 1 auto; min-width: 0; }
+  #punchBar button { margin: 0; padding: 8px 12px; min-height: 40px; font-size: 14px; font-weight: 700; border-radius: 999px; background: #fff; color: #c81d3a; }
+  .calBadge { display: inline-block; margin: 2px 0 6px; padding: 4px 12px; border-radius: 999px; font-size: 13.5px; font-weight: 700; background: #eef0f7; color: #667085; }
+  .calBadge.ok { background: #dcf5e8; color: #1d7a50; }
+  details.sub { margin-top: 6px; border-radius: 12px; background: #f7f6ff; padding: 0 10px; }
+  details.sub > summary { padding: 10px 2px; font-size: 14.5px; font-weight: 700; color: #5a4fd6; cursor: pointer; }
+  details.sub[open] { padding-bottom: 8px; }
+  #emonAdv { margin-top: 8px; }
+  #emonAdv > summary { font-size: 14.5px; }
+  #emonAdvTag { font-size: 12px; font-weight: 700; padding: 1px 8px; border-radius: 999px; background: #dcf5e8; color: #1d7a50; margin-left: 6px; }
+  #emonAdvTag:empty { display: none; }
 </style>
 </head>
 <body>
@@ -548,6 +610,7 @@
       <button type="button" id="outroBtn">🏁 自動結尾</button>
     </div>
     <div id="recCd" hidden aria-live="assertive"></div>
+    <div id="punchBar" hidden aria-live="assertive"><span class="pbTxt" id="punchTxt"></span><button type="button" id="punchStopBtn">■ 停止補錄</button></div>
     <div id="status" class="status muted">先選擇一支伴奏 MV。</div>
   </div>
 
@@ -560,6 +623,12 @@
   </div>
 
   <div class="tabpanel active" data-tabpanel="song" role="tabpanel">
+    <div class="card impCard" id="impCard">
+      <label class="impBtn" for="songAll"><span>📂</span><span>一次匯入整首歌<small>伴奏＋導唱＋歌詞，一次複選，自動歸位</small></span></label>
+      <input id="songAll" type="file" multiple accept="audio/*,video/*,.lrc,.txt,.srt,.ass,.vtt,.mp3,.wav,.m4a,.aac,.ogg,.flac,.mp4,.webm,.mov">
+      <div id="impSum" class="impSum" aria-live="polite"></div>
+      <div id="impNote" class="impNote"></div>
+    </div>
     <div class="card">
       <div class="flex">
         <label class="file fbtn fb-acc" for="pick"><span class="fbIco">🎵</span><span class="fbT"><b>選擇伴奏</b><small>伴奏 MV 或音檔</small></span></label>
@@ -600,14 +669,52 @@
       <div id="lyrMsg1" class="muted"></div>
       <p class="hint">伴奏是音檔（沒有字幕）時，選了歌詞檔，上方畫面會在播放和錄音時即時顯示歌詞；想換成唱盤、風景等畫面，到「模板」分頁選。這裡和「模板」分頁用的是同一份歌詞。</p>
     </div>
+
+    <div class="card" id="abCard">
+      <h2>📜 點句跳唱＋🔁 A-B 循環</h2>
+      <div class="abBar" id="abBar" role="slider" aria-label="歌曲進度（點一下跳轉）"><div class="abFill" id="abFill"></div><div class="abBand" id="abBand" hidden></div><div class="abHead" id="abHead"></div></div>
+      <div class="abTime"><span id="abNow">0:00 / 0:00</span><span id="abInfo" class="abInfo"></span></div>
+      <div class="abRow">
+        <button type="button" id="abSetA">設 A 點</button>
+        <button type="button" id="abSetB">設 B 點</button>
+        <button type="button" id="abLoop">🔁 循環</button>
+        <button type="button" id="abClear">清除</button>
+      </div>
+      <div class="abPickRow"><button type="button" id="abPick">👆 點兩句設區段</button><span class="hint" id="abPickHint" style="margin:0">點一句歌詞就從前 1.5 秒開始唱</span></div>
+      <div id="lyrList" class="lyrList" role="list"></div>
+      <p class="hint" id="lyrListEmpty">載入歌詞檔後，這裡會列出每一句，點哪句就從哪句開始唱；設好 A-B 區段，還能到「錄音」分頁只補錄唱壞的那段。</p>
+    </div>
   </div>
 
   <div class="tabpanel" data-tabpanel="rec" role="tabpanel">
+    <div class="card" id="vuCard">
+      <h2>🎙️ 收音音量（開唱前先試兩句）</h2>
+      <div class="vuTrack" role="meter" aria-label="即時收音音量"><div id="vuMask"></div><div id="vuPeak"></div></div>
+      <div class="vuScale"><span>偏小</span><span>剛好</span><span>偏大</span><span>爆音</span></div>
+      <div class="vuRow"><button type="button" id="vuTest" class="nrBtn">🎙️ 試麥克風（不錄音）</button><span id="vuDb"><span id="vuZone">—</span></span></div>
+      <button type="button" id="vuClip" class="vuClip" hidden>⚠️ 爆音！請調小麥克風音量或稍微離遠一點 <b id="vuClipN"></b>（點一下清除）</button>
+      <p class="hint" id="vuMsg" style="margin-top:6px">對著麥克風唱最大聲的那句，停在「剛好」或「偏大」的開頭最理想；錄音時這裡也會即時跳動。</p>
+    </div>
+    <div class="card" id="takeCard">
+      <h2>🎞️ 錄音版本（最多保留 3 版）</h2>
+      <div class="takeBar" data-takebar></div>
+      <div class="takeTools" id="takeTools" hidden><button type="button" id="takeStar">⭐ 標記最佳</button><button type="button" id="takeDel">🗑️ 刪除這版</button></div>
+      <p class="hint" id="takeHint">每錄完一次就多一版，點一下就能切換比較，後製、補錄和下載都會跟著這一版。</p>
+    </div>
+    <div class="card" id="punchCard">
+      <h2>✂️ 分段補錄（只重錄唱壞的那段）</h2>
+      <div class="abInfo" id="punchRange">還沒設定 A-B 區段</div>
+      <button type="button" id="punchBtn" class="nrBtn main">✂️ 補錄 A–B 段</button>
+      <div class="takeTools"><button type="button" id="punchPv" hidden>🎧 試聽接縫</button><button type="button" id="punchUndo" hidden>↩️ 復原補錄前</button></div>
+      <p class="hint">先到「歌曲」分頁點兩句歌詞（或用 A／B 按鈕）設好區段。按下後會從 A 點前 3 秒開始播伴奏讓你預備，到 A 點自動開錄、到 B 點自動停，新的一段會無縫接回原本的錄音。</p>
+      <p class="muted" id="punchMsg" aria-live="polite"></p>
+    </div>
     <div class="card">
       <h2>🎧 錄音與監聽</h2>
       <p class="muted">建議戴有線耳機，錄音會比較乾淨；藍牙耳機延遲較大，錄完可以用「後製」分頁的「對齊」滑桿修正。</p>
       <label class="muted"><input type="checkbox" id="ec"> 沒戴耳機、直接用喇叭播放（開啟回音消除）</label>
-      <div class="sep"></div>
+      <details class="sub" id="emonAdv">
+        <summary>🎧 進階：瀏覽器即時耳返設定（外接耳機孔麥克風免開）<span id="emonAdvTag"></span></summary>
       <label class="muted" style="display:block;margin:4px 0"><input type="checkbox" id="emon"> 錄音時耳機聽回聲（預設關閉）</label>
       <label class="muted" style="display:block;margin:6px 0 4px"><input type="checkbox" id="emonDry"> 🎧 同時聽見自己的原音（乾聲耳返，預設關閉）</label>
       <p class="warnNote" id="emonWarn">⚠️ 即時監聽在部分手機/耳機上會有延遲，如果影響錄音，建議先關閉，錄完再到「後製」加回聲（不影響成品）。</p>
@@ -626,6 +733,7 @@
         <p class="hint">原音延遲只能再加慢、不能比硬體更快，通常維持 0 ms 最即時。</p>
       </div>
       <p id="emonNote" class="muted" hidden>僅供耳機即時監聽，不會錄進人聲；瀏覽器無法消除硬體基礎延遲，有線耳機效果最佳，藍牙耳機延遲較大建議只開回聲。<br>瀏覽器回報的音訊延遲：<b id="monLatV">開始錄音後顯示</b></p>
+      </details>
       <label class="row" for="echoStyle">🎤 回聲風格（監聽和成品共用）</label>
       <select id="echoStyle" aria-label="回聲風格">
         <option value="off">關</option><option value="soft">🌿 輕柔</option><option value="ktv">🎤 KTV</option><option value="hall">🏛️ 大廳</option>
@@ -644,6 +752,21 @@
       <p class="hint">這 5 秒請不要出聲，讓風扇、冷氣聲被錄進去。</p>
       <p class="muted" id="nrRecStat" aria-live="polite"></p>
       <button type="button" id="nrClear" class="nrBtn" hidden>清除環境音樣本</button>
+    </div>
+    <div class="card" id="calCard">
+      <h2>⏱️ 錄音延遲校正（測一次就記住）</h2>
+      <p class="muted">外接麥克風或手機錄音常有幾十毫秒固定延遲。測一次後會自動記住，以後每次錄完都自動對齊伴奏！</p>
+      <div id="calBadge" class="calBadge">尚未校正（使用估計值）</div>
+      <button type="button" id="calAuto" class="nrBtn main">🔊 自動嗶聲校正（推薦，約 3 秒）</button>
+      <p class="hint">請把耳機貼近麥克風（或暫時開喇叭），按下後會發出 3 聲短嗶聲，這幾秒請保持安靜。</p>
+      <p class="muted" id="calStat" aria-live="polite"></p>
+      <details class="sub" id="calManual">
+        <summary>👏 手動微調／歸零</summary>
+        <label class="row" for="calMs">補償延遲<b id="calMsV" class="val"></b></label>
+        <input id="calMs" type="range" min="0" max="400" step="5" value="0">
+        <p class="hint">測不到（環境太吵、耳機隔音太好）時，可以直接調整；聽起來歌聲比伴奏慢就往右加。</p>
+        <button type="button" id="calClear" class="nrBtn">清除已儲存校正</button>
+      </details>
     </div>
     <div class="card">
       <h2>🎯 音準</h2>
@@ -670,6 +793,7 @@
       <p class="muted">🎚️ 錄完一首歌，這裡會自動打開：試聽、調音量、修音、加回聲，再下載。<br>修音和回聲現在就能先設定好，會自動記住。</p>
     </div>
     <div id="mixCard" hidden>
+      <div class="takeWrap" id="takeWrapPost" hidden><div class="tkT">🎞️ 錄音版本（點一下切換比較）</div><div class="takeBar" data-takebar></div></div>
       <details class="sec" id="secPlay" open>
         <summary><span class="secT">▶ 試聽與音量</span></summary>
         <div class="secBody">
@@ -837,7 +961,7 @@
     <div id="countLine" class="count">🎤 已累計練唱 <b id="cnt">…</b> 次</div>
     <div class="credit">Made with <span class="heart">♥</span> by <b>OZ/P</b></div>
     <div class="loc">📍 Tainan, Taiwan</div>
-    <div class="ver" style="margin-top:6px;font-size:12px;opacity:.55;letter-spacing:.5px">版本 2612-v8.3</div>
+    <div class="ver" style="margin-top:6px;font-size:12px;opacity:.55;letter-spacing:.5px">版本 2612-v9.0</div>
   </footer>
 </main>
 <div id="mascot" class="away">
@@ -1131,11 +1255,12 @@ setInterval(() => {
   const audioPos = live.startPos + (getCtx().currentTime - live.startCtx);
   if (audioPos < 0) return;
   const d = vid.currentTime - audioPos;
-  if (Math.abs(d) > 1) { if (recording) vid.currentTime = audioPos; else startLive(vid.currentTime); return; }
+  if (Math.abs(d) > 1) { if (recording || punchOn) vid.currentTime = audioPos; else startLive(vid.currentTime); return; }
   vid.playbackRate = Math.abs(d) < 0.03 ? 1 : clamp(1 - d * 0.5, 0.9, 1.1);
 }, 300);
 
 vid.addEventListener('playing', () => {
+  if (punchOn) return;      // v9.0：補錄中由補錄自己控制伴奏
   if (recording) {
     if (!playOffsetSet) {
       // 從影片目前的位置接上伴奏／導唱，換算回「伴奏 0 秒」在錄音時間軸上的位置
@@ -1150,7 +1275,7 @@ vid.addEventListener('playing', () => {
   pvPause();
   if (liveOn()) startLive(vid.currentTime);
 });
-['pause', 'seeking', 'ended', 'waiting'].forEach((ev) => vid.addEventListener(ev, () => { if (!recording) stopLive(); }));
+['pause', 'seeking', 'ended', 'waiting'].forEach((ev) => vid.addEventListener(ev, () => { if (!recording && !punchOn) stopLive(); }));
 vid.addEventListener('ended', () => { if (recording) stopRecording(); });
 
 /* ---------------- 選檔與錄音 ---------------- */
@@ -1192,7 +1317,7 @@ $('pick').addEventListener('change', async (e) => {
 });
 
 $('rec').addEventListener('click', async () => {
-  if (nrRecBusy) return;      // 正在錄環境音
+  if (nrRecBusy || punchOn || calBusy) return;      // 正在錄環境音／補錄／校正
   try {
     const ec = $('ec').checked, mon = ($('emon').checked || $('emonDry').checked) && !ec;
     // 錄音一律關掉降噪和自動增益；開監聽（有線耳機）時再多要求最低延遲，不會改變錄音內容
@@ -1288,7 +1413,8 @@ async function finishRecording() {
   // 預設對齊：輸出延遲 + 輸入延遲的估計
   const c = getCtx();
   const est = Math.round(((c.outputLatency || 0) + (c.baseLatency || 0)) * 1000 + 40);
-  if (!offKnown()) { $('off').value = clamp(est, -300, 600); saveSoon(); }   // 第一次才用估計值，之後沿用你調好的對齊
+  if (calibOn()) { $('off').value = clamp(calibMs(), -300, 600); offKnown(); saveSoon(); }   // v9.0：有延遲校正就自動套用
+  else if (!offKnown()) { $('off').value = clamp(est, -300, 600); saveSoon(); }   // 第一次才用估計值，之後沿用你調好的對齊
   updateLabels();
   pv.pos = 0; pvUpdateUi();
   repaired = repairVocal(rawVocal); repairUrl = null;
@@ -4119,6 +4245,13 @@ $('postToTpl').addEventListener('click', () => { showTab('tpl', true); window.sc
 
 /* ================= v6.8：改版歷程（新版本只要在最前面加一筆） ================= */
 var CHANGELOG = [   // 新 → 舊；tag：新增 / 優化 / 修正 / 調整
+  { v: 'v9.0', date: '2026/12', head: '換歌更快、練唱更專注，唱壞一段也能只補那一段', items: [
+    ['新增', '「歌曲」分頁最上面多了「📂 一次匯入整首歌」：伴奏、導唱、歌詞一次複選，會照檔名自動放到對的位置，歌名也會自動帶好。'],
+    ['新增', '歌詞可以點了！點哪一句就從那句前 1.5 秒開始唱；還能設 A、B 點（或直接點兩句歌詞）循環練習難唱的段落。'],
+    ['新增', '「✂️ 分段補錄」：只重錄唱壞的那幾句，先倒數預備 3 秒再自動開錄、到 B 點自動停，新的一段會無縫接回去，不滿意可以一鍵復原。'],
+    ['新增', '「錄音」分頁加了大大的收音音量錶和爆音紅燈，按「🎙️ 試麥克風」先唱兩句就知道音量剛不剛好；瀏覽器耳返設定收進折疊區，畫面更清爽。'],
+    ['新增', '錄音會保留最近 3 個版本（Take 1／2／3），各自記住音準分數，點一下就能切換比較，還能標記最佳版本。'],
+    ['新增', '「⏱️ 錄音延遲校正」：嗶三聲就測好、而且會記住，以後每次錄完都自動把歌聲對齊伴奏；也可以手動微調。'] ] },
   { v: 'v8.3', date: '2026/12', head: '耳機能聽見自己的聲音，歌詞檔一開始就能選', items: [
     ['新增', '「錄音」分頁加入「🎧 同時聽見自己的原音（乾聲耳返）」開關、音量和原音延遲；只送到耳機，不會錄進檔案，錄音檔仍然是乾淨原聲。有線耳機最即時，藍牙延遲較大。'],
     ['優化', '回聲監聽聲音更明顯（預設音量提高、上限加大），並加上防爆音保護；暫停時自動靜音，錄音結束會完整關閉。'],
@@ -4494,6 +4627,489 @@ async function saveBlob(blob, name, label) {
     const a = document.createElement('a'); a.href = href; a.download = r.name; document.body.appendChild(a); a.click(); a.remove();
   });
 });
+
+
+/* ================= v9.0：整首匯入、點句跳唱＋A-B 循環、分段補錄、收音音量錶、多版錄音、延遲校正 ================= */
+var punchOn = false, calBusy = false;
+function songNow() { return live ? playPos() : (vid.currentTime || 0); }
+function songLen() { return songDur() || 0; }
+
+/* ---- 功能 1：一次匯入整首歌 ---- */
+var IMP_GUIDE = /(導唱|純人聲|原唱|vocal|guide)/i, IMP_ACC = /(伴奏|伴唱|inst|karaoke|off[\s_-]*vocal|minus|mr\b|_mr|-mr)/i;
+function impKind(f) {
+  const n = String(f.name || ''), ext = (n.match(/\.([^.]+)$/) || [, ''])[1].toLowerCase(), t = String(f.type || '');
+  if (['lrc', 'srt', 'ass', 'ssa', 'vtt', 'txt'].includes(ext) || t.startsWith('text/')) return 'lyr';
+  const media = t.startsWith('audio/') || t.startsWith('video/') || ['mp3', 'wav', 'm4a', 'aac', 'ogg', 'flac', 'mp4', 'webm', 'mov', 'opus', 'mkv'].includes(ext);
+  if (!media) return 'unknown';
+  const base = n.replace(/\.[^.]+$/, '');
+  if (/off[\s_-]*vocal/i.test(base)) return 'acc';
+  if (IMP_GUIDE.test(base)) return 'guide';
+  if (IMP_ACC.test(base)) return 'acc';
+  return 'media';
+}
+function impClassify(files) {
+  const r = { acc: null, guide: null, lyr: null, extra: [], guessed: [] }, media = [];
+  for (const f of files) {
+    const k = impKind(f);
+    if (k === 'lyr') { if (!r.lyr) r.lyr = f; else r.extra.push(f); }
+    else if (k === 'acc') { if (!r.acc) r.acc = f; else media.push(f); }
+    else if (k === 'guide') { if (!r.guide) r.guide = f; else media.push(f); }
+    else if (k === 'media') media.push(f);
+    else r.extra.push(f);
+  }
+  for (const f of media) {
+    if (!r.acc) { r.acc = f; r.guessed.push('acc'); }
+    else if (!r.guide) { r.guide = f; r.guessed.push('guide'); }
+    else r.extra.push(f);
+  }
+  return r;
+}
+function impTitle(name) {
+  let s = String(name || '').replace(/\.[^.]+$/, '');
+  s = s.replace(/[\s_\-－—・.]*[\(（\[【]?\s*(導唱純人聲|導唱|純人聲|原唱|伴奏|伴唱|歌詞|instrumental|inst|karaoke|off[\s_-]*vocal|minus[\s_-]*one|minus|vocals?|guide|lyrics?|mr)\s*[\)）\]】]?\s*$/i, '');
+  s = s.replace(/[\s_\-－—・.]*[\(（\[【]?\s*(導唱純人聲|導唱|純人聲|伴奏|伴唱|歌詞)\s*[\)）\]】]?\s*$/i, '');
+  return s.trim();
+}
+function impSetInput(id, f) { const dt = new DataTransfer(); dt.items.add(f); const el = $(id); el.files = dt.files; el.dispatchEvent(new Event('change', { bubbles: true })); }
+function waitFor(fn, ms) { return new Promise((res) => { const t0 = performance.now(); const tk = () => { if (fn()) return res(true); if (performance.now() - t0 > ms) return res(false); setTimeout(tk, 80); }; tk(); }); }
+async function impFiles(list) {
+  const files = Array.from(list || []); if (!files.length) return null;
+  if (recording || punchOn) { $('impSum').textContent = '錄音中不能換歌，錄完再匯入喔。'; return null; }
+  const r = impClassify(files), done = { acc: false, guide: false, lyr: false };
+  $('impSum').textContent = '讀取中…'; $('impNote').textContent = '';
+  if (r.acc) {
+    impSetInput('pick', r.acc);
+    done.acc = await waitFor(() => (srcFile === r.acc && !!accBuffer) || /讀不到/.test(statusEl.textContent), 60000) && !!accBuffer;
+    const t = impTitle(r.acc.name); if (t) { $('tplTitle').value = t; $('tplTitle').dispatchEvent(new Event('input', { bubbles: true })); }
+  }
+  if (r.guide) {
+    impSetInput('gpick', r.guide);
+    done.guide = await waitFor(() => $('gname').textContent === r.guide.name || /讀不到/.test($('gStatus').textContent), 60000) && $('gname').textContent === r.guide.name;
+  }
+  if (r.lyr) { await lyrLoadFile(r.lyr); done.lyr = !!(LYR && LYR.length); }
+  if (!r.acc) { const t = impTitle((r.guide || r.lyr || {}).name); if (t && !$('tplTitle').value) { $('tplTitle').value = t; $('tplTitle').dispatchEvent(new Event('input', { bubbles: true })); } }
+  const mk = (k, lbl) => lbl + (done[k] ? ' ✓' : (r[k] ? ' ✗' : ' —'));
+  $('impSum').textContent = '已載入：' + mk('acc', '伴奏') + '・' + mk('guide', '導唱') + '・' + mk('lyr', '歌詞');
+  const notes = [];
+  if (r.guessed.length) notes.push('檔名沒有「伴奏／導唱」字樣，已自動當成：' + r.guessed.map((k) => k === 'acc' ? '第 1 個音檔＝伴奏' : '第 2 個音檔＝導唱').join('、') + '；放錯的話可用下面的按鈕單獨換。');
+  if (r.extra.length) notes.push('沒用到的檔案：' + r.extra.map((f) => f.name).join('、'));
+  if (r.acc || r.guide || r.lyr) notes.push('歌名：' + tplTitle() + '　🎉 準備好就可以開唱了！');
+  $('impNote').textContent = notes.join(' ');
+  window.__imp = { r: { acc: r.acc && r.acc.name, guide: r.guide && r.guide.name, lyr: r.lyr && r.lyr.name, guessed: r.guessed }, done };
+  return window.__imp;
+}
+$('songAll').addEventListener('change', async (e) => { const fs = Array.from(e.target.files || []); e.target.value = ''; await impFiles(fs); });
+
+/* ---- 功能 2：點句跳唱、A-B 循環 ---- */
+var AB = { a: null, b: null, loop: false, pick: false, pickFirst: null };
+function seekSong(t, play) {
+  t = clamp(t, 0, Math.max(0, songLen() - 0.05));
+  if (pv.playing) pvPause();
+  try { vid.currentTime = t; } catch (e) {}
+  if (play && vid.paused && vid.getAttribute('src')) { const p = vid.play(); if (p && p.catch) p.catch(() => {}); }
+  abUi();
+}
+vid.addEventListener('seeked', () => { if (!recording && !punchOn && !vid.paused && liveOn() && !live) startLive(vid.currentTime); });
+function lyrJumpTime(s) { return Math.max(0, s - 1.5); }
+function abSet(which, t) { if (t == null || !isFinite(t)) return; AB[which] = Math.max(0, t); if (AB.a != null && AB.b != null && AB.b < AB.a) { const x = AB.a; AB.a = AB.b; AB.b = x; } abUi(); }
+function abValid() { return AB.a != null && AB.b != null && AB.b - AB.a >= 0.5; }
+function abClear() { AB.a = AB.b = null; AB.loop = false; AB.pickFirst = null; abUi(); }
+function lyrTap(i) {
+  if (!LYR || !LYR[i]) return;
+  const L = LYR[i];
+  if (AB.pick) {
+    if (AB.pickFirst == null) { AB.pickFirst = i; AB.a = L.s; AB.b = null; $('abPickHint').textContent = '再點一句當結尾（B 點）'; abUi(); return; }
+    const i0 = Math.min(AB.pickFirst, i), i1 = Math.max(AB.pickFirst, i);
+    AB.a = LYR[i0].s; AB.b = LYR[i1].e; AB.pickFirst = null; AB.pick = false;
+    $('abPickHint').textContent = '區段設好了！開 🔁 循環練唱，或到「錄音」分頁補錄這段。'; abUi(); seekSong(lyrJumpTime(AB.a), true); return;
+  }
+  seekSong(lyrJumpTime(L.s), true);
+}
+function lyrListRender() {
+  const box = $('lyrList'); box.replaceChildren();
+  $('lyrListEmpty').hidden = !!(LYR && LYR.length);
+  if (!LYR) return;
+  LYR.forEach((L, i) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.i = i; b.setAttribute('role', 'listitem');
+    const t = document.createElement('span'); t.className = 'lt'; t.textContent = fmt(L.s); const x = document.createElement('span'); x.className = 'lx'; x.textContent = L.text;
+    b.append(t, x); b.addEventListener('click', () => lyrTap(i)); box.appendChild(b); });
+  abUi();
+}
+var lyrSet0 = lyrSet; lyrSet = function (L, name) { lyrSet0(L, name); AB.pickFirst = null; lyrListRender(); };
+var abLastCur = -9;
+function abUi() {
+  const d = songLen(), t = songNow();
+  $('abNow').textContent = fmt(t) + ' / ' + fmt(d);
+  $('abFill').style.width = d ? clamp(t / d * 100, 0, 100) + '%' : '0%';
+  $('abHead').style.left = d ? clamp(t / d * 100, 0, 100) + '%' : '0%';
+  const band = $('abBand'), hasA = AB.a != null, hasB = AB.b != null;
+  band.hidden = !(d && hasA);
+  if (d && hasA) { const a = AB.a / d * 100, b = hasB ? AB.b / d * 100 : a + 0.6; band.style.left = clamp(a, 0, 100) + '%'; band.style.width = clamp(b - a, 0.6, 100) + '%'; }
+  const info = hasA && hasB ? 'A ' + fmt(AB.a) + ' → B ' + fmt(AB.b) : hasA ? 'A ' + fmt(AB.a) + ' → B ?' : '';
+  $('abInfo').textContent = info;
+  $('abSetA').classList.toggle('on', hasA); $('abSetB').classList.toggle('on', hasB);
+  $('abLoop').classList.toggle('on', AB.loop); $('abLoop').textContent = AB.loop ? '🔁 循環中' : '🔁 循環';
+  $('abPick').classList.toggle('on', AB.pick);
+  if (!AB.pick && AB.pickFirst == null && !abValid()) $('abPickHint').textContent = '點一句歌詞就從前 1.5 秒開始唱';
+  const box = $('lyrList');
+  if (LYR && box.children.length === LYR.length) {
+    const ci = lyrIdx(t);
+    for (let i = 0; i < LYR.length; i++) { const el = box.children[i]; el.classList.toggle('cur', i === ci); el.classList.toggle('inAB', abValid() && LYR[i].s >= AB.a - 0.05 && LYR[i].s < AB.b); }
+    if (ci >= 0 && ci !== abLastCur && !vid.paused) { const el = box.children[ci]; box.scrollTop = Math.max(0, el.offsetTop - box.clientHeight / 2 + el.offsetHeight / 2); }
+    abLastCur = ci;
+  }
+  punchUi();
+}
+function abTick() {      // 播到 B 點就跳回 A 點
+  if (recording || punchOn || !AB.loop || !abValid() || vid.paused) return false;
+  const t = songNow();
+  if (t >= AB.b || t < AB.a - 3) { seekSong(AB.a, true); return true; }
+  return false;
+}
+setInterval(() => { abTick(); if (curTab === 'song' || punchOn) abUi(); }, 60);
+$('abSetA').addEventListener('click', () => abSet('a', songNow()));
+$('abSetB').addEventListener('click', () => abSet('b', songNow()));
+$('abLoop').addEventListener('click', () => { if (!abValid()) { $('abPickHint').textContent = '先設好 A 點和 B 點（或點兩句歌詞）再開循環。'; return; } AB.loop = !AB.loop; if (AB.loop) seekSong(AB.a, true); abUi(); });
+$('abClear').addEventListener('click', abClear);
+$('abPick').addEventListener('click', () => { if (!LYR) { $('abPickHint').textContent = '要先載入歌詞檔才能點句選段。'; return; } AB.pick = !AB.pick; AB.pickFirst = null; $('abPickHint').textContent = AB.pick ? '先點開頭那句（A 點）' : '點一句歌詞就從前 1.5 秒開始唱'; abUi(); });
+$('abBar').addEventListener('click', (e) => { const r = $('abBar').getBoundingClientRect(), d = songLen(); if (!d || recording || punchOn) return; seekSong(clamp((e.clientX - r.left) / r.width, 0, 1) * d, !vid.paused); });
+
+/* ---- 功能 2：分段補錄（Punch-in） ---- */
+// old：原本各聲道；seg：新錄的單聲道；a、b：要換掉的區間（樣本）；s0：seg 裡對應 a 的位置；xf：交叉淡化長度（樣本）
+function punchMerge(old, seg, a, b, s0, xf) {
+  const n0 = old[0].length; a = Math.max(0, Math.round(a)); b = Math.max(a + 1, Math.round(b));
+  xf = Math.max(2, Math.min(Math.round(xf), b - a)); const half = Math.floor(xf / 2);
+  const len = Math.max(n0, b + half + 1), out = [];
+  const segAt = (i) => { const k = s0 + (i - a); const v = k >= 0 && k < seg.length ? seg[k] : 0; return isFinite(v) ? v : 0; };
+  for (const ch of old) {
+    const o = new Float32Array(len); o.set(ch.subarray(0, Math.min(ch.length, len)));
+    const i0 = Math.max(0, a - half), i1 = Math.min(len, b + half);
+    for (let i = i0; i < i1; i++) {
+      let gN, gO;
+      if (i < a + half) { const x = clamp((i - (a - half)) / xf, 0, 1); gN = Math.sin(x * Math.PI / 2); gO = Math.cos(x * Math.PI / 2); }
+      else if (i >= b - half) { const x = clamp((i - (b - half)) / xf, 0, 1); gN = Math.cos(x * Math.PI / 2); gO = Math.sin(x * Math.PI / 2); }
+      else { gN = 1; gO = 0; }
+      const v = (i < ch.length ? ch[i] : 0) * gO + segAt(i) * gN;
+      o[i] = isFinite(v) ? v : 0;
+    }
+    out.push(o);
+  }
+  return out;
+}
+function bufFromChans(chs, sr) { const b = getCtx().createBuffer(chs.length, chs[0].length, sr); chs.forEach((c, i) => b.copyToChannel(c, i)); return b; }
+function chansOf(buf) { const a = []; for (let c = 0; c < buf.numberOfChannels; c++) a.push(buf.getChannelData(c)); return a; }
+function resampleLin(x, from, to) { if (from === to) return x; const r = from / to, n = Math.floor(x.length / r), y = new Float32Array(n); for (let i = 0; i < n; i++) { const p = i * r, k = Math.floor(p), f = p - k; y[i] = (x[k] || 0) * (1 - f) + (x[k + 1] || 0) * f; } return y; }
+var PUNCH = null, punchPvTimer = 0;
+function punchLatMs() { const c = getCtx(); return calibOn() ? calibMs() : Math.round(((c.outputLatency || 0) + (c.baseLatency || 0)) * 1000 + 20); }
+// 把新錄的段落接回目前這一版：seg 是「以歌曲時間 A 為 s0」的人聲；回傳新 AudioBuffer
+function punchApply(seg, segSr, A, B) {
+  const old = rawVocal, sr = old.sampleRate; if (segSr !== sr) seg = resampleLin(seg, segSr, sr);
+  const a0 = accStartSec();
+  let a = Math.round((A + a0) * sr), b = Math.round((B + a0) * sr), s0 = 0;
+  if (a < 0) { s0 = -a; a = 0; }
+  if (b <= a + 10) return null;
+  const nb = bufFromChans(punchMerge(chansOf(old), seg, a, b, s0, Math.round(0.04 * sr)), sr);
+  const tk = curTake;
+  if (tk) { tk.undo = tk.raw; tk.raw = nb; tk.punched = (tk.punched || 0) + 1; tk.url = null; tk.ptake = null; tk.score = null; }
+  window.__punchUndo = old; rawVocal = nb; takeRefreshAudio(true);
+  return nb;
+}
+function punchUndo() {
+  const tk = curTake, prev = tk ? tk.undo : window.__punchUndo; if (!prev) return false;
+  if (tk) { tk.raw = prev; tk.undo = null; tk.punched = Math.max(0, (tk.punched || 1) - 1); tk.url = null; tk.ptake = null; tk.score = null; }
+  window.__punchUndo = null; rawVocal = prev; takeRefreshAudio(true);
+  $('punchMsg').textContent = '↩️ 已復原成補錄前的版本。'; punchUi(); return true;
+}
+function punchPreview(auto) {
+  if (!vocalBuffer || !abValid()) return;
+  clearTimeout(punchPvTimer); if (!vid.paused) vid.pause();
+  const from = Math.max(0, AB.a + accStartSec() - 2), to = AB.b + accStartSec() + 2;
+  pv.pos = from; pvStart(from);
+  punchPvTimer = setTimeout(() => { if (pv.playing) pvPause(); }, Math.max(500, (to - from) * 1000));
+  const pm = '🎧 正在試聽 A 點前 2 秒到 B 點後 2 秒，聽聽看接得自不自然。'; $('punchMsg').textContent = auto ? $('punchMsg').textContent + ' ' + pm : pm;
+}
+function punchUi() {
+  const has = !!rawVocal, ok = abValid();
+  $('punchRange').textContent = ok ? '補錄區段：A ' + fmt(AB.a) + ' → B ' + fmt(AB.b) + '（' + (AB.b - AB.a).toFixed(1) + ' 秒）' : '還沒設定 A-B 區段';
+  $('punchBtn').disabled = recording || punchOn || calBusy;
+  const tk = curTake; $('punchUndo').hidden = !(tk ? tk.undo : window.__punchUndo) || punchOn;
+  $('punchPv').hidden = !(has && ok) || punchOn;
+}
+async function punchStart() {
+  const msg = $('punchMsg');
+  if (recording || punchOn || calBusy || nrRecBusy) return;
+  if (!rawVocal) { msg.textContent = '要先完整錄一次，才能補錄其中一段喔。'; return; }
+  if (!activeAcc) { msg.textContent = '請先選擇伴奏。'; return; }
+  if (!abValid()) { msg.textContent = '請先設定 A 點和 B 點：到「歌曲」分頁點兩句歌詞，或用 A／B 按鈕。'; return; }
+  let stream;
+  try { const audio = { echoCancellation: $('ec').checked, noiseSuppression: false, autoGainControl: false, channelCount: 1 }; stream = await navigator.mediaDevices.getUserMedia({ audio }); }
+  catch (e) { msg.textContent = '沒有取得麥克風權限，請允許使用麥克風後再試一次。'; return; }
+  const c = getCtx(); await c.resume();
+  clearTimeout(punchPvTimer); pvPause(); stopLive(); vid.pause();
+  const A = AB.a, B = AB.b, pre = Math.min(3, A), start = A - pre, lead = 0.2, when = c.currentTime + lead;
+  liveGains();
+  const src = c.createBufferSource(); src.buffer = activeAcc; src.connect(liveAccGain); if (start < activeAcc.duration) src.start(when, start);
+  let gsrc = null; if (activeGuide) { gsrc = c.createBufferSource(); gsrc.buffer = activeGuide; gsrc.connect(liveGuideGain); if (start < activeGuide.duration) gsrc.start(when, start); }
+  const ov = c.createBufferSource(), og = c.createGain(); ov.buffer = polOut(vocalBuffer); ov.connect(og); og.connect(c.destination);      // 預備段聽得到原本的歌聲，到 A 點淡出
+  const lv = +$('vox').value / 100, vpos = start + accStartSec();
+  og.gain.setValueAtTime(pre > 0.2 ? lv : 0, when); og.gain.setValueAtTime(pre > 0.2 ? lv : 0, when + Math.max(0, pre - 0.2)); og.gain.linearRampToValueAtTime(0, when + pre);
+  if (vpos >= 0) ov.start(when, vpos); else ov.start(when - vpos, 0);
+  live = { src, gsrc, startCtx: when, startPos: start, startPerf: performance.now() + lead * 1000 };
+  punchOn = true; vid.muted = true;
+  try { vid.currentTime = start; const p = vid.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {}
+  const ms = c.createMediaStreamSource(stream), mg = c.createChannelMerger(2), mk = c.createConstantSource(); mk.offset.value = 1;
+  ms.connect(mg, 0, 0); mk.connect(mg, 0, 1); mk.start(when);
+  const sp = c.createScriptProcessor(2048, 2, 1), z = c.createGain(); z.gain.value = 0; mg.connect(sp); sp.connect(z); z.connect(c.destination);
+  const c0 = [], c1 = [];
+  sp.onaudioprocess = (e) => { c0.push(new Float32Array(e.inputBuffer.getChannelData(0))); c1.push(new Float32Array(e.inputBuffer.getChannelData(1))); };
+  PUNCH = { A, B, start, when, stream, src, gsrc, ov, og, ms, mg, mk, sp, z, c0, c1, sr: c.sampleRate, timer: 0 };
+  meterStart(stream);
+  document.body.classList.add('is-rec'); $('punchBar').hidden = false; $('rec').disabled = true; $('pick').disabled = true; $('gpick').disabled = true; lyrLock(true);
+  try { vid.scrollIntoView({ block: 'start' }); } catch (e) {}
+  msg.textContent = '';
+  PUNCH.timer = setInterval(() => {
+    if (!PUNCH) return;
+    const t = playPos(), bar = $('punchBar');
+    if (t < A) { bar.classList.remove('rec'); $('punchTxt').textContent = '⏳ 預備中… ' + Math.max(1, Math.ceil(A - t)) + '　即將進入補錄'; }
+    else { bar.classList.add('rec'); $('punchTxt').textContent = '🔴 補錄中 A→B　' + fmt(t) + ' / ' + fmt(B); }
+    if (t >= B + 0.15) punchStop(false);
+  }, 40);
+  punchUi();
+}
+function punchStop(manual) {
+  const P0 = PUNCH; if (!P0) return null;
+  PUNCH = null; clearInterval(P0.timer);
+  const tEnd = playPos();
+  [P0.src, P0.gsrc, P0.ov, P0.mk].forEach((s) => { if (!s) return; try { s.stop(); } catch (e) {} try { s.disconnect(); } catch (e) {} });
+  [P0.ms, P0.mg, P0.sp, P0.z, P0.og].forEach((n) => { try { n.disconnect(); } catch (e) {} });
+  P0.sp.onaudioprocess = null; P0.stream.getTracks().forEach((t) => t.stop());
+  live = null; vid.pause(); punchOn = false; vid.muted = liveOn(); meterStop();
+  document.body.classList.remove('is-rec'); $('punchBar').hidden = true; $('pick').disabled = false; $('gpick').disabled = false; lyrLock(false); refreshRecBtn();
+  const B = manual ? Math.min(P0.B, tEnd) : P0.B, msg = $('punchMsg');
+  if (B <= P0.A + 0.1) { msg.textContent = '補錄已取消，原本的錄音沒有被改動。'; punchUi(); return null; }
+  const n = P0.c0.reduce((s, x) => s + x.length, 0), m0a = new Float32Array(n), m1 = new Float32Array(n); let o = 0;
+  P0.c0.forEach((x, i) => { m0a.set(x, o); m1.set(P0.c1[i], o); o += x.length; });
+  let m0 = -1; for (let i = 0; i < n; i++) if (m1[i] > 0.5) { m0 = i; break; }
+  if (m0 < 0) { msg.textContent = '補錄失敗（沒有收到聲音），請再試一次。'; punchUi(); return null; }
+  const s0 = m0 + Math.round((P0.A - P0.start) * P0.sr + punchLatMs() / 1000 * P0.sr);
+  const seg = m0a.subarray(Math.min(n, s0));
+  const nb = punchApply(seg, P0.sr, P0.A, B);
+  if (!nb) { msg.textContent = '補錄失敗，請再試一次。'; punchUi(); return null; }
+  msg.textContent = '✅ 補錄完成！已無縫接回 ' + fmt(P0.A) + '～' + fmt(B) + '，不滿意可以按「↩️ 復原補錄前」。';
+  setStatus('✂️ 補錄完成，正在播放接縫前後讓你確認。');
+  punchUi(); punchPreview(true);
+  return nb;
+}
+$('punchBtn').addEventListener('click', punchStart);
+$('punchStopBtn').addEventListener('click', () => punchStop(true));
+$('punchUndo').addEventListener('click', punchUndo);
+$('punchPv').addEventListener('click', () => punchPreview(false));
+
+/* ---- 功能 3：收音音量錶＋爆音紅燈 ---- */
+var VU_CLIP = 0.95, vu = { an: null, src: null, buf: null, timer: 0, own: null, level: 0, hold: 0, holdT: 0, clipN: 0, clipT: -1e9, inClip: false, sessClip: 0 };
+function vuMeasure(d) { let pk = 0, s = 0; for (let i = 0; i < d.length; i++) { const a = d[i] < 0 ? -d[i] : d[i]; if (a > pk) pk = a; s += d[i] * d[i]; } return { peak: pk, rms: Math.sqrt(s / Math.max(1, d.length)) }; }
+function vuZone(pk) { return pk >= VU_CLIP ? 'clip' : pk >= 0.7 ? 'hot' : pk >= 0.06 ? 'ok' : 'quiet'; }
+function vuPct(pk) {      // 0～0.06→0～20%、0.06～0.7→20～75%（依 dB）、0.7～0.95→75～92%、0.95↑→92～100%
+  if (pk <= 0) return 0;
+  if (pk < 0.06) return pk / 0.06 * 20;
+  if (pk < 0.7) return 20 + (Math.log10(pk / 0.06) / Math.log10(0.7 / 0.06)) * 55;
+  if (pk < VU_CLIP) return 75 + (pk - 0.7) / (VU_CLIP - 0.7) * 17;
+  return 92 + clamp((pk - VU_CLIP) / 0.05, 0, 1) * 8;
+}
+var VU_NAMES = { quiet: '偏小', ok: '剛好 👍', hot: '偏大', clip: '爆音！' };
+function vuFeed(pk, rms, now) {
+  now = now == null ? performance.now() : now;
+  vu.level = Math.max(pk, vu.level * 0.82);
+  if (pk > vu.hold || now - vu.holdT > 1200) { vu.hold = pk; vu.holdT = now; }
+  if (pk >= VU_CLIP) { if (!vu.inClip) { vu.clipN++; vu.sessClip++; } vu.inClip = true; vu.clipT = now; } else vu.inClip = false;
+  const z = vuZone(vu.level);
+  $('vuMask').style.width = (100 - vuPct(vu.level)).toFixed(1) + '%';
+  $('vuPeak').style.left = vuPct(vu.hold).toFixed(1) + '%';
+  const zn = $('vuZone'); zn.className = 'z-' + z; zn.textContent = VU_NAMES[z] + (vu.level > 0 ? ' ' + Math.max(-60, 20 * Math.log10(vu.level)).toFixed(0) + 'dB' : '');
+  const showClip = vu.clipN > 0 && now - vu.clipT < 4000;
+  $('vuClip').hidden = !showClip; $('vuClipN').textContent = vu.clipN > 1 ? '×' + vu.clipN : '';
+  return { zone: z, clip: showClip, pct: vuPct(vu.level), n: vu.clipN };
+}
+function vuClearClip() { vu.clipN = 0; vu.clipT = -1e9; $('vuClip').hidden = true; }
+function vuAttach(stream) {
+  vuDetach();
+  try { const c = getCtx(); vu.src = c.createMediaStreamSource(stream); vu.an = c.createAnalyser(); vu.an.fftSize = 2048; vu.src.connect(vu.an); vu.buf = new Float32Array(vu.an.fftSize);
+    vu.timer = setInterval(() => { if (!vu.an) return; vu.an.getFloatTimeDomainData(vu.buf); const m = vuMeasure(vu.buf); vuFeed(m.peak, m.rms); }, 40); } catch (e) { vuDetach(); }
+}
+function vuDetach() { clearInterval(vu.timer); vu.timer = 0; try { vu.src && vu.src.disconnect(); } catch (e) {} vu.src = vu.an = null; vu.level = 0; $('vuMask').style.width = '100%'; }
+async function vuTestToggle(on) {
+  if (on == null) on = !vu.own;
+  if (!on) { if (vu.own) { vu.own.getTracks().forEach((t) => t.stop()); vu.own = null; } if (!recording && !punchOn) vuDetach(); $('vuTest').classList.remove('on'); $('vuTest').textContent = '🎙️ 試麥克風（不錄音）'; return false; }
+  if (recording || punchOn) return false;
+  try { vu.own = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: $('ec').checked, noiseSuppression: false, autoGainControl: false, channelCount: 1 } }); }
+  catch (e) { $('vuMsg').textContent = '沒有取得麥克風權限，請允許使用麥克風後再試一次。'; return false; }
+  await getCtx().resume(); vuClearClip(); vuAttach(vu.own);
+  $('vuTest').classList.add('on'); $('vuTest').textContent = '⏹ 停止試麥克風'; return true;
+}
+$('vuTest').addEventListener('click', () => vuTestToggle());
+$('vuClip').addEventListener('click', vuClearClip);
+var meterStart0 = meterStart, meterStop0 = meterStop;
+meterStart = function (stream) { meterStart0(stream); if (vu.own) vuTestToggle(false); vu.sessClip = 0; vuAttach(stream); };
+meterStop = function () { meterStop0(); if (!vu.own) vuDetach(); if (vu.sessClip) $('vuMsg').textContent = '剛剛那次有 ' + vu.sessClip + ' 處爆音，下次把麥克風音量調小一點、或離遠一點點就會更乾淨喔！'; };
+
+/* ---- 功能 4：多版錄音（Take 1～3） ---- */
+var TK = { list: [], seq: 0, max: 3 }, curTake = null;
+function hhmm() { const d = new Date(); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+function takeAddFromCurrent() {
+  if (!rawVocal) return null;
+  const tk = { id: ++TK.seq, n: 0, raw: rawVocal, playOffset, off: +$('off').value, recKey: P.recKey, keepFullOutro, liveClips, url: voxUrl, urlName: $('dlVox').dataset.rawName || '', ptake: P.take, score: P.take ? P.takeScore : null, at: hhmm(), dur: rawVocal.duration, punched: 0, best: false, undo: null };
+  TK.list.push(tk);
+  while (TK.list.length > TK.max) { const i = TK.list.findIndex((t) => !t.best && t !== tk); TK.list.splice(i >= 0 ? i : 0, 1); }
+  TK.list.forEach((t, i) => { t.n = i + 1; });
+  curTake = tk; window.__punchUndo = null; takesRender(); punchUi();
+  return tk;
+}
+function takeLabel(t) { return 'Take ' + t.n + (t.score != null ? ' · ' + Math.round(t.score) + '分' : '') + (t.best ? ' ★' : '') + (t.punched ? ' ✂️' : ''); }
+function takesRender() {
+  TK.list.forEach((t, i) => { t.n = i + 1; });
+  document.querySelectorAll('[data-takebar]').forEach((bar) => {
+    bar.replaceChildren();
+    TK.list.forEach((t) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'tk' + (t === curTake ? ' sel' : ''); b.textContent = takeLabel(t); b.dataset.id = t.id;
+      b.title = t.at + ' 錄製・' + fmt(t.dur) + (t.punched ? '・已補錄' : ''); b.addEventListener('click', () => takeUse(t)); bar.appendChild(b); });
+  });
+  $('takeTools').hidden = !curTake; $('takeDel').disabled = TK.list.length < 2 || recording || punchOn;
+  if (curTake) $('takeStar').textContent = curTake.best ? '☆ 取消最佳' : '⭐ 標記最佳';
+  $('takeHint').textContent = curTake ? '目前使用：Take ' + curTake.n + '（' + curTake.at + ' 錄製・長度 ' + fmt(curTake.dur) + (curTake.punched ? '・✂️ 已補錄' : '') + '）。點其他版本就能切換比較。' : '每錄完一次就多一版，點一下就能切換比較，後製、補錄和下載都會跟著這一版。';
+  const w = $('takeWrapPost'); if (w) w.hidden = !TK.list.length;
+}
+function takeRefreshAudio(reanalyse) {      // 換了人聲（切換版本或補錄）後，把修復、修音、音準、下載都更新
+  const keepPos = pv.pos; pvPause();
+  vocalBuffer = null; repaired = repairVocal(rawVocal); repairUrl = null;
+  showClipReport(repaired, curTake ? curTake.liveClips : 0); applyDeclip();
+  const tk = curTake, a = $('dlVox');
+  if (tk) {
+    if (!tk.url) { tk.url = URL.createObjectURL(toWav(tk.raw)); tk.urlName = '人聲_Take' + tk.n + (tk.punched ? '_補錄' : '') + '_' + stamp() + '.wav'; }
+    a.dataset.raw = tk.url; a.dataset.rawName = tk.urlName;
+    if (!($('declip').checked && repaired && repaired.active)) { a.href = tk.url; a.download = tk.urlName; }
+  }
+  pv.pos = Math.min(keepPos, pvDur()); pvUpdateUi(); refreshExportUi();
+  if (reanalyse || !(tk && tk.ptake)) pitchTakeAnalyse(rawVocal); else { P.take = tk.ptake; P.takeMsg = null; pitchTakeScore(); pitchUi(); pitchDraw(); }
+  takesRender(); punchUi();
+}
+function takeUse(t) {
+  if (!t || recording || punchOn) return false;
+  curTake = t; rawVocal = t.raw; playOffset = t.playOffset; keepFullOutro = t.keepFullOutro; P.recKey = t.recKey;
+  $('off').value = t.off; updateLabels();
+  takeRefreshAudio(false); punchUi();
+  setStatus('已切換到 Take ' + t.n + '，試聽、補錄和下載都會用這一版。');
+  return true;
+}
+function takeDelete(t) {
+  t = t || curTake; if (!t || TK.list.length < 2 || recording || punchOn) return false;
+  const i = TK.list.indexOf(t); if (i < 0) return false;
+  TK.list.splice(i, 1); if (t.url && t.url !== voxUrl) { try { URL.revokeObjectURL(t.url); } catch (e) {} }
+  if (curTake === t) takeUse(TK.list[Math.min(i, TK.list.length - 1)]); else takesRender();
+  return true;
+}
+function takesClear() { TK.list = []; curTake = null; window.__punchUndo = null; takesRender(); punchUi(); }
+$('takeStar').addEventListener('click', () => { if (!curTake) return; const v = !curTake.best; TK.list.forEach((t) => { t.best = false; }); curTake.best = v; takesRender(); });
+$('takeDel').addEventListener('click', () => { if (curTake && confirm('要刪除 Take ' + curTake.n + ' 嗎？')) takeDelete(curTake); });
+var finishRecording0 = finishRecording;
+finishRecording = async function () { await finishRecording0(); if (rawVocal) takeAddFromCurrent(); };
+var pitchTakeAnalyse0 = pitchTakeAnalyse;
+pitchTakeAnalyse = async function (buf) {
+  await pitchTakeAnalyse0(buf);
+  const tk = TK.list.find((t) => t.raw === buf);
+  if (tk) { tk.ptake = P.take; tk.score = P.take ? P.takeScore : null; }
+  if (curTake && curTake.raw !== buf && rawVocal === curTake.raw) { P.take = curTake.ptake; pitchTakeScore(); pitchUi(); pitchDraw(); }
+  takesRender();
+};
+var pitchTakeScore0 = pitchTakeScore;
+pitchTakeScore = function () { pitchTakeScore0(); if (curTake && curTake.raw === rawVocal && P.take) { curTake.ptake = P.take; curTake.score = P.takeScore; takesRender(); } };
+$('off').addEventListener('input', () => { if (curTake && curTake.raw === rawVocal) curTake.off = +$('off').value; });
+$('pick').addEventListener('change', () => { if (TK.list.length) { takesClear(); setTimeout(() => setStatus('換了新歌，上一首的錄音版本已清空，準備好就開唱吧！'), 0); } abClear(); });
+
+/* ---- 功能 5：錄音延遲校正（測一次就記住） ---- */
+var CAL_KEY = 'ozp_calib_offset_ms', CAL_META = 'ozp_calib_meta';
+function calibMs() { try { const v = localStorage.getItem(CAL_KEY); if (v == null || v === '') return null; const n = +v; return isFinite(n) ? n : null; } catch (e) { return null; } }
+function calibOn() { return calibMs() != null; }
+function calibSave(ms, label, extra) {
+  ms = clamp(Math.round(ms), 0, 400);
+  try { localStorage.setItem(CAL_KEY, String(ms)); localStorage.setItem(CAL_META, JSON.stringify(Object.assign({ t: Date.now(), label }, extra || {}))); } catch (e) {}
+  calibUi(); return ms;
+}
+function calibClear() { try { localStorage.removeItem(CAL_KEY); localStorage.removeItem(CAL_META); } catch (e) {} calibUi(); }
+function calibUi() {
+  const ms = calibMs(), b = $('calBadge'); let meta = null; try { meta = JSON.parse(localStorage.getItem(CAL_META)); } catch (e) {}
+  b.className = 'calBadge' + (ms != null ? ' ok' : '');
+  b.textContent = ms != null ? '✅ 已校正：自動補償 ' + ms + ' ms' + (meta && meta.label === 'manual' ? '（手動）' : '') : '尚未校正（使用估計值）';
+  $('calMs').value = ms != null ? ms : 0; $('calMsV').textContent = (ms != null ? ms : 0) + ' ms';
+  $('calClear').hidden = ms == null;
+}
+function calBeep(sr) {      // 30 ms 掃頻嗶聲（1.5k→5k Hz，Hann 窗），寬頻好對位
+  const n = Math.round(0.03 * sr), x = new Float32Array(n), f0 = 1500, f1 = 5000, T = n / sr;
+  for (let i = 0; i < n; i++) { const t = i / sr, ph = 2 * Math.PI * (f0 * t + (f1 - f0) * t * t / (2 * T)); x[i] = 0.8 * Math.sin(ph) * (0.5 - 0.5 * Math.cos(2 * Math.PI * i / (n - 1))); }
+  return x;
+}
+// ref：數位參考（嗶聲送出的時間點）；mic：麥克風收到的；回傳延遲毫秒（中位數）或 null
+function calibDetect(ref, mic, sr, maxMs) {
+  maxMs = maxMs || 400;
+  const on = [], gap = Math.round(0.1 * sr); let last = -1e9;
+  for (let i = 0; i < ref.length; i++) { if (Math.abs(ref[i]) > 0.02) { if (i - last > gap) on.push(i); last = i; } }
+  const T = Math.round(0.03 * sr), maxL = Math.round(maxMs / 1000 * sr), res = [];
+  for (const s of on.slice(0, 5)) {
+    if (s + T > ref.length) continue;
+    const tp = ref.subarray(s, s + T); let et = 0; for (let k = 0; k < T; k++) et += tp[k] * tp[k];
+    let em = 0; for (let k = 0; k < T && s + k < mic.length; k++) em += mic[s + k] * mic[s + k];
+    let best = 0, bestL = -1;
+    for (let L = 0; L <= maxL && s + L + T <= mic.length; L++) {
+      if (L > 0) { const o = mic[s + L - 1], nn = mic[s + L + T - 1]; em += nn * nn - o * o; }
+      let c = 0; const base = s + L; for (let k = 0; k < T; k++) c += tp[k] * mic[base + k];
+      const ncc = c / Math.sqrt(et * Math.max(em, 1e-12));
+      if (Math.abs(ncc) > best) { best = Math.abs(ncc); bestL = L; }
+    }
+    if (bestL >= 0 && best > 0.3) res.push({ ms: bestL / sr * 1000, ncc: best });
+  }
+  if (!res.length) return null;
+  const v = res.map((r) => r.ms).sort((a, b) => a - b), med = v[Math.floor(v.length / 2)];
+  const good = res.filter((r) => Math.abs(r.ms - med) <= 15);
+  if (good.length < Math.min(2, res.length)) return null;
+  const g = good.map((r) => r.ms).sort((a, b) => a - b), m2 = g.length % 2 ? g[(g.length - 1) / 2] : (g[g.length / 2 - 1] + g[g.length / 2]) / 2;
+  return { ms: m2, n: good.length, of: on.length, ncc: Math.min.apply(null, good.map((r) => r.ncc)) };
+}
+async function calibRun() {
+  const st = $('calStat'), btn = $('calAuto');
+  if (calBusy || recording || punchOn || nrRecBusy) return null;
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 } }); }
+  catch (e) { st.textContent = '沒有取得麥克風權限，請允許使用麥克風後再試一次。'; return null; }
+  calBusy = true; btn.disabled = true; if (vu.own) vuTestToggle(false); punchUi();
+  try { pvPause(); stopLive(); vid.pause(); } catch (e) {}
+  const c = getCtx(); await c.resume();
+  const sr = c.sampleRate, beep = calBeep(sr), bb = c.createBuffer(1, beep.length, sr); bb.copyToChannel(beep, 0);
+  const ms = c.createMediaStreamSource(stream), mg = c.createChannelMerger(2), sp = c.createScriptProcessor(2048, 2, 1), z = c.createGain(); z.gain.value = 0;
+  ms.connect(mg, 0, 0); mg.connect(sp); sp.connect(z); z.connect(c.destination);
+  const c0 = [], c1 = []; sp.onaudioprocess = (e) => { c0.push(new Float32Array(e.inputBuffer.getChannelData(0))); c1.push(new Float32Array(e.inputBuffer.getChannelData(1))); };
+  const t0 = c.currentTime + 0.4, srcs = [];
+  for (let k = 0; k < 3; k++) { const s = c.createBufferSource(); s.buffer = bb; s.connect(c.destination); s.connect(mg, 0, 1); s.start(t0 + k * 0.5); srcs.push(s); }
+  st.textContent = '🔊 嗶、嗶、嗶… 請保持安靜';
+  await new Promise((r) => setTimeout(r, (0.4 + 1.0 + 0.03 + 0.7) * 1000 + 300));
+  sp.onaudioprocess = null; [ms, mg, sp, z].concat(srcs).forEach((n) => { try { n.disconnect(); } catch (e) {} });
+  stream.getTracks().forEach((t) => t.stop());
+  const n = c0.reduce((s, x) => s + x.length, 0), mic = new Float32Array(n), ref = new Float32Array(n); let o = 0;
+  c0.forEach((x, i) => { mic.set(x, o); ref.set(c1[i], o); o += x.length; });
+  const r = calibDetect(ref, mic, sr, 400);
+  calBusy = false; btn.disabled = false; punchUi();
+  if (!r) { st.textContent = '😅 沒聽清楚嗶聲。請把耳機貼近麥克風、或暫時開喇叭再試一次；也可以用下方「手動微調」。'; return null; }
+  const v = calibSave(r.ms, 'auto', { n: r.n });
+  st.textContent = '🎉 測好了！延遲約 ' + v + ' ms（' + r.n + '/3 聲一致），已記住，以後錄完都會自動對齊。';
+  return v;
+}
+$('calAuto').addEventListener('click', calibRun);
+$('calClear').addEventListener('click', () => { calibClear(); $('calStat').textContent = '已清除校正，之後會改用估計值。'; });
+$('calMs').dataset.nudge = 5; makeStepper('calMs', '補償延遲'); try { rngGuard($('calMs')); } catch (e) {}
+$('calMs').addEventListener('input', () => { calibSave(+$('calMs').value, 'manual'); });
+calibUi();
+
+/* ---- 耳返折疊區：開著時在標題提示 ---- */
+function emonAdvTag() { const on = $('emon').checked || $('emonDry').checked; $('emonAdvTag').textContent = on ? '已開啟' : ''; if (on && !$('emonAdv').dataset.init) { $('emonAdv').dataset.init = '1'; } }
+['emon', 'emonDry', 'ec'].forEach((id) => $(id).addEventListener('change', emonAdvTag)); setTimeout(emonAdvTag, 0);
+
+lyrListRender(); takesRender(); punchUi(); abUi();
 
 </script>
 </body>

@@ -13,7 +13,7 @@
 <meta property="og:image" content="https://ziv1799-oss.github.io/karaoke-recorder/img/og-cover.png">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
-<!-- version: v8.2 (2612-v8.2) -->
+<!-- version: v8.3 (2612-v8.3) -->
 <style>
   :root { color-scheme: light; --ink: #2b2d42; --muted: #667085; --accent: #7c6cf0; }
   * { box-sizing: border-box; }
@@ -442,8 +442,15 @@
   @media (hover: hover) { label.fb-acc:hover { background: linear-gradient(135deg, #0369a1, #0b776e); } }
   label.fb-acc:active { filter: brightness(.94); }
   label.fb-acc:has(+ #pick:focus-visible) { outline: 3px solid #0c4a6e; outline-offset: 2px; }
+  label.fb-ly { background: #ffe1ec; color: #7a1f47; border: 2px dashed #ef8fb4; box-shadow: 0 3px 10px rgba(239,143,180,.25); }   /* v8.3：歌詞檔 */
+  label.fb-ly:has(+ input:disabled), label.file:has(+ #lyrPick:disabled) { opacity: .5; pointer-events: none; }
+  #lyrCv { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 14px; background: #17143a; box-shadow: 0 6px 20px rgba(60,70,120,.18); touch-action: manipulation; cursor: pointer; }
+  #lyrCv[hidden] { display: none; }
+  body.lyrLiveOn #vid { display: none; }
+  #mdryBox { margin-top: 4px; }
+  #monLatV { color: #5a4fd6; }
   label.fb-gd { background: #ffe3a3; color: #5b3d00; border: 2px dashed #f2b94b; box-shadow: 0 3px 10px rgba(242,185,75,.25); }
-  .flex:has(#fname:not(:empty)) label.fb-acc, .flex:has(#gname:not(:empty)) label.fb-gd { box-shadow: 0 0 0 3px rgba(34,160,107,.55); }
+  .flex:has(#fname:not(:empty)) label.fb-acc, .flex:has(#gname:not(:empty)) label.fb-gd, .flex:has(#lyrName1:not(:empty)) label.fb-ly { box-shadow: 0 0 0 3px rgba(34,160,107,.55); }
   #fname, #gname { flex: 1 0 100%; font-size: 14px; font-weight: 600; color: #1f7a52; word-break: break-all; margin: 0 0 4px; }
   #fname:empty, #gname:empty { display: none; }
   #fname:not(:empty)::before, #gname:not(:empty)::before { content: '✓ 已選：'; font-weight: 800; }
@@ -507,6 +514,7 @@
   </div>
   <canvas id="tplCv" hidden aria-label="畫面模板預覽"></canvas>
   <video id="vid" playsinline></video>
+  <canvas id="lyrCv" width="720" height="405" hidden aria-label="即時歌詞（點一下播放／暫停，點下方進度條可跳轉）"></canvas>
   <div id="stage" aria-label="OZ/P STUDIO 隨身練唱錄音室">
     <div class="stRow"><svg class="stIco" viewBox="0 0 32 32" aria-hidden="true"><use href="#swIco"/></svg><b class="stName">OZ/P STUDIO</b><span class="beta">BETA</span></div>
     <div class="stSub">隨身練唱錄音室</div>
@@ -582,6 +590,16 @@
       <input id="gvol" type="range" min="0" max="100" value="60">
       <p class="muted">建議戴耳機，導唱才不會被麥克風錄進去。沒戴耳機的話，請到「錄音」分頁勾選「開啟回音消除」。</p>
     </div>
+    <div class="card" id="lyrCard1">
+      <div class="flex">
+        <label class="file fbtn fb-ly" for="lyrPick1"><span class="fbIco">🎼</span><span class="fbT"><b>選擇歌詞檔</b><small>.lrc／.srt／.ass · 選填，音檔伴奏建議選</small></span></label>
+        <input id="lyrPick1" type="file" accept=".lrc,.srt,.ass,.ssa,.vtt,.txt,text/plain">
+        <span id="lyrName1" class="muted"></span>
+        <button id="lyrClear1" type="button" class="small" hidden>移除歌詞</button>
+      </div>
+      <div id="lyrMsg1" class="muted"></div>
+      <p class="hint">伴奏是音檔（沒有字幕）時，選了歌詞檔，上方畫面會在播放和錄音時即時顯示歌詞；想換成唱盤、風景等畫面，到「模板」分頁選。這裡和「模板」分頁用的是同一份歌詞。</p>
+    </div>
   </div>
 
   <div class="tabpanel" data-tabpanel="rec" role="tabpanel">
@@ -590,16 +608,24 @@
       <p class="muted">建議戴有線耳機，錄音會比較乾淨；藍牙耳機延遲較大，錄完可以用「後製」分頁的「對齊」滑桿修正。</p>
       <label class="muted"><input type="checkbox" id="ec"> 沒戴耳機、直接用喇叭播放（開啟回音消除）</label>
       <div class="sep"></div>
-      <label class="muted"><input type="checkbox" id="emon"> 錄音時耳機聽回聲（預設關閉）</label>
-      <p class="warnNote" id="emonWarn">⚠️ 即時回聲在部分手機/耳機上會有延遲，如果影響錄音，建議先關閉，錄完再到「後製」加回聲（不影響成品）。</p>
+      <label class="muted" style="display:block;margin:4px 0"><input type="checkbox" id="emon"> 錄音時耳機聽回聲（預設關閉）</label>
+      <label class="muted" style="display:block;margin:6px 0 4px"><input type="checkbox" id="emonDry"> 🎧 同時聽見自己的原音（乾聲耳返，預設關閉）</label>
+      <p class="warnNote" id="emonWarn">⚠️ 即時監聽在部分手機/耳機上會有延遲，如果影響錄音，建議先關閉，錄完再到「後製」加回聲（不影響成品）。</p>
       <div id="emonBox" hidden>
         <label class="row" for="mvol">回聲監聽音量<b id="mvolV" class="val"></b></label>
-        <input id="mvol" type="range" min="0" max="100" value="70">
-        <label class="row" for="mtrim">監聽延遲微調<b id="mtrimV" class="val"></b></label>
+        <input id="mvol" type="range" min="0" max="100" value="80">
+        <label class="row" for="mtrim">回聲延遲微調<b id="mtrimV" class="val"></b></label>
         <input id="mtrim" type="range" min="-150" max="150" step="5" value="0">
-        <p class="hint">只影響錄音時耳機裡的回聲。覺得回聲來得太晚就往左（－），太早就往右（＋）。</p>
+        <p class="hint">補償手機的延遲，只影響耳機裡回聲的時間點：覺得回聲來得太晚就往左（－），太早就往右（＋）。</p>
       </div>
-      <p id="emonNote" class="muted" hidden>耳機只會聽到回聲，不會重複聽到自己；建議用有線耳機，藍牙延遲較大。回聲不會錄進檔案。</p>
+      <div id="mdryBox" hidden>
+        <label class="row" for="mdry">原音耳返音量<b id="mdryV" class="val"></b></label>
+        <input id="mdry" type="range" min="0" max="150" value="70">
+        <label class="row" for="mddly">原音延遲<b id="mddlyV" class="val"></b></label>
+        <input id="mddly" type="range" min="0" max="100" step="5" value="0">
+        <p class="hint">原音延遲只能再加慢、不能比硬體更快，通常維持 0 ms 最即時。</p>
+      </div>
+      <p id="emonNote" class="muted" hidden>僅供耳機即時監聽，不會錄進人聲；瀏覽器無法消除硬體基礎延遲，有線耳機效果最佳，藍牙耳機延遲較大建議只開回聲。<br>瀏覽器回報的音訊延遲：<b id="monLatV">開始錄音後顯示</b></p>
       <label class="row" for="echoStyle">🎤 回聲風格（監聽和成品共用）</label>
       <select id="echoStyle" aria-label="回聲風格">
         <option value="off">關</option><option value="soft">🌿 輕柔</option><option value="ktv">🎤 KTV</option><option value="hall">🏛️ 大廳</option>
@@ -811,7 +837,7 @@
     <div id="countLine" class="count">🎤 已累計練唱 <b id="cnt">…</b> 次</div>
     <div class="credit">Made with <span class="heart">♥</span> by <b>OZ/P</b></div>
     <div class="loc">📍 Tainan, Taiwan</div>
-    <div class="ver" style="margin-top:6px;font-size:12px;opacity:.55;letter-spacing:.5px">版本 2612-v8.2</div>
+    <div class="ver" style="margin-top:6px;font-size:12px;opacity:.55;letter-spacing:.5px">版本 2612-v8.3</div>
   </footer>
 </main>
 <div id="mascot" class="away">
@@ -1168,7 +1194,7 @@ $('pick').addEventListener('change', async (e) => {
 $('rec').addEventListener('click', async () => {
   if (nrRecBusy) return;      // 正在錄環境音
   try {
-    const ec = $('ec').checked, mon = $('emon').checked && !ec;
+    const ec = $('ec').checked, mon = ($('emon').checked || $('emonDry').checked) && !ec;
     // 錄音一律關掉降噪和自動增益；開監聽（有線耳機）時再多要求最低延遲，不會改變錄音內容
     const audio = { echoCancellation: ec, noiseSuppression: false, autoGainControl: false, channelCount: 1 };
     if (mon) audio.latency = { ideal: 0 };
@@ -1180,14 +1206,22 @@ $('rec').addEventListener('click', async () => {
   await getCtx().resume();
   pvPause(); stopLive(); vid.pause();
   chunks = [];
-  // 錄音時耳機監聽回聲（選用）：只聽到「回聲」，不含乾聲；錄音檔仍然是乾淨的
-  if ($('emon').checked && !$('ec').checked) {
+  // 錄音時耳機監聽（選用）：回聲、原音（乾聲）都只送到耳機，不會進 MediaRecorder；錄音檔仍然是乾淨的
+  if (($('emon').checked || $('emonDry').checked) && !$('ec').checked) {
     try {
       const c = getCtx(); monLat = monLatency(micStream.getAudioTracks()[0]);
-      monGain = c.createGain(); monGain.gain.value = monLevel(); monGain.connect(c.destination);
       monSrc = c.createMediaStreamSource(micStream);
-      monEcho = echoNew(monGain, monSrc, monLat.rtl);    // 麥克風只接進回聲，沒有任何乾聲的路徑
-    } catch (e) { monSrc = null; monEcho = null; if (monGain) { try { monGain.disconnect(); } catch (x) {} monGain = null; } }
+      monGuard = monGuardNew(c); monGuard.connect(c.destination);      // 監聽匯流排：只在很大聲時輕輕壓住，避免破音
+      monDryGain = c.createGain(); monDryGain.gain.value = $('emonDry').checked ? monDryLevel() : 0;
+      if (+$('mddly').value > 0) { monDryDelay = c.createDelay(0.5); monDryDelay.delayTime.value = +$('mddly').value / 1000; monSrc.connect(monDryDelay); monDryDelay.connect(monDryGain); }
+      else monSrc.connect(monDryGain);                                    // 沒有延遲就直接接，不多加任何一個節點
+      monDryGain.connect(monGuard);
+      if ($('emon').checked) {
+        monGain = c.createGain(); monGain.gain.value = monLevel(); monGain.connect(monGuard);
+        monEcho = echoNew(monGain, monSrc, monLat.rtl);                  // 回聲路徑
+      }
+      monLatUi();
+    } catch (e) { monTeardown(); }
   }
   meterStart(micStream);
   pitchRecStart();
@@ -1208,7 +1242,7 @@ $('rec').addEventListener('click', async () => {
   recording = true; recXStart();
   document.body.classList.add('is-rec'); mascotUpdate(); recTipShow(true);
   recorder.start(1000);
-  refreshRecBtn(); $('stop').disabled = false; $('pick').disabled = true; $('gpick').disabled = true; $('gclear').disabled = true; setKeyButtons(true);
+  refreshRecBtn(); $('stop').disabled = false; $('pick').disabled = true; $('gpick').disabled = true; $('gclear').disabled = true; lyrLock(true); setKeyButtons(true);
   $('mixCard').hidden = true; placeEcho();
   setStatus('● 錄音中…唱完或按「停止」結束' + (activeKey ? '（伴奏 ' + keyLabel(activeKey) + '）' : ''), 'rec');
 });
@@ -1221,9 +1255,7 @@ function stopRecording() {
   $('pauseBtn').hidden = true; recXStop();
   vid.pause(); stopLive();
   if (recorder && recorder.state !== 'inactive') recorder.stop();
-  if (monEcho) { echoFree(monEcho, monSrc); monEcho = null; }
-  if (monSrc) { try { monSrc.disconnect(); } catch (e) {} monSrc = null; }
-  if (monGain) { try { monGain.disconnect(); } catch (e) {} monGain = null; }
+  monTeardown();
   meterStop(); pitchRecStop();
   if (micStream) micStream.getTracks().forEach((t) => t.stop());
   $('stop').disabled = true;
@@ -1232,7 +1264,7 @@ $('stop').addEventListener('click', stopRecording);
 
 async function finishRecording() {
   const take = takeSeq;
-  refreshRecBtn(); $('pick').disabled = false; $('gpick').disabled = false; $('gclear').disabled = false; vid.controls = true; setKeyButtons(false);
+  refreshRecBtn(); $('pick').disabled = false; $('gpick').disabled = false; $('gclear').disabled = false; lyrLock(false); vid.controls = true; setKeyButtons(false);
   setStatus('處理錄音中…');
   vocalBlob = new Blob(chunks, { type: chunks[0] ? chunks[0].type : 'audio/webm' });
   if (voxUrl) URL.revokeObjectURL(voxUrl);
@@ -1369,7 +1401,7 @@ function echoApply(e, p, smooth) {
   else { clearTimeout(e.irTimer); e.irTimer = setTimeout(swap, 150); }   // 拉滑桿時等停下來再換殘響
 }
 const echoLive = new Set();   // 正在播放／監聽的回聲，滑桿一動就同步更新
-let pvEcho = null, monEcho = null, monSrc = null, monGain = null, monLat = null;
+let pvEcho = null, monEcho = null, monSrc = null, monGain = null, monLat = null, monDryGain = null, monDryDelay = null, monGuard = null;
 // 錄音監聽的來回延遲估計：baseLatency ＋ outputLatency ＋ 麥克風 track 的 latency（有的才加）；都拿不到就用 Android 常見的 0.08 秒
 function monLatency(track) {
   const c = getCtx(); let inp = 0;
@@ -1378,7 +1410,24 @@ function monLatency(track) {
   const fallback = !(sum >= 0.04);
   return { rtl: fallback ? 0.08 : clamp(sum, 0.04, 0.3), base, out, inp, fallback };
 }
-function monLevel() { return +$('mvol').value / 100 * 1.5; }   // 70% ≈ 1.05 倍
+function monLevel() { return +$('mvol').value / 100 * 2.4; }   // v8.3：回聲監聽加大（80% ≈ 1.92 倍，舊版 70% ≈ 1.05 倍）
+function monDryLevel() { return +$('mdry').value / 100; }      // v8.3：原音耳返（0–150%）
+function monGuardNew(c) {      // 監聽匯流排的防爆音：0.7 以下原封不動，超過才圓滑地壓住；沒有 lookahead，不增加延遲
+  const ws = c.createWaveShaper(), n = 2048, cu = new Float32Array(n);
+  for (let i = 0; i < n; i++) { const x = i / (n - 1) * 2 - 1, a = Math.abs(x); cu[i] = (x < 0 ? -1 : 1) * (a <= 0.7 ? a : 0.7 + 0.3 * Math.tanh((a - 0.7) / 0.3)); }
+  ws.curve = cu; return ws;
+}
+function monTeardown() {
+  if (monEcho) { echoFree(monEcho, monSrc); monEcho = null; }
+  if (monSrc) { try { monSrc.disconnect(); } catch (e) {} monSrc = null; }
+  [monDryDelay, monDryGain, monGain, monGuard].forEach((n) => { if (n) { try { n.disconnect(); } catch (e) {} } });
+  monDryDelay = null; monDryGain = null; monGain = null; monGuard = null;
+}
+function monLatUi() {      // 顯示瀏覽器回報的音訊延遲（baseLatency ＋ outputLatency ＋ 麥克風 latency）
+  const el = $('monLatV'); if (!el) return;
+  const l = (recording && monLat) ? monLat : (ctx ? monLatency(null) : null);
+  el.textContent = l ? '約 ' + Math.round(l.rtl * 1000) + ' ms' + (l.fallback ? '（手機沒有回報，以常見值估計）' : '') : '開始錄音後顯示';
+}
 function echoNew(dest, src, rtl) {
   const c = getCtx(), e = makeEcho(c);
   if (rtl !== undefined) e.rtl = rtl;
@@ -1422,18 +1471,23 @@ $('echoToggle').addEventListener('click', () => {
 });
 ['eamt', 'elen', 'edly'].forEach((id) => $(id).addEventListener('input', () => { if (!echo.on) echo.on = true; echoChanged(); }));
 $('mtrim').addEventListener('input', echoChanged);
-$('eamt').dataset.nudge = 1; $('elen').dataset.nudge = 1; $('edly').dataset.nudge = 10; $('mtrim').dataset.nudge = 5;
+$('eamt').dataset.nudge = 1; $('elen').dataset.nudge = 1; $('edly').dataset.nudge = 10; $('mtrim').dataset.nudge = 5; $('mdry').dataset.nudge = 1; $('mddly').dataset.nudge = 5;
 function placeEcho() {}      // v7.0：回聲只有一組控制（後製分頁），錄音分頁用下拉選單選風格
 function emonUi() {
-  const ec = $('ec').checked, on = $('emon').checked && !ec;
-  $('emon').disabled = ec; $('mvol').disabled = ec; $('mtrim').disabled = ec;
-  $('emonNote').hidden = !on; $('emonBox').hidden = !on;
+  const ec = $('ec').checked, on = $('emon').checked && !ec, dry = $('emonDry').checked && !ec;
+  ['emon', 'emonDry', 'mvol', 'mtrim', 'mdry', 'mddly'].forEach((id) => { $(id).disabled = ec; });
+  $('emonNote').hidden = !(on || dry); $('emonBox').hidden = !on; $('mdryBox').hidden = !dry;
   $('mvolV').textContent = $('mvol').value + '%';
+  $('mdryV').textContent = $('mdry').value + '%'; $('mddlyV').textContent = $('mddly').value + ' ms';
+  monLatUi();
 }
 $('emon').addEventListener('change', emonUi);
-$('mvol').addEventListener('input', () => { emonUi(); if (monGain) monGain.gain.setTargetAtTime(monLevel(), getCtx().currentTime, 0.02); });
+$('emonDry').addEventListener('change', () => { emonUi(); if (monDryGain && !recPaused) monDryGain.gain.setTargetAtTime($('emonDry').checked ? monDryLevel() : 0, getCtx().currentTime, 0.02); });
+$('mvol').addEventListener('input', () => { emonUi(); if (monGain && !recPaused) monGain.gain.setTargetAtTime(monLevel(), getCtx().currentTime, 0.02); });
+$('mdry').addEventListener('input', () => { emonUi(); if (monDryGain && !recPaused && $('emonDry').checked) monDryGain.gain.setTargetAtTime(monDryLevel(), getCtx().currentTime, 0.02); });
+$('mddly').addEventListener('input', () => { emonUi(); if (monDryDelay) monDryDelay.delayTime.setTargetAtTime(+$('mddly').value / 1000, getCtx().currentTime, 0.02); });
 $('ec').addEventListener('change', () => {
-  if ($('ec').checked && $('emon').checked) { $('emon').checked = false; setStatus('用喇叭播放時不能開錄音監聽回聲（會嘯叫），已幫你關掉。'); }
+  if ($('ec').checked && ($('emon').checked || $('emonDry').checked)) { $('emon').checked = false; $('emonDry').checked = false; setStatus('用喇叭播放時不能開錄音監聽（會嘯叫），已幫你關掉。'); }
   emonUi();
 });
 emonUi();
@@ -1694,7 +1748,7 @@ function makeStepper(id, name) {
   row.append(mk('－', -1), inp, mk('＋', 1));
 }
 $('acc').dataset.nudge = 1; $('vox').dataset.nudge = 1; $('gvol').dataset.nudge = 1; $('mvol').dataset.nudge = 1; $('off').dataset.nudge = 5;
-makeStepper('gvol', '導唱音量'); makeStepper('mvol', '回聲監聽音量'); makeStepper('acc', '伴奏音量'); makeStepper('vox', '人聲音量'); makeStepper('off', '對齊'); makeStepper('eamt', '回聲量'); makeStepper('elen', '回聲長度'); makeStepper('edly', '回聲快慢'); makeStepper('mtrim', '監聽延遲微調');
+makeStepper('gvol', '導唱音量'); makeStepper('mvol', '回聲監聽音量'); makeStepper('acc', '伴奏音量'); makeStepper('vox', '人聲音量'); makeStepper('off', '對齊'); makeStepper('eamt', '回聲量'); makeStepper('elen', '回聲長度'); makeStepper('edly', '回聲快慢'); makeStepper('mtrim', '回聲延遲微調'); makeStepper('mdry', '原音耳返音量'); makeStepper('mddly', '原音延遲');
 [['de', '唇齒音'], ['br', '呼吸聲'], ['lc', '去低頻雜音'], ['cp', '音量平均'], ['bt', '人聲亮度'], ['wm', '溫暖厚度'], ['nr', '去除背景噪音']].forEach((a) => makeStepper('fx_' + a[0], a[1]));
 function pvJump(d) {
   const dur = pvDur(); if (!dur) return false;
@@ -2640,8 +2694,8 @@ pitchUi();
 
 /* ---------------- 設定記憶（自動儲存＋三組自訂） ---------------- */
 var SET_KEY = 'ozp-karaoke-settings-v1', SLOT_KEY = 'ozp-karaoke-slots-v1', restoring = false, saveTimer = null;
-var SET_RANGES = ['acc', 'vox', 'gvol', 'eamt', 'elen', 'edly', 'mvol', 'mtrim', 'off', 'fx_de', 'fx_br', 'fx_lc', 'fx_cp', 'fx_bt', 'fx_wm', 'fx_nr'],
-    SET_CHECKS = ['ec', 'emon', 'declip', 'pshow', 'abal', 'fxon_de', 'fxon_br', 'fxon_lc', 'fxon_cp', 'fxon_bt', 'fxon_wm', 'fxon_nr'];
+var SET_RANGES = ['acc', 'vox', 'gvol', 'eamt', 'elen', 'edly', 'mvol', 'mtrim', 'mdry', 'mddly', 'off', 'fx_de', 'fx_br', 'fx_lc', 'fx_cp', 'fx_bt', 'fx_wm', 'fx_nr'],
+    SET_CHECKS = ['ec', 'emon', 'emonDry', 'declip', 'pshow', 'abal', 'fxon_de', 'fxon_br', 'fxon_lc', 'fxon_cp', 'fxon_bt', 'fxon_wm', 'fxon_nr'];
 function lsGet(k) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
 function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
 function collectSettings() {
@@ -2659,7 +2713,7 @@ function applySettings(o) {
     if (o.pjudge === 'loose' || o.pjudge === 'std' || o.pjudge === 'strict') setJudge(o.pjudge);
     SET_RANGES.forEach((id) => { const v = Number(o[id]); if (o[id] !== null && o[id] !== '' && Number.isFinite(v)) { const el = $(id); el.value = clamp(v, +el.min, +el.max); } });
     SET_CHECKS.forEach((id) => { if (typeof o[id] === 'boolean') $(id).checked = o[id]; });
-    if ($('ec').checked) $('emon').checked = false;
+    if ($('ec').checked) { $('emon').checked = false; $('emonDry').checked = false; }
     if (typeof o.echoOn === 'boolean') echo.on = o.echoOn;
     const k = Number(o.key);
     if (o.key !== undefined && o.key !== null && Number.isFinite(k) && !recording && Math.round(k) !== key) setKey(Math.round(k));
@@ -2668,7 +2722,8 @@ function applySettings(o) {
       const t = ctx.currentTime;
       if (accGain) accGain.gain.setTargetAtTime(+$('acc').value / 100, t, 0.02);
       if (voxGain) voxGain.gain.setTargetAtTime(+$('vox').value / 100, t, 0.02);
-      if (monGain) monGain.gain.setTargetAtTime(monLevel(), t, 0.02);
+      if (monGain && !recPaused) monGain.gain.setTargetAtTime(monLevel(), t, 0.02);
+      if (monDryGain && !recPaused) monDryGain.gain.setTargetAtTime($('emonDry').checked ? monDryLevel() : 0, t, 0.02);
       setGuideLevels();
     }
     applyDeclip(); pitchUi();
@@ -3124,6 +3179,49 @@ $('tplCv').addEventListener('click', () => {
   if (vocalBuffer && !$('mixCard').hidden) $('pvPlay').click();
   else if (accBuffer) { if (vid.paused) vid.play().catch(() => {}); else vid.pause(); }
 });
+/* --- v8.3：音檔伴奏＋歌詞檔、模板停在「預設」時，上方畫面即時顯示同步歌詞 --- */
+var lyrDirty = true, lyrTick = 0;
+function lyrLiveOn() { return !srcIsVideo && !!(LYR && LYR.length) && !tplActive() && !!vid.getAttribute('src') && vid.readyState >= 1; }
+function lyrLiveSync() {
+  const on = lyrLiveOn(), cv = $('lyrCv');
+  if (cv.hidden === on) { cv.hidden = !on; document.body.classList.toggle('lyrLiveOn', on); lyrDirty = true; }
+}
+function lyrLiveFrame() {
+  const cv = $('lyrCv'), g = cv.getContext('2d'), W = cv.width, H = cv.height, playing = tplPlaying();
+  const st = tplState(tplTime(), playing);
+  g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
+  const bg = g.createLinearGradient(0, 0, W, H); bg.addColorStop(0, '#17143a'); bg.addColorStop(1, '#2f2670');
+  g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  tplText(g, '♪ ' + tplTitle(), W / 2, H * 0.085, H * 0.056, W * 0.74, 'rgba(199,210,254,.9)', { w: '700' });
+  tplLyrics(g, st, W / 2, H * 0.43, W * 0.88, H * 0.125, false, H * 0.19);
+  const dur = st.dur || 0, fr = dur > 0 ? clamp(st.t / dur, 0, 1) : 0, bx = W * 0.07, bw = W * 0.86, by = H * 0.875;
+  g.fillStyle = 'rgba(255,255,255,.22)'; g.fillRect(bx, by - 3, bw, 6);
+  g.fillStyle = '#ffe27a'; g.fillRect(bx, by - 3, bw * fr, 6);
+  g.beginPath(); g.arc(bx + bw * fr, by, 8, 0, 6.2832); g.fill();
+  g.fillStyle = 'rgba(255,255,255,.7)'; g.font = '600 ' + Math.round(H * 0.042) + 'px sans-serif'; g.textBaseline = 'middle';
+  g.textAlign = 'left'; g.fillText(fmt(st.t), bx, H * 0.95); g.textAlign = 'right'; g.fillText(fmt(dur), bx + bw, H * 0.95);
+  if (!playing && (accBuffer || vocalBuffer)) {
+    const r = H * 0.045, x0 = H * 0.07;
+    g.fillStyle = 'rgba(0,0,0,.45)'; g.beginPath(); g.arc(x0, x0, r * 1.35, 0, 6.2832); g.fill();
+    g.fillStyle = '#fff'; g.beginPath(); g.moveTo(x0 - r * .45, x0 - r * .7); g.lineTo(x0 + r * .75, x0); g.lineTo(x0 - r * .45, x0 + r * .7); g.closePath(); g.fill();
+  }
+  g.restore();
+}
+setInterval(() => {
+  lyrLiveSync();
+  if (!lyrLiveOn() || document.hidden) return;
+  if (tplPlaying() || lyrDirty || ++lyrTick % 15 === 0) { lyrDirty = false; lyrLiveFrame(); }
+}, 33);
+['seeked', 'loadedmetadata', 'pause', 'play', 'ended', 'emptied'].forEach((ev) => vid.addEventListener(ev, () => { lyrDirty = true; lyrLiveSync(); }));
+$('lyrCv').addEventListener('click', (e) => {
+  if (recording) return;
+  const r = $('lyrCv').getBoundingClientRect(), dur = isFinite(vid.duration) ? vid.duration : 0;
+  if ((e.clientY - r.top) / r.height > 0.8 && dur && !live && pitchMode() !== 'pv') {      // 點下方進度條跳轉
+    vid.currentTime = clamp((e.clientX - r.left - r.width * 0.07) / (r.width * 0.86), 0, 1) * dur; lyrDirty = true; return;
+  }
+  if (vocalBuffer && !$('mixCard').hidden) $('pvPlay').click();
+  else if (accBuffer) { if (vid.paused) vid.play().catch(() => {}); else vid.pause(); }
+});
 /* --- 模板選擇、比例、背景、照片、歌詞 --- */
 function tplApply() {
   const on = tplActive();
@@ -3174,16 +3272,34 @@ $('tplPhotoClear').addEventListener('click', async () => {
   try { await idbDel('photo'); } catch (e) {} try { localStorage.removeItem(PHOTO_LS); } catch (e) {}
   tplSave(); tplApply(); tplMsg('已移除照片。');
 });
-$('lyrPick').addEventListener('change', async (e) => {
-  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+/* v8.3：歌詞檔在「歌曲」和「模板」兩個分頁都能選，共用同一份 LYR，載入、移除會同時更新 */
+function lyrLock(dis) { ['lyrPick', 'lyrPick1', 'lyrClear', 'lyrClear1'].forEach((id) => { $(id).disabled = dis; }); }
+function lyrMsg(t) {
+  tplMsg(t); $('lyrMsg1').textContent = t; clearTimeout(lyrMsg.t); lyrMsg.t = setTimeout(() => { $('lyrMsg1').textContent = ''; }, 5000);
+}
+function lyrSet(L, name) {
+  LYR = L && L.length ? L : null;
+  const tx = LYR ? name + '（' + LYR.length + ' 句）' : '';
+  $('lyrName').textContent = tx; $('lyrName1').textContent = tx;
+  $('lyrClear').hidden = !LYR; $('lyrClear1').hidden = !LYR;
+  tplDirty = true; lyrDirty = true; lyrLiveSync();
+}
+async function lyrLoadFile(f) {
   try {
     const L = parseLyrics(await f.text());
-    if (!L.length) { tplMsg('這個歌詞檔讀不到時間軸，請用 .lrc、.srt、.ass 或 .vtt。'); return; }
-    LYR = L; $('lyrName').textContent = f.name + '（' + L.length + ' 句）'; $('lyrClear').hidden = false; tplDirty = true;
-    if (!tplActive()) tplMsg('歌詞已載入，選一個模板就會顯示。'); else tplMsg('歌詞已載入。');
-  } catch (err) { tplMsg('讀不到這個檔案。'); }
-});
-$('lyrClear').addEventListener('click', () => { LYR = null; $('lyrName').textContent = ''; $('lyrClear').hidden = true; tplDirty = true; });
+    if (!L.length) { lyrMsg('這個歌詞檔讀不到時間軸，請用 .lrc、.srt、.ass 或 .vtt。'); return; }
+    lyrSet(L, f.name);
+    if (tplActive()) lyrMsg('歌詞已載入。');
+    else if (!vid.getAttribute('src')) lyrMsg('歌詞已載入，選好伴奏後，畫面會即時顯示歌詞。');
+    else if (lyrLiveOn()) lyrMsg('歌詞已載入，播放和錄音時畫面會即時顯示歌詞。');
+    else lyrMsg('歌詞已載入。伴奏是 MV 影片，想把歌詞顯示在畫面上，可到「模板」分頁選一個模板。');
+  } catch (err) { lyrMsg('讀不到這個檔案。'); }
+}
+['lyrPick', 'lyrPick1'].forEach((id) => $(id).addEventListener('change', async (e) => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  await lyrLoadFile(f);
+}));
+['lyrClear', 'lyrClear1'].forEach((id) => $(id).addEventListener('click', () => { lyrSet(null, ''); }));
 $('tplReset').addEventListener('click', async () => {
   if (!confirm('要清除已儲存的照片，並把模板改回「預設」嗎？')) return;
   TPL.photo = null; TPL.stamp++; TPL.bg = 'sunset'; TPL.id = 'default'; TPL.title = ''; tplCache.clear();
@@ -3283,7 +3399,7 @@ function dlVidLabel() { return tplExportOn() ? '🎬 下載翻唱影片（MP4・
 var HELP_KEY = 'ozp-karaoke-help-seen-v1', helpI = 0, helpBuilt = false;
 var TIPS_ART = "<svg class=\"tipArt\" viewBox=\"0 0 360 150\" role=\"img\" aria-label=\"麥克風、音量條與「先錄 → 再調」流程示意\">   <defs>     <linearGradient id=\"tipBg\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#ffffff\"/><stop offset=\"1\" stop-color=\"#f1edff\"/></linearGradient>     <linearGradient id=\"tipMic\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#a79bf6\"/><stop offset=\"1\" stop-color=\"#6d5de0\"/></linearGradient>     <linearGradient id=\"tipGold\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"0\"><stop offset=\"0\" stop-color=\"#ffd86b\"/><stop offset=\"1\" stop-color=\"#ffb43a\"/></linearGradient>   </defs>   <rect x=\"1\" y=\"1\" width=\"358\" height=\"148\" rx=\"18\" fill=\"url(#tipBg)\" stroke=\"#e3ddfb\"/>   <!-- 麥克風 -->   <circle cx=\"70\" cy=\"72\" r=\"48\" fill=\"#e9e4fd\"/>   <rect x=\"55\" y=\"30\" width=\"30\" height=\"54\" rx=\"15\" fill=\"url(#tipMic)\"/>   <path d=\"M60 44h20M60 52h20M60 60h20\" stroke=\"#fff\" stroke-opacity=\".55\" stroke-width=\"2\" stroke-linecap=\"round\"/>   <path d=\"M46 66a24 24 0 0 0 48 0\" fill=\"none\" stroke=\"#6d5de0\" stroke-width=\"4\" stroke-linecap=\"round\"/>   <path d=\"M70 90v14M56 106h28\" stroke=\"#6d5de0\" stroke-width=\"4\" stroke-linecap=\"round\"/>   <!-- 拳頭距離 -->   <path d=\"M96 40q14 -6 26 0\" fill=\"none\" stroke=\"#f0a36b\" stroke-width=\"2\" stroke-dasharray=\"3 3\"/>   <text x=\"110\" y=\"30\" font-size=\"11\" text-anchor=\"middle\" fill=\"#c27a3e\">✊ 一個拳頭</text>   <!-- 音量條 -->   <g transform=\"translate(150 0)\">     <rect x=\"0\" y=\"26\" width=\"16\" height=\"84\" rx=\"8\" fill=\"#e6e8f2\"/>     <rect x=\"0\" y=\"26\" width=\"16\" height=\"20\" rx=\"8\" fill=\"#ef5b66\"/>     <rect x=\"0\" y=\"40\" width=\"16\" height=\"22\" fill=\"#f6c343\"/>     <rect x=\"0\" y=\"58\" width=\"16\" height=\"52\" rx=\"8\" fill=\"#3cc27f\"/>     <rect x=\"0\" y=\"58\" width=\"16\" height=\"6\" fill=\"#3cc27f\"/>     <path d=\"M22 60h10\" stroke=\"#3cc27f\" stroke-width=\"2.5\" stroke-linecap=\"round\"/>     <text x=\"36\" y=\"40\" font-size=\"11\" fill=\"#d8454f\" font-weight=\"700\">紅：爆音</text>     <text x=\"36\" y=\"56\" font-size=\"11\" fill=\"#c8951a\" font-weight=\"700\">黃：接近上限</text>     <text x=\"36\" y=\"84\" font-size=\"11\" fill=\"#23935f\" font-weight=\"700\">綠：剛剛好</text>   </g>   <!-- 流程 -->   <g transform=\"translate(128 118)\">     <rect x=\"0\" y=\"0\" width=\"62\" height=\"24\" rx=\"12\" fill=\"#7c6cf0\"/>     <text x=\"31\" y=\"16.5\" font-size=\"12.5\" text-anchor=\"middle\" fill=\"#fff\" font-weight=\"700\">① 先錄</text>     <path d=\"M68 12h18m-5 -5 5 5 -5 5\" fill=\"none\" stroke=\"#9a90e8\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>     <rect x=\"92\" y=\"0\" width=\"92\" height=\"24\" rx=\"12\" fill=\"url(#tipGold)\"/>     <text x=\"138\" y=\"16.5\" font-size=\"12.5\" text-anchor=\"middle\" fill=\"#5a3a00\" font-weight=\"700\">② 錄完再調</text>   </g> </svg> ";
 var HELP_PAGES = [
-  { img: 'help-1', title: '載入伴奏與導唱', lines: ['先到「歌曲」分頁，按「選擇伴奏 MV」，影片或音檔都可以。', '導唱（原唱人聲）可以不選；音檔或影片都行。', '導唱只會從耳機放出來帶你唱，不會錄進你的檔案。', '想換調？用「升降調」的 ＋／－，速度不變。'] },
+  { img: 'help-1', title: '載入伴奏與導唱', lines: ['先到「歌曲」分頁，按「選擇伴奏 MV」，影片或音檔都可以。', '導唱（原唱人聲）可以不選；音檔或影片都行。', '也可以在這裡選「歌詞檔」（.lrc、.srt、.ass）；伴奏是音檔時，畫面會即時顯示歌詞。', '導唱只會從耳機放出來帶你唱，不會錄進你的檔案。', '想換調？用「升降調」的 ＋／－，速度不變。'] },
   { tips: true, title: '🎤 錄音小技巧懶人包',
     rule: '先專心唱，錄完再調',
     items: [
@@ -3293,13 +3409,13 @@ var HELP_PAGES = [
       ['🎛️', '錄音時不用管回聲、修音、音量比例，錄完都能調；原始錄音不會被改到。'],
       ['🔁', '唱錯不用停，唱完再重錄一次就好，設定會自動記住。'],
       ['🤫', '找安靜的房間；關不掉風扇、冷氣的話，到「錄音」分頁先錄 5 秒環境音。'] ] },
-  { img: 'help-2', title: '有線耳機與回聲監聽', lines: ['建議戴有線耳機；藍牙耳機延遲比較大。', '到「錄音」分頁，勾選「錄音時耳機聽回聲」。', '即時回聲在部分手機和耳機上會延遲；影響唱歌就先關掉，錄完到「後製」再加。', '覺得回聲來得太晚，把「監聽延遲微調」往左；太早就往右。'] },
+  { img: 'help-2', title: '有線耳機與回聲監聽', lines: ['建議戴有線耳機；藍牙耳機延遲比較大。', '到「錄音」分頁，勾選「錄音時耳機聽回聲」。', '即時回聲在部分手機和耳機上會延遲；影響唱歌就先關掉，錄完到「後製」再加。', '覺得回聲來得太晚，把「回聲延遲微調」往左；太早就往右。', '想在耳機裡聽見自己的聲音，勾「🎧 同時聽見自己的原音（乾聲耳返）」；它只送到耳機、不會錄進檔案，有線耳機最即時。'] },
   { img: 'help-3', title: '音量條與爆音', lines: ['錄音時，影片下方會出現音量條。', '綠色正常、黃色快到上限、紅色就是爆音了。', '看到紅色，離麥克風遠一點或小聲一點。', '錄音一律關閉降噪和自動增益，保留乾淨原聲。'] },
   { img: 'help-4', title: '回聲風格與快慢', lines: ['風格在「錄音」分頁的下拉選單選：KTV、溫暖、錄音室、空靈…', '到「後製」→「🎤 回聲細調」，用「回聲量」「長度」「快慢」三條滑桿微調。', '數字越小回聲跟得越緊，越大越拉開。', '錄完在「後製」分頁邊聽邊調，成品一定會加上回聲。'] },
   { img: 'help-5', title: '開始錄音與音準線', lines: ['按「● 開始錄音」，MV 會從頭播放，跟著唱就好。', '影片下方是 KTV 音準線：色條是導唱的音高，線是你的聲音。', '線對上色條就會得分，右上角即時顯示音準。', '音準線為系統自動分析，僅供練唱參考（原曲伴奏較強或現場版可能會有偏差），實際音準以原曲或個人詮釋為準，放鬆唱就好。', '錄音中可以按「⏸ 暫停」（例如間奏喝水），按「▶ 繼續」就接著錄，不用從頭。提早按「■ 停止」，成品也只到你停止的地方。'] },
   { img: 'help-6', title: '音準判定與分數', lines: ['到「錄音」分頁的「🎯 音準」選判定方式（寬鬆／標準／嚴格），和分數顯示：等級 SSS+～A-（預設）或百分比。', '音準線會自動平滑；差不多唱準就會吸到色條上變成金色。每首歌都會記住最高分。', '破紀錄時會跳出「🔥 新紀錄！」。', '載入導唱才會有目標音條和分數。'] },
   { img: 'help-7', title: '爆音修復與降噪', lines: ['錄完後在「後製」分頁，會顯示偵測到幾處爆音、在哪個時間。', '勾選「🩹 爆音修復」，試聽和下載都會套用。', '原始錄音不會被改動，隨時可以關掉。', '「後製」→「🎛️ 修音」修飾唇齒音、呼吸聲，選「自然」最保險。', '風扇、冷氣聲：先到「錄音」分頁錄 5 秒環境音，再開「去除背景噪音」。', '滑桿旁的 －／＋ 可以一格一格微調，按住會連續調。'] },
-  { img: 'help-8', title: '畫面模板與照片', lines: ['到「模板」分頁，選唱盤、風景、簡約播放器或拍立得。', '按「上傳我的照片」，用自己的照片當唱片中央或背景；也可以選內建背景。', '可以再選一個歌詞檔（.lrc、.srt、.ass），畫面就會顯示歌詞。', '點畫面可以播放／暫停；下載影片時會套用這個畫面。'] },
+  { img: 'help-8', title: '畫面模板與照片', lines: ['到「模板」分頁，選唱盤、風景、簡約播放器或拍立得。', '按「上傳我的照片」，用自己的照片當唱片中央或背景；也可以選內建背景。', '歌詞檔在「歌曲」或這裡選都可以（共用同一份），畫面就會顯示歌詞。', '點畫面可以播放／暫停；下載影片時會套用這個畫面。'] },
   { img: 'help-9', title: '試聽、下載與儲存', lines: ['錄完會自動打開「後製」分頁，按 ▶ 試聽；人聲和伴奏會自動平衡，也可以自己調。', '滿意了就到「模板」分頁最下方，按「🎬 下載翻唱影片」，或下載 WAV 混音、只下載人聲。', '檔案會存在手機的「下載」資料夾。', '錄音只存在你的手機裡，不會上傳。'] },
   { img: 'help-10', title: '我的設定', lines: ['音量、回聲、對齊、監聽延遲、修音等設定都會自動記住。', '按分頁列右邊的 ⚙️ 打開「設定」，可以存成三組常用設定，一鍵套用。', '長按名稱或按 ✏️ 可以改名。', '想再看一次說明，按右上角「❓ 說明」。'] },
   { about: true, title: '💚 關於這個網頁',
@@ -3807,7 +3923,7 @@ $('nrGoRec').addEventListener('click', () => { showTab('rec', true); setTimeout(
 nrLoad(); nrStatUi();
 
 /* ================= v7.6：滑桿要碰到圓點才能拖，點滑桿條或上下滑動都不會改數值 ================= */
-var RNG_GUARD = ['gvol', 'mvol', 'mtrim', 'acc', 'vox', 'off', 'fx_de', 'fx_br', 'fx_lc', 'fx_cp', 'fx_bt', 'fx_wm', 'fx_nr', 'eamt', 'elen', 'edly'];
+var RNG_GUARD = ['gvol', 'mvol', 'mtrim', 'mdry', 'mddly', 'acc', 'vox', 'off', 'fx_de', 'fx_br', 'fx_lc', 'fx_cp', 'fx_bt', 'fx_wm', 'fx_nr', 'eamt', 'elen', 'edly'];
 var RNG_HIT = 26, RNG_LOCK = 8, RNG_THUMB = 20;   // 圓點左右各約 26 px 內才抓得到；移動 8 px 後判斷方向
 function rngThumbX(inp) {
   const r = inp.getBoundingClientRect(), min = +inp.min, max = +inp.max, f = max > min ? (+inp.value - min) / (max - min) : 0;
@@ -4003,6 +4119,12 @@ $('postToTpl').addEventListener('click', () => { showTab('tpl', true); window.sc
 
 /* ================= v6.8：改版歷程（新版本只要在最前面加一筆） ================= */
 var CHANGELOG = [   // 新 → 舊；tag：新增 / 優化 / 修正 / 調整
+  { v: 'v8.3', date: '2026/12', head: '耳機能聽見自己的聲音，歌詞檔一開始就能選', items: [
+    ['新增', '「錄音」分頁加入「🎧 同時聽見自己的原音（乾聲耳返）」開關、音量和原音延遲；只送到耳機，不會錄進檔案，錄音檔仍然是乾淨原聲。有線耳機最即時，藍牙延遲較大。'],
+    ['優化', '回聲監聽聲音更明顯（預設音量提高、上限加大），並加上防爆音保護；暫停時自動靜音，錄音結束會完整關閉。'],
+    ['調整', '「監聽延遲微調」改名「回聲延遲微調」，並顯示瀏覽器回報的音訊延遲（毫秒）和一行說明。'],
+    ['新增', '「歌曲」分頁可以直接選歌詞檔，和「模板」分頁共用同一份，載入或移除會同時更新。'],
+    ['新增', '伴奏是音檔、又載入了歌詞檔時，就算模板還是「預設」，上方畫面也會即時顯示同步歌詞（唱到哪句會變色，下方預告下一句），點下方進度條可以跳轉。'] ] },
   { v: 'v8.2', date: '2026/12/12', head: '下載按鈕移到「模板」最下方，歌名不再記住上次輸入', items: [
     ['調整', '「⬇️ 下載」整張卡片從「後製」移到「🖼️ 模板」分頁最下方（歌詞下面），選好模板和歌詞就能直接下載。'],
     ['調整', '「歌名」欄不再記住上次輸入；重新開啟或換一首伴奏時會清空，預設用這首伴奏的檔名。'],
@@ -4236,6 +4358,7 @@ function pauseRec() {
   { const cs = recSegs[recSegs.length - 1]; if (cs) { cs.rEnd = (recPausePerf - recStart) / 1000 - recPausedTotal; cs.sEnd = recPauseVpos; } }   // v8.0：這一段在暫停當下的實際對應
   vid.pause(); stopLive();
   if (monGain) monGain.gain.value = 0;            // 暫停時不要再聽到回聲
+  if (monDryGain) monDryGain.gain.value = 0;      // v8.3：也不要再聽到原音耳返
   document.body.classList.add('is-paused');
   const b = $('pauseBtn'); b.textContent = '▶ 繼續'; b.classList.add('resume');
   setStatus('⏸ 已暫停：準備好再按「▶ 繼續」，會從同一個地方接著唱。', 'rec');
@@ -4267,6 +4390,7 @@ async function resumeRec() {
     window.__recDbg.pauses.push({ pausedFor: +((now - recPausePerf) / 1000).toFixed(3), vpos: +vpos.toFixed(3), offBefore: +before.toFixed(4), offAfter: +playOffset.toFixed(4), live: liveOn() });
     recPaused = false;
     if (monGain) monGain.gain.value = monLevel();
+    if (monDryGain) monDryGain.gain.value = $('emonDry').checked ? monDryLevel() : 0;
     document.body.classList.remove('is-paused');
     const b = $('pauseBtn'); b.textContent = '⏸ 暫停'; b.classList.remove('resume');
     setStatus('● 錄音中…唱完或按「停止」結束' + (activeKey ? '（伴奏 ' + keyLabel(activeKey) + '）' : ''), 'rec');

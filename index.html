@@ -13,7 +13,7 @@
 <meta property="og:image" content="https://ziv1799-oss.github.io/karaoke-recorder/img/og-cover.png">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
-<!-- version: v9.0 (2612-v9.0) -->
+<!-- version: v9.1 (2612-v9.1) -->
 <style>
   :root { color-scheme: light; --ink: #2b2d42; --muted: #667085; --accent: #7c6cf0; }
   * { box-sizing: border-box; }
@@ -918,15 +918,19 @@
         <button id="tplPhotoClear" type="button" class="small" hidden>移除照片</button>
       </div>
       <div id="tplMsg" class="muted"></div>
-      <label class="row" for="tplTitle">歌名（留空就用伴奏檔名）</label>
-      <input id="tplTitle" type="text" maxlength="40" placeholder="例如：甲乙丙丁" class="txt">
+      <label class="row" for="tplTitle">主標題</label>
+      <input id="tplTitle" type="text" maxlength="40" placeholder="例如：生日快樂、甲乙丙丁" class="txt">
+      <p class="hint" style="margin-top:4px">留空就用伴奏檔名。換一首伴奏時會自動清空，改用新的檔名。</p>
+      <label class="row" for="tplSub">副標題（可選）</label>
+      <input id="tplSub" type="text" maxlength="60" placeholder="例如：祝 小美 25 歲生日快樂" class="txt">
+      <p class="hint" style="margin-top:4px">有填才會顯示在主標題下方；留空就不顯示。</p>
       <div class="flex" style="margin-top:8px">
         <label class="file" for="lyrPick">🎼 選擇歌詞檔</label>
         <input id="lyrPick" type="file" accept=".lrc,.srt,.ass,.ssa,.vtt,.txt,text/plain">
         <span id="lyrName" class="muted"></span>
         <button id="lyrClear" type="button" class="small" hidden>移除歌詞</button>
       </div>
-      <p class="hint">歌詞檔支援 .lrc、.srt、.ass、.vtt（要有時間軸）。沒選歌詞檔，模板上就只顯示歌名。</p>
+      <p class="hint">歌詞檔支援 .lrc、.srt、.ass、.vtt（要有時間軸）。沒選歌詞檔，模板上就只顯示主標題。</p>
       <label class="muted"><input type="checkbox" id="tplExp" checked> 下載翻唱影片時套用模板</label>
     </div>
     <div id="dlCard" hidden>
@@ -961,7 +965,7 @@
     <div id="countLine" class="count">🎤 已累計練唱 <b id="cnt">…</b> 次</div>
     <div class="credit">Made with <span class="heart">♥</span> by <b>OZ/P</b></div>
     <div class="loc">📍 Tainan, Taiwan</div>
-    <div class="ver" style="margin-top:6px;font-size:12px;opacity:.55;letter-spacing:.5px">版本 2612-v9.0</div>
+    <div class="ver" style="margin-top:6px;font-size:12px;opacity:.55;letter-spacing:.5px">版本 2612-v9.1</div>
   </footer>
 </main>
 <div id="mascot" class="away">
@@ -1292,7 +1296,7 @@ updateLabels();
 $('pick').addEventListener('change', async (e) => {
   const f = e.target.files[0];
   if (!f) return;
-  TPL.title = ''; $('tplTitle').value = ''; tplDirty = true;   // v8.2：換伴奏就清掉自訂歌名，改用新的伴奏檔名
+  TPL.title = ''; $('tplTitle').value = ''; TPL.sub = ''; $('tplSub').value = ''; tplDirty = true;   // v8.2：換伴奏就清掉自訂歌名，改用新的伴奏檔名；v9.1：副標題一起清空
   pvPause(); stopLive();
   $('fname').textContent = f.name;
   srcFile = f; srcIsVideo = false; refreshExportUi();
@@ -3062,7 +3066,7 @@ function builtinBg(id, W, H) {
 
 /* ================= v6.6：畫面模板 ================= */
 var TPL_KEY = 'ozp-karaoke-tpl-v1';
-var TPL = { id: 'default', ratio: '16:9', bg: 'sunset', title: '', exp: true, photo: null, stamp: 0 };
+var TPL = { id: 'default', ratio: '16:9', bg: 'sunset', title: '', sub: '', exp: true, photo: null, stamp: 0 };
 var TPL_LIST = [['default', '預設'], ['vinyl', '唱盤'], ['scenery', '風景'], ['player', '簡約播放器'], ['polaroid', '拍立得']];
 var BG_LIST = [['photo', '我的照片'], ['sunset', '夕陽'], ['stars', '星空'], ['aurora', '極光'], ['pastel', '粉彩']];
 var VINYL_W = 2 * Math.PI / 9;   // 約 9 秒轉一圈                         // 唱盤轉速（弧度／秒）
@@ -3078,7 +3082,7 @@ function tplName(id) { const x = TPL_LIST.find((a) => a[0] === id); return x ? x
 function tplTitle() {
   const t = (TPL.title || '').trim(); if (t) return t;
   const f = (srcFile && srcFile.name) || ($('fname').textContent || '').trim() || ($('gname').textContent || '').trim();
-  return f ? f.replace(/\.[^.]+$/, '') : '練唱錄音';
+  return f ? f.replace(/\.[^.]+$/, '') : '隨身練唱錄音室';   // v9.1：預設主標題改用新版品牌副標
 }
 function coverDraw(g, img, x, y, w, h, zoom, px, py) {
   const iw = img.width, ih = img.height; if (!iw || !ih) return;
@@ -3129,6 +3133,17 @@ function tplLyrics(g, st, cx, y, maxW, px, dark, gap) {   // 現在這句（唱�
   if (st.next) { g.shadowBlur = 0; g.globalAlpha = dark ? 0.9 : 0.62; tplText(g, st.next, cx, y + (lines.length - 1) * px * 0.59 + (gap || px * 1.15), px * 0.7, maxW, dark ? '#9892c4' : '#fff', { w: '600', shadow: dark ? 0 : px * 0.15 }); }
   g.restore();
 }
+/* --- v9.1：副標題＋低調品牌字樣 OZ/P STUDIO --- */
+function tplSub() { return (TPL.sub || '').trim(); }
+function tplSubText(g, st, x, y, px, maxW, color, o) { if (st.sub) tplText(g, st.sub, x, y, px, maxW, color, o || { w: '500' }); }
+var TPL_BRAND = 'OZ/P STUDIO';
+function tplBrand(g, x, y, px, color, alpha, align) {   // 小字、低透明度、字距稍寬；x 依 align（預設置中）
+  g.save(); g.textAlign = align || 'center'; g.textBaseline = 'middle'; setFont(g, px, '500');
+  const ls = px * 0.24; try { g.letterSpacing = ls + 'px'; } catch (e) {}
+  const w = g.measureText(TPL_BRAND).width, x0 = align === 'left' ? x : align === 'right' ? x - w : x - w / 2;
+  g.globalAlpha = alpha == null ? 0.4 : alpha; g.fillStyle = color || '#fff';
+  g.fillText(TPL_BRAND, x0, y); g.restore();
+}
 /* --- 唱盤 --- */
 function tplVinyl(g, W, H, st) {
   g.drawImage(tplBlurBg(W, H), 0, 0);
@@ -3159,8 +3174,11 @@ function tplVinyl(g, W, H, st) {
   g.fillStyle = '#b9bdc7'; g.beginPath(); g.arc(px0, py0, R * 0.1, 0, 6.2832); g.fill(); g.fillStyle = '#eceef2'; g.beginPath(); g.arc(px0, py0, R * 0.05, 0, 6.2832); g.fill(); g.restore();
   // 文字
   const ty = yb + Math.max(34 * u, H * 0.055);
-  if (st.hasLyrics) { tplText(g, st.title, W / 2, ty, 32 * u, W * 0.86, 'rgba(255,255,255,.78)', { shadow: 8 * u }); tplLyrics(g, st, W / 2, ty + 78 * u, W * 0.9, 46 * u, false, 62 * u); }
-  else { tplText(g, st.title, W / 2, ty + 14 * u, 50 * u, W * 0.88, '#fff', { shadow: 10 * u }); tplText(g, '♪  OZ/P 練唱  ♪', W / 2, ty + 70 * u, 26 * u, W * 0.8, 'rgba(255,255,255,.62)', { w: '500' }); }
+  if (st.hasLyrics) { tplText(g, st.title, W / 2, ty, 32 * u, W * 0.86, 'rgba(255,255,255,.78)', { shadow: 8 * u });
+    if (st.sub) { tplSubText(g, st, W / 2, ty + 32 * u, 22 * u, W * 0.82, 'rgba(255,255,255,.66)'); tplLyrics(g, st, W / 2, ty + 96 * u, W * 0.9, 42 * u, false, 56 * u); }
+    else tplLyrics(g, st, W / 2, ty + 78 * u, W * 0.9, 46 * u, false, 62 * u); }
+  else { tplText(g, st.title, W / 2, ty + 14 * u, 50 * u, W * 0.88, '#fff', { shadow: 10 * u }); tplSubText(g, st, W / 2, ty + 70 * u, 28 * u, W * 0.82, 'rgba(255,255,255,.8)', { w: '500', shadow: 8 * u }); }
+  tplBrand(g, W / 2, H - 24 * u, 17 * u, '#fff', 0.4);
 }
 /* --- 風景 --- */
 function tplScenery(g, W, H, st) {
@@ -3169,10 +3187,12 @@ function tplScenery(g, W, H, st) {
   let gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, 'rgba(0,0,0,.38)'); gr.addColorStop(.28, 'rgba(0,0,0,0)'); gr.addColorStop(.5, 'rgba(0,0,0,.12)'); gr.addColorStop(1, 'rgba(0,0,0,.82)');
   g.fillStyle = gr; g.fillRect(0, 0, W, H);
   gr = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.35, W / 2, H / 2, Math.max(W, H) * 0.8); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.35)'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
-  if (st.hasLyrics) tplText(g, '♪ ' + st.title, 36 * u, 46 * u, 26 * u, W * 0.7, 'rgba(255,255,255,.88)', { align: 'left', shadow: 8 * u });
+  if (st.hasLyrics) { tplText(g, '♪ ' + st.title, 36 * u, 46 * u, 26 * u, W * 0.7, 'rgba(255,255,255,.88)', { align: 'left', shadow: 8 * u });
+    if (st.sub) tplText(g, st.sub, 36 * u, 80 * u, 21 * u, W * 0.7, 'rgba(255,255,255,.72)', { align: 'left', w: '500', shadow: 6 * u }); }
   const by = H - (port ? 230 : 120) * u;
   if (st.hasLyrics) tplLyrics(g, st, W / 2, by, W * 0.9, (port ? 50 : 54) * u, false, 64 * u);
-  else { tplText(g, st.title, W / 2, by, 62 * u, W * 0.88, '#fff', { shadow: 14 * u }); tplText(g, '♪  OZ/P 練唱  ♪', W / 2, by + 62 * u, 26 * u, W * 0.8, 'rgba(255,255,255,.7)', { w: '500', shadow: 8 * u }); }
+  else { tplText(g, st.title, W / 2, by, 62 * u, W * 0.88, '#fff', { shadow: 14 * u }); tplSubText(g, st, W / 2, by + 62 * u, 30 * u, W * 0.82, 'rgba(255,255,255,.82)', { w: '500', shadow: 8 * u }); }
+  tplBrand(g, W - 30 * u, H - 26 * u, 16 * u, '#fff', 0.42, 'right');
 }
 /* --- 簡約播放器 --- */
 function tplPlayer(g, W, H, st) {
@@ -3185,8 +3205,9 @@ function tplPlayer(g, W, H, st) {
   g.save(); rr(g, cxx, cyy, cs, cs, 26 * u); g.clip(); coverDraw(g, tplSquareImg(), cxx, cyy, cs, cs); g.restore();
   let y = cyy + cs + ch * 0.065;
   tplText(g, st.title, W / 2, y, 34 * u, cw - 2 * pad, '#2b2d42');
-  tplText(g, 'OZ/P', W / 2, y + 34 * u, 22 * u, cw - 2 * pad, '#8a8fa8', { w: '500' });
-  if (st.hasLyrics) tplLyrics(g, st, W / 2, y + 92 * u, cw - 2 * pad, 32 * u, true, 44 * u);
+  tplSubText(g, st, W / 2, y + 34 * u, 22 * u, cw - 2 * pad, '#6f7490', { w: '500' });
+  if (st.hasLyrics) tplLyrics(g, st, W / 2, y + (st.sub ? 96 : 76) * u, cw - 2 * pad, 32 * u, true, 44 * u);
+  tplBrand(g, W / 2, y0 + ch - 13 * u, 14 * u, '#5b6080', 0.45);
   const py = y0 + ch - pad - 96 * u, bw = cw - 2 * pad, frac = st.dur > 0 ? clamp(st.t / st.dur, 0, 1) : 0;
   g.fillStyle = '#e3e0f5'; rr(g, x0 + pad, py, bw, 7 * u, 4 * u); g.fill();
   g.fillStyle = '#7c6cf0'; rr(g, x0 + pad, py, Math.max(7 * u, bw * frac), 7 * u, 4 * u); g.fill();
@@ -3213,8 +3234,10 @@ function tplPolaroid(g, W, H, st) {
   tplText(g, st.title, 0, -ph / 2 + m + ps + (ph - m - ps) / 2, 36 * u, pw * 0.82, '#3b3b46', { w: '700' });
   g.fillStyle = 'rgba(255,232,150,.78)'; g.save(); g.translate(0, -ph / 2); g.rotate(0.06); g.fillRect(-pw * 0.14, -14 * u, pw * 0.28, 30 * u); g.restore();
   g.restore();
-  if (st.hasLyrics) tplLyrics(g, st, W / 2, yb + 62 * u, W * 0.9, 42 * u, false, 56 * u);
-  else tplText(g, '♪  OZ/P 練唱  ♪', W / 2, yb + 54 * u, 26 * u, W * 0.8, 'rgba(255,255,255,.7)', { w: '500', shadow: 8 * u });
+  if (st.hasLyrics) { if (st.sub) { tplSubText(g, st, W / 2, yb + 30 * u, 22 * u, W * 0.82, 'rgba(255,255,255,.7)', { w: '500', shadow: 6 * u }); tplLyrics(g, st, W / 2, yb + 88 * u, W * 0.9, 40 * u, false, 52 * u); }
+    else tplLyrics(g, st, W / 2, yb + 62 * u, W * 0.9, 42 * u, false, 56 * u); }
+  else tplSubText(g, st, W / 2, yb + 54 * u, 28 * u, W * 0.82, 'rgba(255,255,255,.82)', { w: '500', shadow: 8 * u });
+  tplBrand(g, W / 2, H - 22 * u, 17 * u, '#fff', 0.4);
 }
 function tplDefaultThumb(g, W, H) {
   const gr = g.createLinearGradient(0, 0, W, H); gr.addColorStop(0, '#2a2f55'); gr.addColorStop(1, '#0f1226'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
@@ -3265,7 +3288,7 @@ function lyrIdx(t) {
 }
 function tplState(t, playing, o) {
   o = o || {};
-  const st = { id: o.id, t: Math.max(0, t), playing, dur: activeAcc ? activeAcc.duration : (isFinite(vid.duration) ? vid.duration : 0), title: tplTitle(), hasLyrics: !!(LYR && LYR.length), cur: '', next: '', prog: 0, arm: 1 };
+  const st = { id: o.id, t: Math.max(0, t), playing, dur: activeAcc ? activeAcc.duration : (isFinite(vid.duration) ? vid.duration : 0), title: tplTitle(), sub: tplSub(), hasLyrics: !!(LYR && LYR.length), cur: '', next: '', prog: 0, arm: 1 };
   if (st.hasLyrics) {
     const i = lyrIdx(st.t);
     if (i >= 0) { const L = LYR[i]; st.cur = L.text; st.prog = clamp((st.t - L.s) / Math.max(0.3, L.e - L.s), 0, 1); st.next = LYR[i + 1] ? LYR[i + 1].text : ''; }
@@ -3319,6 +3342,8 @@ function lyrLiveFrame() {
   const bg = g.createLinearGradient(0, 0, W, H); bg.addColorStop(0, '#17143a'); bg.addColorStop(1, '#2f2670');
   g.fillStyle = bg; g.fillRect(0, 0, W, H);
   tplText(g, '♪ ' + tplTitle(), W / 2, H * 0.085, H * 0.056, W * 0.74, 'rgba(199,210,254,.9)', { w: '700' });
+  if (st.sub) tplText(g, st.sub, W / 2, H * 0.15, H * 0.04, W * 0.74, 'rgba(199,210,254,.7)', { w: '500' });
+  tplBrand(g, W - W * 0.04, H * 0.815, H * 0.032, '#c7d2fe', 0.42, 'right');
   tplLyrics(g, st, W / 2, H * 0.43, W * 0.88, H * 0.125, false, H * 0.19);
   const dur = st.dur || 0, fr = dur > 0 ? clamp(st.t / dur, 0, 1) : 0, bx = W * 0.07, bw = W * 0.86, by = H * 0.875;
   g.fillStyle = 'rgba(255,255,255,.22)'; g.fillRect(bx, by - 3, bw, 6);
@@ -3355,7 +3380,7 @@ function tplApply() {
   document.querySelectorAll('#tplGrid button').forEach((b) => b.classList.toggle('sel', b.dataset.t === TPL.id));
   document.querySelectorAll('#tplRatio button').forEach((b) => b.classList.toggle('sel', b.dataset.r === TPL.ratio));
   document.querySelectorAll('#bgGrid button').forEach((b) => b.classList.toggle('sel', b.dataset.b === bgId()));
-  $('tplExp').checked = TPL.exp; $('tplTitle').value = TPL.title;
+  $('tplExp').checked = TPL.exp; $('tplTitle').value = TPL.title; $('tplSub').value = TPL.sub || '';
   $('tplPhotoClear').hidden = !TPL.photo;
   tplSizeLive(); tplDirty = true; tplThumbsDirty = true; refreshExportUi();
   if (on) tplFrame();
@@ -3382,7 +3407,8 @@ function tplThumbsRefresh() {
 function tplMsg(t) { $('tplMsg').textContent = t; clearTimeout(tplMsg.t); tplMsg.t = setTimeout(() => { $('tplMsg').textContent = ''; }, 5000); }
 document.querySelectorAll('#tplRatio button').forEach((b) => b.addEventListener('click', () => { TPL.ratio = b.dataset.r; tplSave(); tplApply(); }));
 $('tplExp').addEventListener('change', () => { TPL.exp = $('tplExp').checked; tplSave(); refreshExportUi(); });
-$('tplTitle').addEventListener('input', () => { TPL.title = $('tplTitle').value; tplSave(); tplDirty = true; });
+$('tplTitle').addEventListener('input', () => { TPL.title = $('tplTitle').value; tplSave(); tplDirty = true; lyrDirty = true; });
+$('tplSub').addEventListener('input', () => { TPL.sub = $('tplSub').value; tplDirty = true; lyrDirty = true; });   // v9.1：副標題不存 localStorage
 $('tplPhoto').addEventListener('change', async (e) => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
   try {
@@ -3428,7 +3454,7 @@ async function lyrLoadFile(f) {
 ['lyrClear', 'lyrClear1'].forEach((id) => $(id).addEventListener('click', () => { lyrSet(null, ''); }));
 $('tplReset').addEventListener('click', async () => {
   if (!confirm('要清除已儲存的照片，並把模板改回「預設」嗎？')) return;
-  TPL.photo = null; TPL.stamp++; TPL.bg = 'sunset'; TPL.id = 'default'; TPL.title = ''; tplCache.clear();
+  TPL.photo = null; TPL.stamp++; TPL.bg = 'sunset'; TPL.id = 'default'; TPL.title = ''; TPL.sub = ''; tplCache.clear();
   try { await idbDel('photo'); } catch (e) {} try { localStorage.removeItem(PHOTO_LS); } catch (e) {}
   tplSave(); tplApply(); tplMsg('已清除。');
 });
@@ -4245,6 +4271,10 @@ $('postToTpl').addEventListener('click', () => { showTab('tpl', true); window.sc
 
 /* ================= v6.8：改版歷程（新版本只要在最前面加一筆） ================= */
 var CHANGELOG = [   // 新 → 舊；tag：新增 / 優化 / 修正 / 調整
+  { v: 'v9.1', date: '2026/12', head: '模板上的文字由你決定，品牌悄悄陪在旁邊', items: [
+    ['調整', '「模板」裡原本的「歌名」欄改名為「主標題」，可以自由填上想要的字，例如「生日快樂」；留空就照舊用伴奏檔名。'],
+    ['新增', '多了一個可選的「副標題」欄，例如「祝 小美 25 歲生日快樂」，有填才會顯示在主標題下方。和主標題一樣不會記住，換一首伴奏時會一起清空。'],
+    ['調整', '模板上舊的「練唱錄音」和「♪ OZ/P 練唱 ♪」換成新版品牌：沒有伴奏、也沒填主標題時，預設顯示「隨身練唱錄音室」；品牌字樣改成小小、淡淡的「OZ/P STUDIO」，低調地放在畫面角落或下方，不搶主標題、副標題和歌詞的風采。'] ] },
   { v: 'v9.0', date: '2026/12', head: '換歌更快、練唱更專注，唱壞一段也能只補那一段', items: [
     ['新增', '「歌曲」分頁最上面多了「📂 一次匯入整首歌」：伴奏、導唱、歌詞一次複選，會照檔名自動放到對的位置，歌名也會自動帶好。'],
     ['新增', '歌詞可以點了！點哪一句就從那句前 1.5 秒開始唱；還能設 A、B 點（或直接點兩句歌詞）循環練習難唱的段落。'],

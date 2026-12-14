@@ -13,7 +13,7 @@
 <meta property="og:image" content="https://ziv1799-oss.github.io/karaoke-recorder/img/og-cover.png">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
-<!-- version: v9.1 (2612-v9.1) -->
+<!-- version: v9.2 (2612-v9.2) -->
 <style>
   :root { color-scheme: light; --ink: #2b2d42; --muted: #667085; --accent: #7c6cf0; }
   * { box-sizing: border-box; }
@@ -965,7 +965,7 @@
     <div id="countLine" class="count">🎤 已累計練唱 <b id="cnt">…</b> 次</div>
     <div class="credit">Made with <span class="heart">♥</span> by <b>OZ/P</b></div>
     <div class="loc">📍 Tainan, Taiwan</div>
-    <div class="ver" style="margin-top:6px;font-size:12px;opacity:.55;letter-spacing:.5px">版本 2612-v9.1</div>
+    <div class="ver" style="margin-top:6px;font-size:12px;opacity:.55;letter-spacing:.5px">版本 2612-v9.2</div>
   </footer>
 </main>
 <div id="mascot" class="away">
@@ -3115,22 +3115,112 @@ function tplText(g, text, x, y, px, maxW, color, o) {      // o: {w, align, shad
   if (o.shadow) { g.shadowColor = 'rgba(0,0,0,.65)'; g.shadowBlur = o.shadow; g.shadowOffsetY = o.shadow / 4; }
   g.fillStyle = color; g.fillText(text, x, y); g.restore();
 }
-function tplLyrics(g, st, cx, y, maxW, px, dark, gap) {   // 現在這句（唱到的部分會變色）＋ 下一句
+/* --- v9.2：模板歌詞依畫面比例放大（KTV 大字風格），長句自動縮小或分兩行 --- */
+var LYR_K = 0.07;          // 目前這句字級 ≈ 短邊的 7%
+var LYR_NEXT_K = 0.7;      // 下一句 ≈ 目前這句的 70%
+var LYR_GAP_K = 1.0;       // 下一句與目前這句的距離（以目前字級為單位）
+function tplLyrPx(W, H, k) { return Math.min(W, H) * LYR_K * (k || 1); }
+function tplLyrBox(curPx, nLines, hasNext) {   // 歌詞區塊上下佔用的高度（含外框與陰影的餘裕）
+  const top = curPx * (0.62 + (nLines - 1) * 0.59);
+  const bot = nLines > 1 ? curPx * 1.21 : curPx * 0.62;
+  return { top, bot: hasNext ? curPx * ((nLines - 1) * 0.59 + LYR_GAP_K + 0.5) : bot };
+}
+function tplLyrParts(g, text, px, m) {   // 長句分成 m 行：讓最長的一行盡量短；寬度差不多時優先在空白或標點處斷開
+  const n = text.length; setFont(g, px, '800');
+  const W = (a, b) => g.measureText(text.slice(a, b).trim()).width;
+  // 英文單字中間不可斷開（前後都是英文字母或數字）
+  const mid = (i) => /[A-Za-z0-9]/.test(text[i - 1] || '') && /[A-Za-z0-9]/.test(text[i] || '');
+  const brkAt = (i) => !mid(i) && (/[\s，,、。．.！!？?；;：:~～]/.test(text[i - 1]) || /\s/.test(text[i]) || !/[A-Za-z0-9]/.test(text[i - 1] + text[i]));
+  const cands = [];
+  if (m === 2) {
+    for (let i = 1; i < n; i++) {
+      if (mid(i) || !text.slice(0, i).trim() || !text.slice(i).trim()) continue;
+      cands.push({ cuts: [i], brk: brkAt(i), w: Math.max(W(0, i), W(i, n)) });
+    }
+  } else {
+    for (let i = 1; i < n - 1; i++) for (let j = i + 1; j < n; j++) {
+      if (mid(i) || mid(j) || !text.slice(0, i).trim() || !text.slice(i, j).trim() || !text.slice(j).trim()) continue;
+      cands.push({ cuts: [i, j], brk: brkAt(i) && brkAt(j), w: Math.max(W(0, i), W(i, j), W(j, n)) });
+    }
+  }
+  if (!cands.length) return [text];
+  const mn = Math.min(...cands.map((c) => c.w));
+  const near = cands.filter((c) => c.w <= mn * 1.12), brks = near.filter((c) => c.brk);
+  const pool = brks.length ? brks : near;
+  pool.sort((x, y) => x.w - y.w);
+  const cuts = [0, ...pool[0].cuts, n], out = [];
+  for (let q = 0; q < cuts.length - 1; q++) out.push(text.slice(cuts[q], cuts[q + 1]).trim());
+  return out;
+}
+function tplLyrSplit(g, text, px) { return tplLyrParts(g, text, px, 2); }   // 長句分兩行
+function tplLyrLayout(g, st, px, maxW, availH) {   // 決定單行、兩行或三行，並算出放得進寬度與高度的字級
+  const cur = st.cur || '♪';
+  setFont(g, px, '800'); const wFull = g.measureText(cur).width;
+  const fitH = (c) => { if (availH == null) return c.k; const bx = tplLyrBox(px, c.lines.length, !!st.next); return Math.min(c.k, availH / (bx.top + bx.bot)); };
+  const mk = (ls) => { let mw = 0; ls.forEach((ln) => { setFont(g, px, '800'); mw = Math.max(mw, g.measureText(ln).width); }); return { lines: ls, k: fitH({ lines: ls, k: Math.min(1, maxW / Math.max(1, mw)) }) }; };
+  const one = mk([cur]);
+  let two = null, three = null;
+  if (wFull > maxW && cur.length >= 6) {
+    const ls = tplLyrParts(g, cur, px, 2);
+    if (ls.length === 2) two = mk(ls);
+    if (cur.length >= 12) { const l3 = tplLyrParts(g, cur, px, 3); if (l3.length === 3) three = mk(l3); }   // v9.2：兩行仍太小時，長句可分三行，字維持大一點
+  }
+  let pick = one;
+  if (two && one.k < 0.7 && two.k > one.k * 1.02) pick = two;   // 單行只要縮到 70% 以上就維持單行，短句不硬拆
+  if (three && pick.k < 0.7 && three.k > pick.k * 1.05) pick = three;   // 兩行仍不到 70% 時才分三行
+  const k = Math.max(0.2, Math.min(1, pick.k));
+  return { lines: pick.lines, px: px * k };
+}
+function tplLyrics(g, st, cx, y, maxW, px, dark, gap, o) {   // 現在這句（唱到的部分會變色）＋ 下一句；o.box＝可用範圍 {top, bot}（在範圍內置中），或 {top, bottom}（原本位置，超出就縮小／必要時上移）
   if (!st.hasLyrics) return;
-  const cur = st.cur || '♪', base = dark ? '#b7b2d8' : 'rgba(255,255,255,.6)', hi = dark ? '#5a4fd6' : '#ffe27a';
+  o = o || {};
+  const scaled = o.k != null;
+  if (scaled) px = tplLyrPx(g.canvas.width, g.canvas.height, o.k);
+  const base = dark ? '#b7b2d8' : 'rgba(255,255,255,.6)', hi = dark ? '#5a4fd6' : '#ffe27a';
+  let lines, cpx;
+  if (!scaled) {   // 歌曲分頁的即時歌詞畫面：維持原本排法
+    const cur = st.cur || '♪'; lines = [cur]; cpx = px; setFont(g, px, '800');
+    if (g.measureText(cur).width > maxW * 1.7 && cur.length > 4) { const m = Math.ceil(cur.length / 2); lines = [cur.slice(0, m), cur.slice(m)]; }
+    let mw = 0; lines.forEach((ln) => { mw = Math.max(mw, g.measureText(ln).width); }); if (mw > maxW) cpx = px * Math.max(0.5, maxW / mw);
+  } else {
+    let availH = null;
+    if (o.box) availH = o.box.bot - o.box.top; else if (o.bottom != null && o.top != null) availH = o.bottom - o.top;
+    const L = tplLyrLayout(g, st, px, maxW, availH); lines = L.lines; cpx = L.px;
+  }
+  const nl = lines.length;
+  if (scaled && o.box) {   // 在可用範圍內置中
+    const top = o.box.top, bot = o.box.bot, avail = bot - top, bx = tplLyrBox(cpx, nl, !!st.next);
+    y = top + bx.top + Math.max(0, avail - bx.top - bx.bot) * (o.box.at == null ? 0.45 : o.box.at);
+  } else if (scaled && o.bottom != null) {
+    const bx = tplLyrBox(cpx, nl, !!st.next);   // bx.top／bx.bot 都是從中心 y 量起
+    if (y + bx.bot > o.bottom) y -= y + bx.bot - o.bottom;
+    if (o.top != null && y - bx.top < o.top) y += o.top - (y - bx.top);
+  }
   g.save(); g.textAlign = 'center'; g.textBaseline = 'middle';
-  if (!dark) { g.shadowColor = 'rgba(0,0,0,.7)'; g.shadowBlur = px * 0.25; g.shadowOffsetY = px * 0.06; }
-  setFont(g, px, '800'); let lines = [cur];
-  if (g.measureText(cur).width > maxW * 1.7 && cur.length > 4) { const m = Math.ceil(cur.length / 2); lines = [cur.slice(0, m), cur.slice(m)]; }
+  const lw = Math.max(2, cpx * 0.09);
   lines.forEach((ln, i) => {
-    const yy = y + (i - (lines.length - 1) / 2) * px * 1.18;
-    fitFont(g, ln, px, maxW, '800', 0.5);
+    const yy = y + (i - (nl - 1) / 2) * cpx * 1.18;
+    setFont(g, cpx, '800');
     const w = g.measureText(ln).width;
+    if (!dark) {   // 深色外框＋陰影，背景再亮也看得清楚
+      g.save(); g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = cpx * 0.22; g.shadowOffsetY = cpx * 0.05;
+      g.lineJoin = 'round'; g.lineWidth = lw; g.strokeStyle = 'rgba(18,12,40,.55)'; g.strokeText(ln, cx, yy); g.restore();
+    }
     g.fillStyle = base; g.fillText(ln, cx, yy);
-    const frac = lines.length === 1 ? st.prog : clamp(st.prog * 2 - i, 0, 1);
-    if (frac > 0) { g.save(); g.beginPath(); g.rect(cx - w / 2 - 4, yy - px, w * frac + 4, px * 2); g.clip(); g.fillStyle = hi; g.fillText(ln, cx, yy); g.restore(); }
+    const frac = nl === 1 ? st.prog : clamp(st.prog * nl - i, 0, 1);
+    if (frac > 0) { g.save(); g.beginPath(); g.rect(cx - w / 2 - lw - 4, yy - cpx, w * frac + lw + 4, cpx * 2); g.clip();
+      if (!dark) { g.lineJoin = 'round'; g.lineWidth = lw; g.strokeStyle = 'rgba(70,40,0,.45)'; g.strokeText(ln, cx, yy); }
+      g.fillStyle = hi; g.fillText(ln, cx, yy); g.restore(); }
   });
-  if (st.next) { g.shadowBlur = 0; g.globalAlpha = dark ? 0.9 : 0.62; tplText(g, st.next, cx, y + (lines.length - 1) * px * 0.59 + (gap || px * 1.15), px * 0.7, maxW, dark ? '#9892c4' : '#fff', { w: '600', shadow: dark ? 0 : px * 0.15 }); }
+  if (st.next) {
+    const ny = y + (nl - 1) * cpx * 0.59 + (scaled ? cpx * LYR_GAP_K : (gap || px * 1.15));
+    const npx = scaled ? cpx * LYR_NEXT_K : px * 0.7;
+    g.save(); g.globalAlpha = dark ? 0.9 : 0.78; g.textAlign = 'center'; g.textBaseline = 'middle';
+    setFont(g, npx, '600'); const nw = g.measureText(st.next).width; if (nw > maxW) setFont(g, npx * maxW / nw, '600');
+    const nUsed = Math.min(npx, nw > maxW ? npx * maxW / nw : npx);
+    if (!dark) { g.shadowColor = 'rgba(0,0,0,.65)'; g.shadowBlur = nUsed * 0.22; g.shadowOffsetY = nUsed * 0.05; g.lineJoin = 'round'; g.lineWidth = Math.max(1.5, nUsed * 0.08); g.strokeStyle = 'rgba(18,12,40,.45)'; g.strokeText(st.next, cx, ny); }
+    g.fillStyle = dark ? '#9892c4' : '#fff'; g.fillText(st.next, cx, ny); g.restore();
+  }
   g.restore();
 }
 /* --- v9.1：副標題＋低調品牌字樣 OZ/P STUDIO --- */
@@ -3148,7 +3238,12 @@ function tplBrand(g, x, y, px, color, alpha, align) {   // 小字、低透明度
 function tplVinyl(g, W, H, st) {
   g.drawImage(tplBlurBg(W, H), 0, 0);
   const u = Math.min(W, H) / 720, port = H > W;
-  const R = Math.min(W * 0.78, H * 0.58) / 2, cx = W / 2, cy = H * 0.045 + R + (port ? H * 0.05 : 0), yb = cy + R;
+  const tall = H / W > 1.45, cx = W / 2;
+  // v9.2：直式 9:16 把唱片放大、整組（唱片＋文字）在畫面中平均分配，不再擠在上半部
+  const sq = Math.abs(H / W - 1) < 0.05;
+  // v9.2：方形 1:1 也把唱片放大、文字往下分散，下方不留空白
+  const R = tall ? W * 0.44 : sq ? W * (st.hasLyrics ? 0.29 : 0.34) : Math.min(W * 0.78, H * 0.58) / 2;
+  const cy = tall ? H * 0.05 + R : sq ? H * 0.04 + R : H * 0.045 + R + (port ? H * 0.05 : 0), yb = cy + R;
   g.save(); g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 38 * u; g.shadowOffsetY = 12 * u; g.fillStyle = '#0b0b0d'; g.beginPath(); g.arc(cx, cy, R, 0, 6.2832); g.fill(); g.restore();
   g.save(); g.translate(cx, cy); g.rotate(st.t * VINYL_W);
   let rg = g.createRadialGradient(0, 0, R * 0.2, 0, 0, R); rg.addColorStop(0, '#202026'); rg.addColorStop(1, '#08080a');
@@ -3173,11 +3268,25 @@ function tplVinyl(g, W, H, st) {
   g.fillStyle = '#2c2e38'; g.save(); g.translate(hx, hy); g.rotate(-ph); rr(g, -R * 0.045, -R * 0.02, R * 0.09, R * 0.12, R * 0.02); g.fill(); g.restore();
   g.fillStyle = '#b9bdc7'; g.beginPath(); g.arc(px0, py0, R * 0.1, 0, 6.2832); g.fill(); g.fillStyle = '#eceef2'; g.beginPath(); g.arc(px0, py0, R * 0.05, 0, 6.2832); g.fill(); g.restore();
   // 文字
+  if (tall || sq) {
+    const top = yb + 24 * u, bot = H - 56 * u, lp = tplLyrPx(W, H);
+    if (st.hasLyrics) {
+      const ty = top + 30 * u;
+      tplText(g, st.title, W / 2, ty, 36 * u, W * 0.86, 'rgba(255,255,255,.8)', { shadow: 8 * u });
+      let lt = ty + 30 * u;
+      if (st.sub) { tplSubText(g, st, W / 2, ty + 46 * u, 25 * u, W * 0.82, 'rgba(255,255,255,.68)'); lt = ty + 66 * u; }
+      tplLyrics(g, st, W / 2, 0, W * 0.9, lp, false, 0, { k: 1, box: { top: lt, bot } });
+    } else {
+      const c = (top + bot) / 2 - (st.sub ? 20 * u : 0);
+      tplText(g, st.title, W / 2, c, 58 * u, W * 0.88, '#fff', { shadow: 10 * u }); tplSubText(g, st, W / 2, c + 66 * u, 32 * u, W * 0.82, 'rgba(255,255,255,.8)', { w: '500', shadow: 8 * u });
+    }
+  } else {
   const ty = yb + Math.max(34 * u, H * 0.055);
   if (st.hasLyrics) { tplText(g, st.title, W / 2, ty, 32 * u, W * 0.86, 'rgba(255,255,255,.78)', { shadow: 8 * u });
-    if (st.sub) { tplSubText(g, st, W / 2, ty + 32 * u, 22 * u, W * 0.82, 'rgba(255,255,255,.66)'); tplLyrics(g, st, W / 2, ty + 96 * u, W * 0.9, 42 * u, false, 56 * u); }
-    else tplLyrics(g, st, W / 2, ty + 78 * u, W * 0.9, 46 * u, false, 62 * u); }
+    if (st.sub) { tplSubText(g, st, W / 2, ty + 32 * u, 22 * u, W * 0.82, 'rgba(255,255,255,.66)'); tplLyrics(g, st, W / 2, ty + 96 * u, W * 0.9, 42 * u, false, 56 * u, { k: 1, top: ty + 44 * u, bottom: H - 46 * u }); }
+    else tplLyrics(g, st, W / 2, ty + 78 * u, W * 0.9, 46 * u, false, 62 * u, { k: 1, top: ty + 22 * u, bottom: H - 46 * u }); }
   else { tplText(g, st.title, W / 2, ty + 14 * u, 50 * u, W * 0.88, '#fff', { shadow: 10 * u }); tplSubText(g, st, W / 2, ty + 70 * u, 28 * u, W * 0.82, 'rgba(255,255,255,.8)', { w: '500', shadow: 8 * u }); }
+  }
   tplBrand(g, W / 2, H - 24 * u, 17 * u, '#fff', 0.4);
 }
 /* --- 風景 --- */
@@ -3190,7 +3299,7 @@ function tplScenery(g, W, H, st) {
   if (st.hasLyrics) { tplText(g, '♪ ' + st.title, 36 * u, 46 * u, 26 * u, W * 0.7, 'rgba(255,255,255,.88)', { align: 'left', shadow: 8 * u });
     if (st.sub) tplText(g, st.sub, 36 * u, 80 * u, 21 * u, W * 0.7, 'rgba(255,255,255,.72)', { align: 'left', w: '500', shadow: 6 * u }); }
   const by = H - (port ? 230 : 120) * u;
-  if (st.hasLyrics) tplLyrics(g, st, W / 2, by, W * 0.9, (port ? 50 : 54) * u, false, 64 * u);
+  if (st.hasLyrics) tplLyrics(g, st, W / 2, by, W * 0.9, 0, false, 0, { k: 0.075 / LYR_K, top: H * 0.3, bottom: H - 50 * u });   // 風景：短邊的 7.5%，不比 v9.1 小
   else { tplText(g, st.title, W / 2, by, 62 * u, W * 0.88, '#fff', { shadow: 14 * u }); tplSubText(g, st, W / 2, by + 62 * u, 30 * u, W * 0.82, 'rgba(255,255,255,.82)', { w: '500', shadow: 8 * u }); }
   tplBrand(g, W - 30 * u, H - 26 * u, 16 * u, '#fff', 0.42, 'right');
 }
@@ -3198,17 +3307,27 @@ function tplScenery(g, W, H, st) {
 function tplPlayer(g, W, H, st) {
   g.drawImage(tplBlurBg(W, H), 0, 0);
   const u = Math.min(W, H) / 720, port = H > W;
-  const cw = port ? W * 0.88 : W * 0.5, ch = port ? H * 0.8 : H * 0.92, x0 = (W - cw) / 2, y0 = (H - ch) / 2, pad = cw * 0.075;
+  const tall = H / W > 1.45;
+  const sq = Math.abs(H / W - 1) < 0.05;
+  // v9.2：方形與橫式把卡片加寬，長句換行後字也不會太小
+  const cw = port ? W * 0.94 : sq ? W * 0.86 : W * 0.66, ch = port ? H * 0.8 : sq ? H * 0.96 : H * 0.92, x0 = (W - cw) / 2, y0 = (H - ch) / 2, pad = cw * (port ? 0.045 : 0.05);
   g.save(); g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 40 * u; g.shadowOffsetY = 14 * u; g.fillStyle = 'rgba(255,255,255,.94)'; rr(g, x0, y0, cw, ch, 38 * u); g.fill(); g.restore();
-  const cs = Math.min(cw - 2 * pad, ch * 0.38), cxx = W / 2 - cs / 2, cyy = y0 + pad;
+  const cs = Math.min(cw - 2 * pad, ch * (tall ? 0.46 : 0.38)), cxx = W / 2 - cs / 2, cyy = y0 + pad;   // v9.2：直式封面放大
   g.save(); g.shadowColor = 'rgba(0,0,0,.3)'; g.shadowBlur = 16 * u; g.shadowOffsetY = 6 * u; rr(g, cxx, cyy, cs, cs, 26 * u); g.fillStyle = '#ddd'; g.fill(); g.restore();
   g.save(); rr(g, cxx, cyy, cs, cs, 26 * u); g.clip(); coverDraw(g, tplSquareImg(), cxx, cyy, cs, cs); g.restore();
   let y = cyy + cs + ch * 0.065;
-  tplText(g, st.title, W / 2, y, 34 * u, cw - 2 * pad, '#2b2d42');
-  tplSubText(g, st, W / 2, y + 34 * u, 22 * u, cw - 2 * pad, '#6f7490', { w: '500' });
-  if (st.hasLyrics) tplLyrics(g, st, W / 2, y + (st.sub ? 96 : 76) * u, cw - 2 * pad, 32 * u, true, 44 * u);
+  const py = y0 + ch - pad - 96 * u;
+  if (!st.hasLyrics && (tall || H === W)) {   // v9.2：沒有歌詞時，標題移到封面和進度條之間的中間，卡片裡不留一大塊空白
+    const mid = (cyy + cs + py) / 2; y = Math.max(y, mid - (st.sub ? 18 * u : 0) - 6 * u);
+  }
+  tplText(g, st.title, W / 2, y, (tall ? 40 : 34) * u, cw - 2 * pad, '#2b2d42');
+  tplSubText(g, st, W / 2, y + (tall ? 42 : 34) * u, (tall ? 25 : 22) * u, cw - 2 * pad, '#6f7490', { w: '500' });
+  if (st.hasLyrics) {
+    const lt = st.sub ? y + 48 * u : y + 26 * u;   // 從副標題（或標題）下方開始
+    tplLyrics(g, st, W / 2, y + (st.sub ? 96 : 76) * u, cw - 2 * pad, 32 * u, true, 44 * u, { k: tall ? 1.08 : 1, box: { top: lt, bot: py - 6 * u, at: 0.5 } });
+  }
   tplBrand(g, W / 2, y0 + ch - 13 * u, 14 * u, '#5b6080', 0.45);
-  const py = y0 + ch - pad - 96 * u, bw = cw - 2 * pad, frac = st.dur > 0 ? clamp(st.t / st.dur, 0, 1) : 0;
+  const bw = cw - 2 * pad, frac = st.dur > 0 ? clamp(st.t / st.dur, 0, 1) : 0;
   g.fillStyle = '#e3e0f5'; rr(g, x0 + pad, py, bw, 7 * u, 4 * u); g.fill();
   g.fillStyle = '#7c6cf0'; rr(g, x0 + pad, py, Math.max(7 * u, bw * frac), 7 * u, 4 * u); g.fill();
   g.beginPath(); g.arc(x0 + pad + bw * frac, py + 3.5 * u, 10 * u, 0, 6.2832); g.fill();
@@ -3225,18 +3344,31 @@ function tplPlayer(g, W, H, st) {
 function tplPolaroid(g, W, H, st) {
   g.drawImage(tplBlurBg(W, H), 0, 0);
   const u = Math.min(W, H) / 720, port = H > W;
-  const pw = Math.min(W * 0.7, H * 0.6 / 1.2), ph = pw * 1.2, cx = W / 2, cy = H * 0.04 + ph / 2 + (port ? H * 0.05 : 0), yb = cy + ph / 2;
+  const tall = H / W > 1.45;
+  // v9.2：直式 9:16 放大拍立得，並把歌詞／副標題移到下方區域，畫面下方不再留一大片空白
+  const sq0 = Math.abs(H / W - 1) < 0.05;
+  const pw = tall ? W * 0.84 : sq0 ? W * (st.hasLyrics ? 0.5 : 0.6) : Math.min(W * 0.7, H * 0.6 / 1.2), ph = pw * 1.2, cx = W / 2, cy = tall ? H * 0.065 + ph / 2 : sq0 ? H * 0.05 + ph / 2 : H * 0.04 + ph / 2 + (port ? H * 0.05 : 0), yb = cy + ph / 2;
   g.save(); g.translate(cx, cy); g.rotate(-0.05 + 0.012 * Math.sin(st.t * 0.7));
   g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = 34 * u; g.shadowOffsetY = 14 * u; g.fillStyle = '#fbfaf6'; rr(g, -pw / 2, -ph / 2, pw, ph, 8 * u); g.fill(); g.shadowColor = 'transparent';
   const m = pw * 0.06, ps = pw - 2 * m;
   g.save(); g.beginPath(); g.rect(-ps / 2, -ph / 2 + m, ps, ps); g.clip(); coverDraw(g, tplSquareImg(), -ps / 2, -ph / 2 + m, ps, ps); g.restore();
   g.strokeStyle = 'rgba(0,0,0,.12)'; g.lineWidth = 1.5; g.strokeRect(-ps / 2, -ph / 2 + m, ps, ps);
-  tplText(g, st.title, 0, -ph / 2 + m + ps + (ph - m - ps) / 2, 36 * u, pw * 0.82, '#3b3b46', { w: '700' });
+  tplText(g, st.title, 0, -ph / 2 + m + ps + (ph - m - ps) / 2, (tall ? 42 : sq0 ? 40 : 36) * u, pw * 0.82, '#3b3b46', { w: '700' });
   g.fillStyle = 'rgba(255,232,150,.78)'; g.save(); g.translate(0, -ph / 2); g.rotate(0.06); g.fillRect(-pw * 0.14, -14 * u, pw * 0.28, 30 * u); g.restore();
   g.restore();
-  if (st.hasLyrics) { if (st.sub) { tplSubText(g, st, W / 2, yb + 30 * u, 22 * u, W * 0.82, 'rgba(255,255,255,.7)', { w: '500', shadow: 6 * u }); tplLyrics(g, st, W / 2, yb + 88 * u, W * 0.9, 40 * u, false, 52 * u); }
-    else tplLyrics(g, st, W / 2, yb + 62 * u, W * 0.9, 42 * u, false, 56 * u); }
+  const sq = Math.abs(H / W - 1) < 0.05, pbot = H - 54 * u;
+  if (tall || sq) {
+    const top = yb + 26 * u;
+    if (st.hasLyrics) {
+      let lt = top;
+      if (st.sub) { const sy = top + (pbot - top) * (tall ? 0.16 : 0.2); tplSubText(g, st, W / 2, sy, (tall ? 27 : 24) * u, W * 0.82, 'rgba(255,255,255,.72)', { w: '500', shadow: 6 * u }); lt = sy + 26 * u; }
+      tplLyrics(g, st, W / 2, 0, W * 0.9, 0, false, 0, { k: 1, box: { top: lt, bot: pbot, at: 0.5 } });
+    } else if (st.sub) tplSubText(g, st, W / 2, top + (pbot - top) * 0.45, (tall ? 34 : 30) * u, W * 0.82, 'rgba(255,255,255,.82)', { w: '500', shadow: 8 * u });
+  } else {
+  if (st.hasLyrics) { if (st.sub) { tplSubText(g, st, W / 2, yb + 30 * u, 22 * u, W * 0.82, 'rgba(255,255,255,.7)', { w: '500', shadow: 6 * u }); tplLyrics(g, st, W / 2, yb + 88 * u, W * 0.9, 40 * u, false, 52 * u, { k: 1, top: yb + 44 * u, bottom: H - 46 * u }); }
+    else tplLyrics(g, st, W / 2, yb + 62 * u, W * 0.9, 42 * u, false, 56 * u, { k: 1, top: yb + 10 * u, bottom: H - 46 * u }); }
   else tplSubText(g, st, W / 2, yb + 54 * u, 28 * u, W * 0.82, 'rgba(255,255,255,.82)', { w: '500', shadow: 8 * u });
+  }
   tplBrand(g, W / 2, H - 22 * u, 17 * u, '#fff', 0.4);
 }
 function tplDefaultThumb(g, W, H) {
@@ -4271,6 +4403,11 @@ $('postToTpl').addEventListener('click', () => { showTab('tpl', true); window.sc
 
 /* ================= v6.8：改版歷程（新版本只要在最前面加一筆） ================= */
 var CHANGELOG = [   // 新 → 舊；tag：新增 / 優化 / 修正 / 調整
+  { v: 'v9.2', date: '2026/12', head: '模板歌詞變大了，畫面也不再空一大塊', items: [
+    ['優化', '模板上跑動的歌詞會依照畫面比例放大：目前這句大約是畫面短邊的 7%，下一句約為它的 70%，接近 KTV 大字的感覺。預覽和匯出的 MP4 都會一起變大。'],
+    ['優化', '歌詞太長時會自動縮小或換成兩行、三行，不會超出畫面，也不會壓到主標題、副標題和 OZ/P STUDIO；簡約播放器在直式、方形畫面也把卡片加寬，換行後的長句仍然夠大。'],
+    ['修正', '拍立得選 9:16 時，照片放大、歌詞和副標題往下分散，下方不再留一大片空白；1:1 的拍立得和唱盤在沒有歌詞時也同樣放大、往下分散。'],
+    ['修正', '簡約播放器沒有歌詞時，標題會移到封面和進度條之間的中間，卡片裡不再空一大塊。'] ] },
   { v: 'v9.1', date: '2026/12', head: '模板上的文字由你決定，品牌悄悄陪在旁邊', items: [
     ['調整', '「模板」裡原本的「歌名」欄改名為「主標題」，可以自由填上想要的字，例如「生日快樂」；留空就照舊用伴奏檔名。'],
     ['新增', '多了一個可選的「副標題」欄，例如「祝 小美 25 歲生日快樂」，有填才會顯示在主標題下方。和主標題一樣不會記住，換一首伴奏時會一起清空。'],

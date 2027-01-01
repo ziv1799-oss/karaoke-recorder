@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="description" content="星空畫家｜用指尖在夜空中畫星星、連星星。鏡頭畫面只在你的手機上辨識，不錄影、不上傳。">
+<meta name="theme-color" content="#141033">
+<meta property="og:title" content="星空畫家｜OZ/P">
+<meta property="og:description" content="用指尖在夜空中畫星星、連星星的小朋友體感遊戲。">
+<meta property="og:type" content="website">
+<title>星空畫家｜OZ/P</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231a1446'/%3E%3Cpath d='M32 8l7 15 16 2-12 11 3 16-14-8-14 8 3-16L9 25l16-2z' fill='%23ffd36b'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --gold:#ffd36b; --gold2:#ffb84d; --ink:#fff6e3; --muted:#d9cff5;
+    --panel:rgba(30,22,70,.72); --line:rgba(255,214,140,.35);
+    --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;background:#0c0926;color:var(--ink);
+    font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,-apple-system,sans-serif;
+    -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  body{position:fixed;inset:0}
+  #sky{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+  #cam{position:absolute;right:10px;bottom:calc(150px + var(--safe-b));width:92px;height:122px;object-fit:cover;
+    border-radius:18px;border:2px solid var(--line);opacity:.42;transform:scaleX(-1);pointer-events:none;
+    box-shadow:0 4px 18px rgba(0,0,0,.35);background:#000}
+  #cam[hidden]{display:none}
+  [hidden]{display:none!important}
+
+  /* ---------- HUD ---------- */
+  #hud{position:absolute;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;
+    padding:calc(8px + var(--safe-t)) 10px calc(6px + var(--safe-b))}
+  #hud button,#hud .panel{pointer-events:auto}
+  .top{display:flex;gap:8px;align-items:center;justify-content:space-between}
+  .modes{display:flex;background:var(--panel);border:1.5px solid var(--line);border-radius:999px;padding:4px;gap:2px;backdrop-filter:blur(6px)}
+  .modes button{border:0;background:transparent;color:var(--muted);font:inherit;font-weight:700;font-size:16px;
+    padding:8px 14px;border-radius:999px;min-height:44px;min-width:92px}
+  .modes button.on{background:linear-gradient(180deg,#ffe29a,#ffbf55);color:#3b2550;box-shadow:0 2px 10px rgba(255,190,80,.45)}
+  .tools{display:flex;gap:8px}
+  .iconbtn{width:48px;height:48px;border-radius:50%;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);
+    font-size:22px;display:grid;place-items:center;backdrop-filter:blur(6px)}
+  .iconbtn:active,.chip:active,.big:active{transform:scale(.94)}
+  #status{position:absolute;left:50%;top:calc(70px + var(--safe-t));transform:translateX(-50%);white-space:nowrap;font-size:14px;color:#fff3d6;background:rgba(20,14,52,.55);padding:5px 14px;border-radius:999px;
+    max-width:92vw;text-align:center;transition:opacity .4s}
+  #status.dim{opacity:.0}
+  .bottom{display:flex;flex-direction:column;gap:8px;align-items:stretch}
+  .panel{background:var(--panel);border:1.5px solid var(--line);border-radius:24px;padding:8px 10px;backdrop-filter:blur(6px)}
+  .row{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}
+  .row + .row{margin-top:8px}
+  .swatch{width:46px;height:46px;border-radius:50%;border:3px solid rgba(255,255,255,.25);padding:0;position:relative;
+    box-shadow:0 0 12px var(--c), inset 0 -4px 8px rgba(0,0,0,.15);background:var(--c)}
+  .swatch.on{border-color:#fff;transform:scale(1.12)}
+  .chip{min-height:44px;border-radius:999px;border:1.5px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink);
+    font:inherit;font-weight:700;font-size:15px;padding:6px 12px;display:flex;align-items:center;gap:4px}
+  .chip.on{background:linear-gradient(180deg,#ffe29a,#ffbf55);color:#3b2550;border-color:#ffe29a}
+  .chip.act{background:rgba(255,140,170,.18);border-color:rgba(255,170,190,.5)}
+  .shapes .chip{font-size:16px;padding:6px 12px}
+  #hint{font-size:15px;text-align:center;color:#fff1cf;min-height:22px;font-weight:600;text-shadow:0 1px 4px #000}
+  .foot{display:flex;justify-content:center;gap:14px;font-size:12px;color:rgba(255,240,215,.7);padding-top:2px;letter-spacing:.3px}
+  .foot .heart{color:#ff8fa8}
+
+  /* ---------- start screen ---------- */
+  #start{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding:calc(16px + var(--safe-t)) 18px calc(10px + var(--safe-b));text-align:center;
+    background:radial-gradient(ellipse at 50% 35%,rgba(60,40,120,.35),rgba(10,7,30,.78) 75%);overflow:auto}
+  .card{width:min(100%,420px);background:rgba(28,20,66,.78);border:1.5px solid var(--line);border-radius:32px;padding:22px 18px 18px;
+    box-shadow:0 20px 60px rgba(0,0,0,.45);backdrop-filter:blur(8px)}
+  .brand{font-size:13px;letter-spacing:4px;color:var(--gold);opacity:.9}
+  h1{margin:4px 0 2px;font-size:46px;letter-spacing:6px;padding-left:6px;font-weight:800;
+    background:linear-gradient(180deg,#fff4cf,#ffd36b 60%,#ffb14d);-webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 3px 10px rgba(255,190,90,.35))}
+  .sub{margin:0 0 14px;color:var(--muted);font-size:16px}
+  .howto{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 14px}
+  .howto div{background:rgba(255,255,255,.06);border-radius:18px;padding:8px 4px 6px;font-size:13px;line-height:1.35;color:#ffeccc}
+  .howto .ico{font-size:30px;line-height:1.2}
+  .howto b{display:block;color:#fff6df;font-size:14px}
+  .big{display:block;width:100%;min-height:60px;border-radius:999px;border:0;font:inherit;font-size:20px;font-weight:800;margin-top:10px;letter-spacing:1px}
+  .big.primary{background:linear-gradient(180deg,#ffe29a,#ffb84d);color:#3b2550;box-shadow:0 6px 22px rgba(255,180,70,.4)}
+  .big.secondary{background:rgba(255,255,255,.08);color:var(--ink);border:1.5px solid var(--line)}
+  .big:disabled{opacity:.6}
+  .privacy{margin:14px 0 0;font-size:14px;color:#d8f5e3;background:rgba(80,190,140,.12);border:1px solid rgba(140,230,180,.3);
+    border-radius:16px;padding:8px 10px;line-height:1.5}
+  #startMsg{margin:10px 0 0;font-size:14px;color:#ffd9a8;min-height:20px}
+  #start .foot{margin-top:14px}
+
+  /* ---------- celebration ---------- */
+  #party{position:absolute;left:50%;top:15%;width:max-content;max-width:96vw;white-space:nowrap;transform:translate(-50%,-50%);text-align:center;pointer-events:none;
+    animation:pop .6s cubic-bezier(.2,1.4,.4,1) both}
+  #party .nm{font-size:40px;font-weight:900;letter-spacing:4px;color:#fff3cf;text-shadow:0 0 18px #ffbf55,0 3px 6px #000}
+  #party .tx{font-size:20px;color:#ffe3a6;margin-top:4px;text-shadow:0 2px 4px #000}
+  @keyframes pop{from{transform:translate(-50%,-50%) scale(.3);opacity:0}to{transform:translate(-50%,-50%) scale(1);opacity:1}}
+  #party .nm,#party .tx{display:inline-block;background:rgba(18,12,46,.55);border-radius:999px;padding:2px 18px}
+  #party .tx{padding:2px 14px}
+  body:has(#party:not([hidden])) #status{opacity:0}
+
+  /* landscape: side toolbars */
+  @media (orientation:landscape) and (max-height:560px){
+    #hud{flex-direction:row;align-items:stretch;gap:8px}
+    .top{flex-direction:column;justify-content:flex-start;align-items:flex-start}
+    .modes{flex-direction:column}
+    .modes button{min-width:80px;padding:6px 10px}
+    .tools{flex-direction:column}
+    #status{top:auto;bottom:calc(6px + var(--safe-b));font-size:12px}
+    #hint{display:none}
+    #party{top:22%}
+    .bottom{justify-content:center;max-width:190px}
+    .panel{padding:6px}
+    .swatch{width:40px;height:40px}
+    .bottom .foot{flex-direction:column;gap:0;align-items:center}
+    #cam{right:auto;left:50%;transform:translateX(-50%) scaleX(-1);bottom:8px;width:70px;height:92px}
+    .card{padding:12px 16px}
+    h1{font-size:34px}
+    .howto{margin-bottom:6px}
+  }
+</style>
+</head>
+<body>
+<canvas id="sky" aria-label="星空畫布"></canvas>
+<video id="cam" playsinline muted autoplay hidden></video>
+
+<div id="hud" hidden>
+  <div class="top">
+    <div class="modes" role="tablist">
+      <button id="mFree" class="on" role="tab">✨ 自由畫</button>
+      <button id="mStar" role="tab">⭐ 連星星</button>
+    </div>
+    <div class="tools">
+      <button id="btnMute" class="iconbtn" aria-label="聲音開關">🔔</button>
+      <button id="btnHome" class="iconbtn" aria-label="回到開始畫面">🏠</button>
+    </div>
+  </div>
+  <div id="status"></div>
+  <div class="bottom">
+    <div id="hint"></div>
+    <div id="freePanel" class="panel">
+      <div class="row" id="colors"></div>
+      <div class="row" id="brushes">
+        <button class="chip on" data-brush="star">🌟 星星筆</button>
+        <button class="chip" data-brush="glow">🌈 彩虹光</button>
+        <button class="chip" data-brush="bubble">🫧 泡泡</button>
+        <button class="chip act" id="btnClear">☄️ 清除</button>
+      </div>
+    </div>
+    <div id="starPanel" class="panel" hidden>
+      <div class="row shapes" id="shapes"></div>
+      <div class="row">
+        <button class="chip" id="btnAgain">🔄 再連一次</button>
+        <button class="chip on" id="btnNext">➡️ 下一個</button>
+      </div>
+    </div>
+    <div class="foot"><span>Made with <span class="heart">♥</span> by OZ/P</span><span>📍 Tainan, Taiwan</span></div>
+  </div>
+</div>
+
+<div id="party" hidden><div class="nm" id="partyName"></div><div class="tx" id="partyText"></div></div>
+
+<div id="start">
+  <div class="card">
+    <div class="brand">OZ/P STUDIO</div>
+    <h1>星空畫家</h1>
+    <p class="sub">用指尖，在夜空裡畫出屬於你的星星 ✨</p>
+    <div class="howto">
+      <div><div class="ico">☝️</div><b>一根手指</b>伸出食指<br>就能畫星星</div>
+      <div><div class="ico">🤏</div><b>捏起來</b>或握拳<br>筆就停下來</div>
+      <div><div class="ico">🖐️</div><b>張開手掌</b>停一秒<br>流星來掃除</div>
+    </div>
+    <button class="big primary" id="btnCam">📷 開啟鏡頭玩</button>
+    <button class="big secondary" id="btnTouch">👆 用手指觸控玩</button>
+    <p class="privacy">🔒 鏡頭畫面只在你的手機上辨識，<br>不錄影、不上傳。</p>
+    <p id="startMsg"></p>
+  </div>
+  <div class="foot"><span>Made with <span class="heart">♥</span> by OZ/P</span><span>📍 Tainan, Taiwan</span></div>
+</div>
+
+<script type="module">
+'use strict';
+/* ===================== 基本設定 ===================== */
+const MP_VER = '0.10.21';
+const MP_CDN = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@' + MP_VER;
+const MP_MODEL = 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
+
+const cv = document.getElementById('sky');
+const ctx = cv.getContext('2d');
+const cam = document.getElementById('cam');
+const $ = (id) => document.getElementById(id);
+const DPR = Math.min(window.devicePixelRatio || 1, 2.5);
+let W = 0, H = 0;
+
+const state = {
+  started: false,
+  mode: 'free',          // free | star
+  input: 'touch',        // camera | touch
+  color: 0,
+  brush: 'star',
+  muted: false,
+  cameraOn: false,
+};
+
+/* ===================== 音效（全部用 Web Audio 合成） ===================== */
+const AudioFX = (() => {
+  let ac = null, master = null;
+  const PENTA = [0, 2, 4, 7, 9];
+  function ensure(){
+    if (!ac) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      ac = new AC();
+      master = ac.createGain(); master.gain.value = state.muted ? 0 : 0.9;
+      const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 5200;
+      master.connect(lp); lp.connect(ac.destination);
+    }
+    if (ac.state === 'suspended') ac.resume().catch(() => {});
+    return ac;
+  }
+  const midi = (n) => 440 * Math.pow(2, (n - 69) / 12);
+  function bell(freq, t, dur = 0.9, vol = 0.18, type = 'sine'){
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.value = freq;
+    const o2 = ac.createOscillator(), g2 = ac.createGain();
+    o2.type = 'sine'; o2.frequency.value = freq * 2.01; g2.gain.value = 0.25;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); o2.connect(g2); g2.connect(g); g.connect(master);
+    o.start(t); o2.start(t); o.stop(t + dur + 0.05); o2.stop(t + dur + 0.05);
+  }
+  let lastChime = 0, step = 0;
+  return {
+    unlock(){ ensure(); },
+    setMuted(m){ state.muted = m; if (master) master.gain.setTargetAtTime(m ? 0 : 0.9, ac.currentTime, 0.02); },
+    chime(xRatio){ // 畫畫時的輕柔鈴聲，五聲音階
+      if (!ensure() || state.muted) return;
+      const now = ac.currentTime; if (now - lastChime < 0.11) return; lastChime = now;
+      const deg = Math.floor(Math.max(0, Math.min(0.999, xRatio)) * 6);
+      const n = 72 + PENTA[deg % 5] + 12 * Math.floor(deg / 5) + (step++ % 3 === 0 ? 12 : 0);
+      bell(midi(n), now, 0.8, 0.12);
+    },
+    pop(){ if (!ensure() || state.muted) return; const now = ac.currentTime; bell(midi(84 + PENTA[Math.floor(Math.random()*5)]), now, 0.6, 0.2); },
+    star(){ if (!ensure() || state.muted) return; const now = ac.currentTime; bell(midi(79), now, 0.5, 0.18); bell(midi(86), now + 0.07, 0.6, 0.14); },
+    celebrate(){
+      if (!ensure() || state.muted) return;
+      const now = ac.currentTime;
+      const seq = [72, 76, 79, 84, 86, 88, 91];
+      seq.forEach((n, i) => bell(midi(n), now + i * 0.11, 1.2, 0.2));
+      [72, 76, 79].forEach((n) => bell(midi(n), now + 0.8, 2.0, 0.08, 'triangle'));
+      for (let i = 0; i < 6; i++) bell(midi(91 + PENTA[i % 5]), now + 1.2 + i * 0.09, 0.7, 0.07);
+    },
+    whoosh(){
+      if (!ensure() || state.muted) return;
+      const now = ac.currentTime;
+      const len = Math.floor(ac.sampleRate * 1.1);
+      const buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+      const src = ac.createBufferSource(); src.buffer = buf;
+      const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 1.2;
+      bp.frequency.setValueAtTime(400, now); bp.frequency.exponentialRampToValueAtTime(3200, now + 0.9);
+      const g = ac.createGain(); g.gain.setValueAtTime(0.0001, now); g.gain.exponentialRampToValueAtTime(0.25, now + 0.25); g.gain.exponentialRampToValueAtTime(0.0001, now + 1.1);
+      src.connect(bp); bp.connect(g); g.connect(master); src.start(now);
+      [88, 91, 93].forEach((n, i) => bell(midi(n), now + 0.5 + i * 0.08, 0.8, 0.06));
+    },
+  };
+})();
+
+/* ===================== 畫布與夜空背景 ===================== */
+let bg = null;           // 預先畫好的夜空
+let paint = null;        // 自由畫的筆跡（保留）
+let bgStars = [];
+const rnd = (a, b) => a + Math.random() * (b - a);
+
+function makeLayer(){ const c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height; return c; }
+
+function resize(){
+  const old = paint;
+  const ow = W, oh = H;
+  W = window.innerWidth; H = window.innerHeight;
+  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+  cv.style.width = W + 'px'; cv.style.height = H + 'px';
+  bg = makeLayer();
+  const b = bg.getContext('2d');
+  b.scale(DPR, DPR);
+  const g = b.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, '#0b0824'); g.addColorStop(0.45, '#1a1246'); g.addColorStop(0.8, '#2b1a55'); g.addColorStop(1, '#3a2156');
+  b.fillStyle = g; b.fillRect(0, 0, W, H);
+  // 柔和的星雲
+  const neb = [[0.2, 0.3, 'rgba(150,90,200,.16)'], [0.8, 0.55, 'rgba(80,110,220,.14)'], [0.5, 0.85, 'rgba(230,140,120,.10)']];
+  for (const [x, y, c] of neb) {
+    const rg = b.createRadialGradient(x * W, y * H, 0, x * W, y * H, Math.max(W, H) * 0.45);
+    rg.addColorStop(0, c); rg.addColorStop(1, 'rgba(0,0,0,0)');
+    b.fillStyle = rg; b.fillRect(0, 0, W, H);
+  }
+  bgStars = [];
+  const n = Math.round(W * H / 2600);
+  for (let i = 0; i < n; i++) bgStars.push({ x: Math.random() * W, y: Math.random() * H, r: rnd(0.5, 1.8), p: rnd(0, Math.PI * 2), s: rnd(0.6, 1.8), warm: Math.random() < 0.6 });
+  for (const s of bgStars) { b.globalAlpha = 0.75; b.fillStyle = s.warm ? '#fff1cf' : '#dfe6ff'; b.beginPath(); b.arc(s.x, s.y, s.r, 0, Math.PI * 2); b.fill(); }
+  b.globalAlpha = 1;
+  // 遠方的小山丘
+  b.fillStyle = 'rgba(12,8,34,.85)';
+  b.beginPath(); b.moveTo(0, H);
+  for (let x = 0; x <= W; x += 8) b.lineTo(x, H - 46 - 22 * Math.sin(x / W * Math.PI * 1.3 + 0.4) - 10 * Math.sin(x / 37));
+  b.lineTo(W, H); b.closePath(); b.fill();
+
+  paint = makeLayer();
+  if (old && ow && oh) { // 轉向時保留筆跡（拉伸貼上）
+    paint.getContext('2d').drawImage(old, 0, 0, old.width, old.height, 0, 0, paint.width, paint.height);
+  }
+  if (state.mode === 'star') layoutConstellation();
+}
+window.addEventListener('resize', resize);
+window.addEventListener('orientationchange', () => setTimeout(resize, 250));
+
+function drawStarShape(c, x, y, r, rot = 0, points = 5){
+  c.beginPath();
+  for (let i = 0; i < points * 2; i++) {
+    const rr = i % 2 ? r * 0.45 : r;
+    const a = rot - Math.PI / 2 + i * Math.PI / points;
+    const px = x + Math.cos(a) * rr, py = y + Math.sin(a) * rr;
+    i ? c.lineTo(px, py) : c.moveTo(px, py);
+  }
+  c.closePath();
+}
+
+/* ===================== 筆跡與粒子 ===================== */
+const COLORS = [
+  { name: '暖金', c: '#ffd36b' },
+  { name: '蜜桃', c: '#ffb38a' },
+  { name: '草莓', c: '#ff8fb1' },
+  { name: '薰衣草', c: '#c9a6ff' },
+  { name: '天空', c: '#8fd3ff' },
+  { name: '薄荷', c: '#9bf0c8' },
+];
+const particles = [];   // 閃粉、煙火
+const meteors = [];
+let fadePaint = 0;      // 清除時筆跡淡出
+let rainbowHue = 40;
+
+function pctx(){ const p = paint.getContext('2d'); p.setTransform(DPR, 0, 0, DPR, 0, 0); return p; }
+
+function stamp(x, y, color){
+  const p = pctx();
+  if (state.brush === 'star') {
+    const r = rnd(5, 10);
+    p.save();
+    p.shadowColor = color; p.shadowBlur = 14;
+    p.fillStyle = color; p.globalAlpha = 0.95;
+    drawStarShape(p, x + rnd(-3, 3), y + rnd(-3, 3), r, rnd(0, Math.PI)); p.fill();
+    p.shadowBlur = 0; p.fillStyle = '#fffbe9'; p.globalAlpha = 0.9;
+    p.beginPath(); p.arc(x, y, 2.2, 0, Math.PI * 2); p.fill();
+    p.restore();
+  } else if (state.brush === 'bubble') {
+    const r = rnd(6, 14);
+    p.save();
+    p.strokeStyle = color; p.lineWidth = 2; p.globalAlpha = 0.85; p.shadowColor = color; p.shadowBlur = 10;
+    p.beginPath(); p.arc(x + rnd(-6, 6), y + rnd(-6, 6), r, 0, Math.PI * 2); p.stroke();
+    p.restore();
+  }
+}
+function strokeSeg(a, b, color){
+  const p = pctx();
+  const d = Math.hypot(b.x - a.x, b.y - a.y);
+  if (state.brush === 'glow') {
+    rainbowHue = (rainbowHue + d * 0.6) % 360;
+    const col = 'hsl(' + rainbowHue + ',95%,72%)';
+    p.save(); p.lineCap = 'round';
+    p.shadowColor = col; p.shadowBlur = 18;
+    p.strokeStyle = col; p.globalAlpha = 0.55; p.lineWidth = 14;
+    p.beginPath(); p.moveTo(a.x, a.y); p.lineTo(b.x, b.y); p.stroke();
+    p.shadowBlur = 6; p.strokeStyle = '#fffaf0'; p.globalAlpha = 0.95; p.lineWidth = 4;
+    p.beginPath(); p.moveTo(a.x, a.y); p.lineTo(b.x, b.y); p.stroke();
+    p.restore();
+    color = col;
+  } else if (state.brush === 'bubble') {
+    const steps = Math.max(1, Math.floor(d / 12));
+    for (let i = 1; i <= steps; i++) stamp(a.x + (b.x - a.x) * i / steps, a.y + (b.y - a.y) * i / steps, color);
+  } else {
+    // 星星筆：柔光底線 + 沿路星星
+    p.save(); p.lineCap = 'round';
+    p.shadowColor = color; p.shadowBlur = 16;
+    p.strokeStyle = color; p.globalAlpha = 0.35; p.lineWidth = 10;
+    p.beginPath(); p.moveTo(a.x, a.y); p.lineTo(b.x, b.y); p.stroke();
+    p.restore();
+    const steps = Math.max(1, Math.floor(d / 14));
+    for (let i = 1; i <= steps; i++) stamp(a.x + (b.x - a.x) * i / steps, a.y + (b.y - a.y) * i / steps, color);
+  }
+  // 閃粉
+  const n = Math.min(4, 1 + Math.floor(d / 10));
+  for (let i = 0; i < n; i++) particles.push({ kind: 'spark', x: b.x + rnd(-8, 8), y: b.y + rnd(-8, 8), vx: rnd(-20, 20), vy: rnd(-30, 10), life: rnd(0.5, 1.1), age: 0, r: rnd(1.5, 3.5), c: Math.random() < 0.5 ? '#fff7dc' : color });
+  AudioFX.chime(b.x / W);
+}
+
+function burst(x, y, count, colors, speed = 160){
+  for (let i = 0; i < count; i++) {
+    const a = rnd(0, Math.PI * 2), s = rnd(speed * 0.3, speed);
+    particles.push({ kind: 'spark', x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: rnd(0.8, 1.6), age: 0, r: rnd(2, 4.5), c: colors[i % colors.length], star: Math.random() < 0.4 });
+  }
+}
+
+function clearWithMeteors(){
+  if (fadePaint > 0) return;
+  fadePaint = 0.0001;
+  AudioFX.whoosh();
+  for (let i = 0; i < 7; i++) meteors.push({ x: rnd(-0.2, 0.6) * W, y: rnd(-0.1, 0.5) * H, vx: rnd(700, 1000), vy: rnd(350, 520), life: 1.3, age: -i * 0.09 });
+  setHint('☄️ 流星把星星帶走了～');
+}
+
+/* ===================== 連星星 ===================== */
+// 座標為 0~100 的設計格，會依畫面比例置中縮放
+const SHAPES = [
+  { name: '星星', emoji: '⭐', close: true, pts: [[50,6],[61,36],[94,37],[68,57],[77,90],[50,71],[23,90],[32,57],[6,37],[39,36]] },
+  { name: '愛心', emoji: '💗', close: true, pts: [[50,30],[38,16],[22,18],[12,32],[14,48],[26,62],[50,86],[74,62],[86,48],[88,32],[78,18],[62,16]] },
+  { name: '兔子', emoji: '🐰', close: true, pts: [[36,40],[30,8],[40,6],[46,36],[54,36],[60,6],[70,8],[64,40],[78,54],[76,72],[62,84],[38,84],[24,72],[22,54]] },
+  { name: '小魚', emoji: '🐟', close: true, pts: [[8,50],[24,32],[46,24],[68,32],[78,44],[94,28],[90,50],[94,72],[78,56],[68,68],[46,76],[24,68]] },
+  { name: '房子', emoji: '🏠', close: true, pts: [[12,46],[50,12],[88,46],[78,46],[78,88],[58,88],[58,64],[42,64],[42,88],[22,88],[22,46]] },
+];
+const cst = { idx: 0, pts: [], next: 0, done: false, doneAt: 0, lit: 0, completed: [] };
+
+function layoutConstellation(){
+  const sh = SHAPES[cst.idx];
+  const land = W > H;
+  const top = land ? 56 : 120;
+  const bottom = land ? 40 : 250;
+  const left = land ? 150 : 16, right = land ? 210 : 16;
+  const aw = Math.max(120, W - left - right), ah = Math.max(120, H - top - bottom);
+  const s = Math.min(aw / 100, ah / 100);
+  const ox = left + (aw - 100 * s) / 2, oy = top + (ah - 100 * s) / 2;
+  cst.pts = sh.pts.map(([x, y]) => ({ x: ox + x * s, y: oy + y * s }));
+  cst.scale = s;
+}
+function loadShape(i){
+  cst.idx = (i + SHAPES.length) % SHAPES.length;
+  cst.next = 0; cst.done = false; cst.lit = 0;
+  layoutConstellation();
+  hideParty();
+  updateShapeChips();
+  setHint('用指尖碰到發光的第 1 顆星星 ✨');
+}
+function hitRadius(){ return Math.max(40, Math.min(64, (cst.scale || 3) * 13)); }
+
+function tryConnect(x, y){
+  if (cst.done || state.mode !== 'star') return;
+  const t = cst.pts[cst.next];
+  if (!t) return;
+  if (Math.hypot(x - t.x, y - t.y) <= hitRadius()) {
+    cst.next++;
+    AudioFX.star();
+    burst(t.x, t.y, 10, ['#fff4cf', COLORS[state.color].c], 90);
+    if (cst.next >= cst.pts.length) completeShape();
+    else setHint('好棒！下一顆是第 ' + (cst.next + 1) + ' 顆 ✨');
+  }
+}
+function completeShape(){
+  cst.done = true; cst.doneAt = performance.now(); cst.lit = 0;
+  const sh = SHAPES[cst.idx];
+  if (!cst.completed.includes(cst.idx)) cst.completed.push(cst.idx);
+  AudioFX.celebrate();
+  const cols = COLORS.map(c => c.c);
+  cst.pts.forEach((p, i) => setTimeout(() => burst(p.x, p.y, 8, cols, 120), i * 60));
+  setTimeout(() => { for (let k = 0; k < 3; k++) burst(rnd(W * 0.2, W * 0.8), rnd(H * 0.2, H * 0.45), 40, cols, 260); }, 300);
+  $('partyName').textContent = sh.emoji + ' ' + sh.name + '座';
+  $('partyText').textContent = cst.completed.length >= SHAPES.length ? '全部完成！你是最棒的星空畫家 🌟' : '完成了！你好棒！';
+  $('party').hidden = false;
+  setHint('按「下一個」繼續連星星吧');
+  updateShapeChips();
+}
+function hideParty(){ $('party').hidden = true; }
+
+/* ===================== 指標（觸控／滑鼠／鏡頭指尖） ===================== */
+const pointers = new Map(); // id -> {x, y, last, down, src}
+function ptrDown(id, x, y, src){
+  pointers.set(id, { x, y, last: null, down: true, src });
+  if (state.mode === 'star') { tryConnect(x, y); pointers.get(id).last = { x, y }; return; }
+  const p = pointers.get(id);
+  stamp(x, y, COLORS[state.color].c);
+  particles.push({ kind: 'spark', x, y, vx: 0, vy: -10, life: 0.8, age: 0, r: 3, c: '#fff7dc' });
+  p.last = { x, y };
+  AudioFX.chime(x / W);
+}
+function ptrMove(id, x, y){
+  const p = pointers.get(id); if (!p) return;
+  p.x = x; p.y = y;
+  if (!p.down) return;
+  if (state.mode === 'star') {
+    // 沿著移動路徑檢查，避免快速滑過漏掉
+    const a = p.last || { x, y };
+    const d = Math.hypot(x - a.x, y - a.y), steps = Math.max(1, Math.ceil(d / 12));
+    for (let i = 1; i <= steps; i++) tryConnect(a.x + (x - a.x) * i / steps, a.y + (y - a.y) * i / steps);
+    p.last = { x, y }; return;
+  }
+  if (p.last) {
+    const d = Math.hypot(x - p.last.x, y - p.last.y);
+    if (d >= 1.5) { strokeSeg(p.last, { x, y }, COLORS[state.color].c); p.last = { x, y }; }
+  } else p.last = { x, y };
+}
+function ptrUp(id){ pointers.delete(id); }
+
+cv.addEventListener('pointerdown', (e) => {
+  if (!state.started) return;
+  e.preventDefault();
+  try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+  ptrDown('t' + e.pointerId, e.clientX, e.clientY, 'touch');
+});
+cv.addEventListener('pointermove', (e) => {
+  if (!state.started) return;
+  if (pointers.has('t' + e.pointerId)) { e.preventDefault(); ptrMove('t' + e.pointerId, e.clientX, e.clientY); }
+});
+const endTouch = (e) => ptrUp('t' + e.pointerId);
+cv.addEventListener('pointerup', endTouch);
+cv.addEventListener('pointercancel', endTouch);
+cv.addEventListener('contextmenu', (e) => e.preventDefault());
+
+/* ===================== 鏡頭與手勢辨識 ===================== */
+let landmarker = null, stream = null, lastVideoTime = -1, lastDetect = 0;
+const hand = { seen: false, x: 0, y: 0, sx: 0, sy: 0, drawing: false, gesture: 'none', palmStart: 0, palmFired: false, lostAt: 0, raw: null };
+
+async function startCamera(){
+  const msg = $('startMsg');
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    msg.textContent = '這個瀏覽器不能使用鏡頭，改用手指觸控玩吧 👆';
+    return false;
+  }
+  msg.textContent = '正在準備鏡頭和星星魔法…';
+  $('btnCam').disabled = true;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
+  } catch (err) {
+    $('btnCam').disabled = false;
+    msg.textContent = '沒有開啟鏡頭也沒關係，可以用手指觸控玩 👆';
+    return false;
+  }
+  cam.srcObject = stream;
+  try { await cam.play(); } catch (_) {}
+  try {
+    msg.textContent = '正在載入指尖魔法，請稍等一下…';
+    const vision = await import(MP_CDN + '/vision_bundle.mjs');
+    const files = await vision.FilesetResolver.forVisionTasks(MP_CDN + '/wasm');
+    const opts = (delegate) => ({ baseOptions: { modelAssetPath: MP_MODEL, delegate }, runningMode: 'VIDEO', numHands: 1,
+      minHandDetectionConfidence: 0.5, minHandPresenceConfidence: 0.5, minTrackingConfidence: 0.5 });
+    try { landmarker = await vision.HandLandmarker.createFromOptions(files, opts('GPU')); }
+    catch (e) { landmarker = await vision.HandLandmarker.createFromOptions(files, opts('CPU')); }
+  } catch (err) {
+    stopCamera();
+    $('btnCam').disabled = false;
+    msg.textContent = '指尖魔法載入失敗（可能沒有網路），可以用手指觸控玩 👆';
+    return false;
+  }
+  $('btnCam').disabled = false;
+  state.cameraOn = true; state.input = 'camera';
+  cam.hidden = false;
+  msg.textContent = '';
+  return true;
+}
+function stopCamera(){
+  if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+  cam.srcObject = null; cam.hidden = true; state.cameraOn = false;
+}
+
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+function classify(lm){
+  const size = dist(lm[0], lm[9]) || 0.001;           // 手掌大小，用來正規化
+  const ext = (tip, pip) => dist(lm[tip], lm[0]) > dist(lm[pip], lm[0]) * 1.12;
+  const f = [ext(8, 6), ext(12, 10), ext(16, 14), ext(20, 18)];
+  const n = f.filter(Boolean).length;
+  const pinch = dist(lm[4], lm[8]) < size * 0.42;
+  if (n >= 4) return 'palm';
+  if (n === 0 || (n === 1 && !f[0])) return 'fist';
+  if (pinch) return 'pinch';
+  if (f[0]) return 'point';
+  return 'other';
+}
+
+function detectHands(now){
+  if (!state.cameraOn || !landmarker || cam.readyState < 2) return;
+  if (cam.currentTime === lastVideoTime || now - lastDetect < 30) return;
+  lastVideoTime = cam.currentTime; lastDetect = now;
+  let res;
+  try { res = landmarker.detectForVideo(cam, now); } catch (e) { return; }
+  const lms = res && res.landmarks && res.landmarks[0];
+  if (!lms) {
+    if (hand.seen) { hand.seen = false; hand.lostAt = now; if (hand.drawing) { ptrUp('hand'); hand.drawing = false; } }
+    hand.palmStart = 0; hand.palmFired = false;
+    updateStatus();
+    return;
+  }
+  hand.seen = true;
+  const g = classify(lms);
+  hand.gesture = g;
+  // 指尖位置：食指指尖；鏡像
+  const tip = lms[8];
+  const tx = (1 - tip.x) * W, ty = tip.y * H;
+  if (!hand.sx && !hand.sy) { hand.sx = tx; hand.sy = ty; }
+  hand.sx += (tx - hand.sx) * 0.55; hand.sy += (ty - hand.sy) * 0.55;
+  hand.x = hand.sx; hand.y = hand.sy;
+
+  // 張開手掌停一秒 → 清除
+  if (g === 'palm') {
+    if (!hand.palmStart) hand.palmStart = now;
+    if (!hand.palmFired && now - hand.palmStart > 1000) {
+      hand.palmFired = true;
+      if (state.mode === 'free') clearWithMeteors();
+      else { loadShape(cst.idx); AudioFX.whoosh(); }
+    }
+  } else { hand.palmStart = 0; hand.palmFired = false; }
+
+  const wantDraw = g === 'point';
+  if (state.mode === 'star') {
+    if (hand.drawing) { ptrUp('hand'); hand.drawing = false; }
+    if (g === 'point' || g === 'pinch' || g === 'other') {
+      // 連星星：指尖靠近就會連上，不需要特別手勢
+      if (!pointers.has('hand')) ptrDown('hand', hand.x, hand.y, 'hand');
+      else ptrMove('hand', hand.x, hand.y);
+      pointers.set('hand', Object.assign(pointers.get('hand') || {}, { x: hand.x, y: hand.y, src: 'hand', cursorOnly: true }));
+    } else pointers.delete('hand');
+  } else {
+    if (wantDraw) {
+      if (!hand.drawing) { ptrDown('hand', hand.x, hand.y, 'hand'); hand.drawing = true; }
+      else ptrMove('hand', hand.x, hand.y);
+    } else if (hand.drawing) { ptrUp('hand'); hand.drawing = false; }
+    if (!wantDraw) { // 顯示游標但不畫
+      pointers.set('hand', { x: hand.x, y: hand.y, last: null, down: false, src: 'hand' });
+    }
+  }
+  updateStatus();
+}
+
+function palmProgress(now){
+  if (hand.seen && hand.gesture === 'palm' && hand.palmStart) return Math.min(1, (now - hand.palmStart) / 1000);
+  return 0;
+}
+
+let statusText = '';
+function updateStatus(){
+  let t;
+  if (!state.cameraOn) t = '👆 用手指在畫面上畫畫';
+  else if (!hand.seen) t = '📷 把手舉到鏡頭前面，伸出一根手指';
+  else if (hand.gesture === 'point') t = state.mode === 'star' ? '☝️ 指尖碰到星星就能連起來' : '☝️ 正在畫星星';
+  else if (hand.gesture === 'palm') t = '🖐️ 手掌張開中…流星要來了';
+  else if (hand.gesture === 'pinch' || hand.gesture === 'fist') t = '🤏 筆停下來了';
+  else t = '☝️ 伸出一根食指來畫星星';
+  if (t !== statusText) { statusText = t; $('status').textContent = t; }
+}
+let hintTimer = 0;
+function setHint(t){ $('hint').textContent = t; }
+
+/* ===================== 主迴圈 ===================== */
+let prevT = performance.now();
+function frame(now){
+  const dt = Math.min(0.05, (now - prevT) / 1000); prevT = now;
+  detectHands(now);
+
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  ctx.drawImage(bg, 0, 0);
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  // 背景星星閃爍
+  for (const s of bgStars) {
+    const a = 0.35 + 0.45 * Math.sin(now / 1000 * s.s + s.p);
+    if (a <= 0.3) continue;
+    ctx.globalAlpha = a * 0.6; ctx.fillStyle = s.warm ? '#ffe9b8' : '#d6e0ff';
+    ctx.beginPath(); ctx.arc(s.x, s.y, s.r * 1.3, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+
+  // 筆跡
+  if (fadePaint > 0) {
+    fadePaint += dt / 1.0;
+    const p = paint.getContext('2d');
+    p.setTransform(1, 0, 0, 1, 0, 0);
+    p.globalCompositeOperation = 'destination-out';
+    p.fillStyle = 'rgba(0,0,0,' + Math.min(1, dt * 3.2) + ')';
+    p.fillRect(0, 0, paint.width, paint.height);
+    p.globalCompositeOperation = 'source-over';
+    if (fadePaint >= 1.2) { p.clearRect(0, 0, paint.width, paint.height); fadePaint = 0; }
+  }
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.drawImage(paint, 0, 0);
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+  if (state.mode === 'star' && state.started) drawConstellation(now);
+
+  // 流星
+  for (let i = meteors.length - 1; i >= 0; i--) {
+    const m = meteors[i]; m.age += dt;
+    if (m.age < 0) continue;
+    m.x += m.vx * dt; m.y += m.vy * dt;
+    const a = Math.max(0, 1 - m.age / m.life);
+    const tx = m.x - m.vx * 0.18, ty = m.y - m.vy * 0.18;
+    const g = ctx.createLinearGradient(m.x, m.y, tx, ty);
+    g.addColorStop(0, 'rgba(255,244,210,' + a + ')'); g.addColorStop(1, 'rgba(255,200,120,0)');
+    ctx.strokeStyle = g; ctx.lineWidth = 4; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(m.x, m.y); ctx.lineTo(tx, ty); ctx.stroke();
+    ctx.fillStyle = 'rgba(255,250,230,' + a + ')'; ctx.beginPath(); ctx.arc(m.x, m.y, 4, 0, Math.PI * 2); ctx.fill();
+    if (m.age > m.life || m.x > W + 200) meteors.splice(i, 1);
+  }
+
+  // 粒子
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i]; p.age += dt;
+    if (p.age >= p.life) { particles.splice(i, 1); continue; }
+    p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 30 * dt;
+    const a = 1 - p.age / p.life;
+    ctx.globalAlpha = a;
+    if (p.star) { ctx.fillStyle = p.c; drawStarShape(ctx, p.x, p.y, p.r * 2, p.age * 3); ctx.fill(); }
+    else {
+      ctx.fillStyle = p.c; ctx.shadowColor = p.c; ctx.shadowBlur = 8;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (0.6 + a * 0.6), 0, Math.PI * 2); ctx.fill();
+      ctx.shadowBlur = 0;
+    }
+  }
+  ctx.globalAlpha = 1;
+
+  // 游標
+  if (state.started) drawCursors(now);
+  requestAnimationFrame(frame);
+}
+
+function drawCursors(now){
+  for (const [id, p] of pointers) {
+    const col = COLORS[state.color].c;
+    if (p.src === 'hand') {
+      const active = state.mode === 'star' ? true : hand.drawing;
+      ctx.save();
+      ctx.strokeStyle = active ? col : 'rgba(255,255,255,.75)';
+      ctx.lineWidth = 3; ctx.shadowColor = col; ctx.shadowBlur = active ? 16 : 6;
+      ctx.beginPath(); ctx.arc(p.x, p.y, active ? 14 : 18, 0, Math.PI * 2); ctx.stroke();
+      if (!active && state.mode === 'free') { // 停筆：圈圈中有小橫線
+        ctx.beginPath(); ctx.moveTo(p.x - 8, p.y); ctx.lineTo(p.x + 8, p.y); ctx.stroke();
+      }
+      const pp = palmProgress(now);
+      if (pp > 0) {
+        ctx.strokeStyle = '#fff1c2'; ctx.lineWidth = 6;
+        ctx.beginPath(); ctx.arc(p.x, p.y, 28, -Math.PI / 2, -Math.PI / 2 + pp * Math.PI * 2); ctx.stroke();
+      }
+      ctx.restore();
+    } else if (state.mode === 'star') {
+      ctx.save(); ctx.strokeStyle = 'rgba(255,240,200,.8)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(p.x, p.y, 12, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+    }
+  }
+}
+
+function drawConstellation(now){
+  const sh = SHAPES[cst.idx];
+  const pts = cst.pts;
+  if (!pts.length) return;
+  const t = now / 1000;
+  ctx.save();
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  // 淡淡的提示線（還沒連的）
+  ctx.setLineDash([4, 10]);
+  ctx.strokeStyle = 'rgba(255,230,180,.22)'; ctx.lineWidth = 2;
+  ctx.beginPath();
+  pts.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y));
+  if (sh.close) ctx.closePath();
+  ctx.stroke();
+  ctx.setLineDash([]);
+  // 已連好的線
+  const linked = cst.done ? pts.length : cst.next; // 已點亮的星星數
+  if (linked >= 2 || (cst.done)) {
+    const glow = cst.done ? 0.75 + 0.25 * Math.sin(t * 4) : 1;
+    ctx.shadowColor = '#ffd36b'; ctx.shadowBlur = cst.done ? 26 : 14;
+    ctx.strokeStyle = 'rgba(255,214,120,' + glow + ')'; ctx.lineWidth = cst.done ? 5 : 4;
+    ctx.beginPath();
+    for (let i = 0; i < linked; i++) i ? ctx.lineTo(pts[i].x, pts[i].y) : ctx.moveTo(pts[i].x, pts[i].y);
+    if (cst.done && sh.close) ctx.closePath();
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+  }
+  if (cst.done && sh.close) { // 完成後淡淡填色
+    ctx.fillStyle = 'rgba(255,211,107,.10)';
+    ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.closePath(); ctx.fill();
+  }
+  // 星星點
+  const r = Math.max(9, Math.min(15, (cst.scale || 3) * 3.6));
+  pts.forEach((p, i) => {
+    const lit = i < linked;
+    const isNext = !cst.done && i === cst.next;
+    ctx.save();
+    if (isNext) {
+      const pulse = 1 + 0.18 * Math.sin(t * 5);
+      ctx.strokeStyle = 'rgba(255,236,180,.85)'; ctx.lineWidth = 3;
+      ctx.shadowColor = '#ffd36b'; ctx.shadowBlur = 20;
+      ctx.beginPath(); ctx.arc(p.x, p.y, hitRadius() * 0.62 * pulse, 0, Math.PI * 2); ctx.stroke();
+      ctx.shadowBlur = 0;
+    }
+    ctx.shadowColor = lit || isNext ? '#ffd36b' : '#9f93d6'; ctx.shadowBlur = lit ? 22 : 8;
+    ctx.fillStyle = lit ? '#ffe08a' : (isNext ? '#fff3cf' : 'rgba(210,205,240,.75)');
+    drawStarShape(ctx, p.x, p.y, (lit ? r * 1.35 : r) * (isNext ? 1.15 : 1), cst.done ? Math.sin(t * 2 + i) * 0.2 : 0);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    // 編號
+    ctx.fillStyle = lit ? '#5a3a12' : '#2a2150';
+    ctx.font = 'bold ' + Math.round(r * 0.95) + 'px system-ui, sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(String(i + 1), p.x, p.y + r * 0.08);
+    ctx.restore();
+  });
+  ctx.restore();
+}
+
+/* ===================== 介面 ===================== */
+function buildUI(){
+  const colors = $('colors');
+  COLORS.forEach((c, i) => {
+    const b = document.createElement('button');
+    b.className = 'swatch' + (i === 0 ? ' on' : ''); b.style.setProperty('--c', c.c);
+    b.setAttribute('aria-label', c.name); b.dataset.i = i;
+    b.addEventListener('click', () => { state.color = i; [...colors.children].forEach(x => x.classList.toggle('on', x === b)); AudioFX.pop(); });
+    colors.appendChild(b);
+  });
+  $('brushes').querySelectorAll('[data-brush]').forEach(b => b.addEventListener('click', () => {
+    state.brush = b.dataset.brush;
+    $('brushes').querySelectorAll('[data-brush]').forEach(x => x.classList.toggle('on', x === b));
+    AudioFX.pop();
+  }));
+  const shapes = $('shapes');
+  SHAPES.forEach((s, i) => {
+    const b = document.createElement('button');
+    b.className = 'chip'; b.dataset.i = i; b.textContent = s.emoji + ' ' + s.name;
+    b.addEventListener('click', () => { loadShape(i); AudioFX.pop(); });
+    shapes.appendChild(b);
+  });
+}
+function updateShapeChips(){
+  [...$('shapes').children].forEach((b, i) => {
+    b.classList.toggle('on', i === cst.idx);
+    const s = SHAPES[i];
+    b.textContent = (cst.completed.includes(i) ? '✓' : s.emoji) + ' ' + s.name;
+  });
+}
+function setMode(m){
+  state.mode = m;
+  $('mFree').classList.toggle('on', m === 'free');
+  $('mStar').classList.toggle('on', m === 'star');
+  $('freePanel').hidden = m !== 'free';
+  $('starPanel').hidden = m !== 'star';
+  pointers.clear(); hand.drawing = false;
+  if (m === 'star') { loadShape(cst.idx); }
+  else { hideParty(); setHint('伸出一根手指，或用手指在畫面上畫星星 ✨'); }
+}
+function enterGame(){
+  state.started = true;
+  $('start').hidden = true;
+  $('hud').hidden = false;
+  setMode(state.mode);
+  updateStatus();
+  try { if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(() => {}); } catch (_) {}
+}
+
+$('btnCam').addEventListener('click', async () => {
+  AudioFX.unlock();
+  const ok = await startCamera();
+  if (ok) enterGame();
+});
+$('btnTouch').addEventListener('click', () => {
+  AudioFX.unlock();
+  stopCamera(); state.input = 'touch';
+  enterGame();
+});
+$('mFree').addEventListener('click', () => { setMode('free'); AudioFX.pop(); });
+$('mStar').addEventListener('click', () => { setMode('star'); AudioFX.pop(); });
+$('btnClear').addEventListener('click', () => clearWithMeteors());
+$('btnAgain').addEventListener('click', () => { loadShape(cst.idx); AudioFX.pop(); });
+$('btnNext').addEventListener('click', () => { loadShape(cst.idx + 1); AudioFX.pop(); });
+$('btnMute').addEventListener('click', () => {
+  AudioFX.unlock();
+  AudioFX.setMuted(!state.muted);
+  $('btnMute').textContent = state.muted ? '🔕' : '🔔';
+  $('btnMute').setAttribute('aria-label', state.muted ? '開啟聲音' : '關閉聲音');
+});
+$('btnHome').addEventListener('click', () => {
+  state.started = false;
+  $('hud').hidden = true; $('start').hidden = false; hideParty();
+  pointers.clear();
+  $('startMsg').textContent = state.cameraOn ? '鏡頭還開著，按「開啟鏡頭玩」繼續用指尖玩' : '';
+});
+
+// 測試用（不影響遊戲）
+window.__starPainter = {
+  state, cst, pointers, hand,
+  get shape(){ return SHAPES[cst.idx]; },
+  shapes: SHAPES,
+  paintPixels(){ const d = paint.getContext('2d').getImageData(0, 0, paint.width, paint.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 10) n++; return n; },
+};
+
+resize();
+buildUI();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

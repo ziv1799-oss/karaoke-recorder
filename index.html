@@ -13,7 +13,7 @@
 <meta property="og:image" content="https://ziv1799-oss.github.io/karaoke-recorder/img/og-cover.png">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
-<!-- version: v9.5 (2701-v9.5) -->
+<!-- version: v9.6 (2701-v9.6) -->
 <style>
   :root { color-scheme: light; --ink: #2b2d42; --muted: #667085; --accent: #7c6cf0; }
   * { box-sizing: border-box; }
@@ -602,6 +602,20 @@
   #toast { position: fixed; left: 50%; top: calc(14px + env(safe-area-inset-top)); z-index: 60; transform: translate(-50%, -12px); opacity: 0; max-width: calc(100% - 32px); padding: 11px 16px; border-radius: 16px; background: linear-gradient(135deg, #ff8a5c, #e8506a); color: #fff; font-size: 16px; font-weight: 800; text-align: center; box-shadow: 0 8px 22px rgba(232,80,106,.35); transition: opacity .25s, transform .25s; pointer-events: none; }
   #toast.show { opacity: 1; transform: translate(-50%, 0); }
   #toast[hidden] { display: none; }
+
+  /* ===== v9.6：六個分頁（歌曲／錄音／段落／後製／匯出／設定） ===== */
+  #tabs { gap: 3px; padding: 4px 3px; }
+  #tabs button, #tabs button.gear { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 6px 0 5px; font-size: 13.5px; line-height: 1.15; white-space: nowrap; }
+  #tabs button .tIco { font-size: 17px; line-height: 1.1; }
+  #tabs button .tLab { letter-spacing: .5px; }
+  #tabs button.gear { background: transparent; color: #667085; }
+  #tabs button.gear.sel { background: #7c6cf0; color: #fff; }
+  #setSheet .card { margin: 8px 0; padding: 12px; }
+  #setSheet.tabpanel { display: none; position: static; inset: auto; z-index: auto; height: auto; background: none; }
+  #setSheet.tabpanel.active { display: block; }
+  .segRecNote { margin: 4px 4px 8px; }
+  body.is-rec .segRecNote, body.is-rec #goSeg { display: none; }
+  @media (max-width: 360px) { #tabs button, #tabs button.gear { font-size: 12.5px; } #tabs button .tIco { font-size: 16px; } }
 </style>
 </head>
 <body>
@@ -683,11 +697,12 @@
   </div>
 
   <div id="tabs" role="tablist" aria-label="主要分頁">
-    <button type="button" role="tab" data-tab="song" class="sel" aria-selected="true">🎵 歌曲</button>
-    <button type="button" role="tab" data-tab="rec" aria-selected="false">🎤 錄音</button>
-    <button type="button" role="tab" data-tab="post" id="tabBtnPost" aria-selected="false">🎚️ 後製</button>
-    <button type="button" role="tab" data-tab="tpl" aria-selected="false">🖼️ 模板</button>
-    <button type="button" id="gearBtn" class="gear" aria-label="設定" aria-haspopup="dialog">⚙️</button>
+    <button type="button" role="tab" data-tab="song" class="sel" aria-selected="true"><span class="tIco" aria-hidden="true">🎵</span><span class="tLab">歌曲</span></button>
+    <button type="button" role="tab" data-tab="rec" aria-selected="false"><span class="tIco" aria-hidden="true">🎤</span><span class="tLab">錄音</span></button>
+    <button type="button" role="tab" data-tab="seg" id="tabBtnSeg" aria-selected="false"><span class="tIco" aria-hidden="true">🎯</span><span class="tLab">段落</span></button>
+    <button type="button" role="tab" data-tab="post" id="tabBtnPost" aria-selected="false"><span class="tIco" aria-hidden="true">🎚️</span><span class="tLab">後製</span></button>
+    <button type="button" role="tab" data-tab="tpl" aria-selected="false"><span class="tIco" aria-hidden="true">🖼️</span><span class="tLab">匯出</span></button>
+    <button type="button" role="tab" data-tab="set" id="gearBtn" class="gear" aria-selected="false"><span class="tIco" aria-hidden="true">⚙️</span><span class="tLab">設定</span></button>
   </div>
 
   <div class="tabpanel active" data-tabpanel="song" role="tabpanel">
@@ -738,32 +753,11 @@
       <p class="hint">伴奏是音檔（沒有字幕）時，選了歌詞檔，上方畫面會在播放和錄音時即時顯示歌詞；想換成唱盤、風景等畫面，到「模板」分頁選。這裡和「模板」分頁用的是同一份歌詞。</p>
     </div>
 
-    <button type="button" class="nextStep" id="goRecAB">📜 點句跳唱、🔁 A-B 循環、🎯 只錄一段、✂️ 補錄，都在「🎤 錄音」分頁 →</button>
+    <button type="button" class="nextStep" id="goRecAB">📜 點句跳唱、🔁 A-B 循環、🎯 只錄一段、✂️ 補錄，都在「🎯 段落」分頁 →</button>
   </div>
 
   <div class="tabpanel" data-tabpanel="rec" role="tabpanel">
-    <div class="card" id="abCard">
-      <h2>🎯 點句跳唱・A-B 段落・補錄</h2>
-      <div class="abBar" id="abBar" role="slider" aria-label="歌曲進度（點一下跳轉）"><div class="abFill" id="abFill"></div><div class="abBand" id="abBand" hidden></div><div class="abHead" id="abHead"></div></div>
-      <div class="abTime"><span id="abNow">0:00 / 0:00</span><span id="abInfo" class="abInfo"></span></div>
-      <div class="abRow">
-        <button type="button" id="abSetA">設 A 點</button>
-        <button type="button" id="abSetB">設 B 點</button>
-        <button type="button" id="abLoop">🔁 循環</button>
-        <button type="button" id="abClear">清除</button>
-      </div>
-      <div class="abPickRow"><button type="button" id="abPick">👆 點兩句設區段</button><span class="hint" id="abPickHint" style="margin:0">點一句歌詞就從前 1.5 秒開始唱</span></div>
-      <div id="lyrList" class="lyrList" role="list"></div>
-      <p class="hint" id="lyrListEmpty">載入歌詞檔後，這裡會列出每一句：平常點一句就從那句前 1.5 秒開始唱；錄音中點一句，就從那句前 3 秒重錄。</p>
-      <p class="hint" id="lyrRecHint">🎤 錄音中唱錯了？直接點那一句歌詞，會倒回那句前 3 秒接著錄，之前錄好的都會留著。</p>
-      <div class="abRecBox">
-        <div class="abInfo" id="punchRange">還沒設定 A-B 區段</div>
-        <div class="abRecBtns"><button type="button" id="segRecBtn" class="nrBtn main">🎯 只錄這段（A→B）</button><button type="button" id="punchBtn" class="nrBtn">✂️ 補錄 A–B 段</button></div>
-        <div class="takeTools"><button type="button" id="punchPv" hidden>🎧 試聽接縫</button><button type="button" id="punchUndo" hidden>↩️ 復原補錄前</button></div>
-        <p class="hint">🎯 只錄這段：倒數 3 秒後從 A 點錄到 B 點自動停，存下來的版本、試聽、分數和 MP4 都只有這一段。<br>✂️ 補錄：要先完整錄過一次，只把 A–B 這段換掉，接縫會自動淡入淡出。</p>
-        <p class="muted" id="punchMsg" aria-live="polite"></p>
-      </div>
-    </div>
+    <button type="button" class="nextStep" id="goSeg">🎯 點句跳唱、🔁 A-B 循環、🎯 只錄這段、✂️ 補錄，都在「🎯 段落」分頁 →</button>
     <div class="card" id="vuCard">
       <h2>🎙️ 收音音量（開唱前先試兩句）</h2>
       <div class="vuRow"><button type="button" id="vuTest" class="nrBtn">🎙️ 試麥克風（不錄音）</button></div>
@@ -819,22 +813,6 @@
       <p class="muted" id="nrRecStat" aria-live="polite"></p>
       <button type="button" id="nrClear" class="nrBtn" hidden>清除環境音樣本</button>
     </div>
-    <div class="card" id="calCard">
-      <h2>⏱️ 錄音延遲校正（測一次就記住）</h2>
-      <p class="muted">外接麥克風或手機錄音常有幾十毫秒固定延遲。測一次後會自動記住，以後每次錄完都自動對齊伴奏！</p>
-      <div id="calBadge" class="calBadge">尚未校正（使用估計值）</div>
-      <button type="button" id="calAuto" class="nrBtn main">🔊 自動嗶聲校正（推薦，約 5 秒）</button>
-      <p class="hint">請把耳機貼近麥克風（或暫時開喇叭），按下後會發出 6 聲短嗶聲（間隔略有不同），這幾秒請保持安靜。</p>
-      <button type="button" id="calUse" class="nrBtn" hidden></button>
-      <p class="muted" id="calStat" aria-live="polite"></p>
-      <details class="sub" id="calManual">
-        <summary>👏 手動微調／歸零</summary>
-        <label class="row" for="calMs">補償延遲<b id="calMsV" class="val"></b></label>
-        <input id="calMs" type="range" min="0" max="400" step="1" value="0">
-        <p class="hint">測不到（環境太吵、耳機隔音太好）時，可以直接調整；聽起來歌聲比伴奏慢就往右加。</p>
-        <button type="button" id="calClear" class="nrBtn">清除已儲存校正</button>
-      </details>
-    </div>
     <div class="card">
       <h2>🎯 音準</h2>
       <label class="muted"><input type="checkbox" id="pshow" checked> 顯示音準動態（影片下方的 KTV 音準線；有導唱時會出現目標音條和分數）</label>
@@ -853,6 +831,32 @@
       <div id="gradeDemo" class="gdemo" aria-hidden="true"></div>
     </div>
 
+  </div>
+
+  <div class="tabpanel" data-tabpanel="seg" role="tabpanel">
+    <div class="card" id="abCard">
+      <h2>🎯 點句跳唱・A-B 段落・補錄</h2>
+      <div class="abBar" id="abBar" role="slider" aria-label="歌曲進度（點一下跳轉）"><div class="abFill" id="abFill"></div><div class="abBand" id="abBand" hidden></div><div class="abHead" id="abHead"></div></div>
+      <div class="abTime"><span id="abNow">0:00 / 0:00</span><span id="abInfo" class="abInfo"></span></div>
+      <div class="abRow">
+        <button type="button" id="abSetA">設 A 點</button>
+        <button type="button" id="abSetB">設 B 點</button>
+        <button type="button" id="abLoop">🔁 循環</button>
+        <button type="button" id="abClear">清除</button>
+      </div>
+      <div class="abPickRow"><button type="button" id="abPick">👆 點兩句設區段</button><span class="hint" id="abPickHint" style="margin:0">點一句歌詞就從前 1.5 秒開始唱</span></div>
+      <div id="lyrList" class="lyrList" role="list"></div>
+      <p class="hint" id="lyrListEmpty">載入歌詞檔後，這裡會列出每一句：平常點一句就從那句前 1.5 秒開始唱；錄音中點一句，就從那句前 3 秒重錄。</p>
+      <p class="hint" id="lyrRecHint">🎤 錄音中唱錯了？直接點那一句歌詞，會倒回那句前 3 秒接著錄，之前錄好的都會留著。</p>
+      <div class="abRecBox">
+        <div class="abInfo" id="punchRange">還沒設定 A-B 區段</div>
+        <div class="abRecBtns"><button type="button" id="segRecBtn" class="nrBtn main">🎯 只錄這段（A→B）</button><button type="button" id="punchBtn" class="nrBtn">✂️ 補錄 A–B 段</button></div>
+        <div class="takeTools"><button type="button" id="punchPv" hidden>🎧 試聽接縫</button><button type="button" id="punchUndo" hidden>↩️ 復原補錄前</button></div>
+        <p class="hint">🎯 只錄這段：倒數 3 秒後從 A 點錄到 B 點自動停，存下來的版本、試聽、分數和 MP4 都只有這一段。<br>✂️ 補錄：要先完整錄過一次，只把 A–B 這段換掉，接縫會自動淡入淡出。</p>
+        <p class="muted" id="punchMsg" aria-live="polite"></p>
+      </div>
+    </div>
+    <p class="hint segRecNote" id="segRecNote">🎤 錄音中想點某一句倒回重錄？歌詞清單錄音時會出現在「🎤 錄音」分頁，不用切換分頁。</p>
   </div>
 
   <div class="tabpanel" data-tabpanel="post" role="tabpanel">
@@ -959,7 +963,7 @@
         </div>
       </div>
     </details>
-    <button type="button" id="postToTpl" class="nextStep" hidden>調好音了？前往「模板」選畫面與下載 →</button>
+    <button type="button" id="postToTpl" class="nextStep" hidden>調好音了？前往「匯出」選畫面與下載 →</button>
     <details class="sec" id="secBest">
       <summary><span class="secT">🏆 我的最高紀錄</span></summary>
       <div class="secBody"><div id="bestList" class="muted">還沒有紀錄，載入導唱、錄一首歌就會出現分數。</div></div>
@@ -1025,21 +1029,23 @@
 
 
 
-  <footer class="card foot">
-    <p class="hi">💚 歡迎來到 OZ/P STUDIO，一起來練唱！</p>
-    <p>本工具免費開放使用、沒有廣告，也不蒐集姓名、電話等個人資料。錄音只存在你自己的手機裡，請安心使用。</p>
-    <p>🎵 伴奏請自行準備。</p>
-    <div id="countLine" class="count">🎤 已累計練唱 <b id="cnt">…</b> 次</div>
-    <div class="credit">Made with <span class="heart">♥</span> by <b>OZ/P</b></div>
-    <div class="loc">📍 Tainan, Taiwan</div>
-    <div class="ver" style="margin-top:6px;font-size:12px;opacity:.55;letter-spacing:.5px">版本 2701-v9.5</div>
-  </footer>
-  <div id="toast" role="status" aria-live="assertive" hidden></div>
-</main>
-
-<div id="setSheet" data-tabpanel="set" role="dialog" aria-modal="true" aria-label="設定" hidden>
-  <div class="shead"><b>⚙️ 設定</b><button id="setClose" type="button" aria-label="關閉設定">✕</button></div>
-  <div class="sbody">
+  <div class="tabpanel" id="setSheet" data-tabpanel="set" role="tabpanel">
+    <div class="card" id="calCard">
+      <h2>⏱️ 錄音延遲校正（測一次就記住）</h2>
+      <p class="muted">外接麥克風或手機錄音常有幾十毫秒固定延遲。測一次後會自動記住，以後每次錄完都自動對齊伴奏！</p>
+      <div id="calBadge" class="calBadge">尚未校正（使用估計值）</div>
+      <button type="button" id="calAuto" class="nrBtn main">🔊 自動嗶聲校正（推薦，約 5 秒）</button>
+      <p class="hint">請把耳機貼近麥克風（或暫時開喇叭），按下後會發出 6 聲短嗶聲（間隔略有不同），這幾秒請保持安靜。</p>
+      <button type="button" id="calUse" class="nrBtn" hidden></button>
+      <p class="muted" id="calStat" aria-live="polite"></p>
+      <details class="sub" id="calManual">
+        <summary>👏 手動微調／歸零</summary>
+        <label class="row" for="calMs">補償延遲<b id="calMsV" class="val"></b></label>
+        <input id="calMs" type="range" min="0" max="400" step="1" value="0">
+        <p class="hint">測不到（環境太吵、耳機隔音太好）時，可以直接調整；聽起來歌聲比伴奏慢就往右加。</p>
+        <button type="button" id="calClear" class="nrBtn">清除已儲存校正</button>
+      </details>
+    </div>
       <div id="slotCard" class="card">
     <h2>💾 我的設定</h2>
     <p class="muted">音量、回聲、監聽、升降調等設定會自動記住，下次打開直接沿用。也可以存成三組常用設定，一鍵套用（長按名稱或按 ✏️ 可以改名）。</p>
@@ -1065,8 +1071,21 @@
     </div>
 
     </div>
+  
   </div>
-</div>
+
+  <footer class="card foot">
+    <p class="hi">💚 歡迎來到 OZ/P STUDIO，一起來練唱！</p>
+    <p>本工具免費開放使用、沒有廣告，也不蒐集姓名、電話等個人資料。錄音只存在你自己的手機裡，請安心使用。</p>
+    <p>🎵 伴奏請自行準備。</p>
+    <div id="countLine" class="count">🎤 已累計練唱 <b id="cnt">…</b> 次</div>
+    <div class="credit">Made with <span class="heart">♥</span> by <b>OZ/P</b></div>
+    <div class="loc">📍 Tainan, Taiwan</div>
+    <div class="ver" style="margin-top:6px;font-size:12px;opacity:.55;letter-spacing:.5px">版本 2701-v9.6</div>
+  </footer>
+  <div id="toast" role="status" aria-live="assertive" hidden></div>
+</main>
+
 <div id="help" role="dialog" aria-modal="true" aria-label="使用說明" hidden>
   <div class="hhead"><b>使用說明</b><span id="helpNo">1 / 10</span><button id="helpClose" type="button" aria-label="關閉說明">✕</button></div>
   <div class="hview" id="helpView"><div class="htrack" id="helpTrack"></div></div>
@@ -3246,14 +3265,12 @@ slotsRender();
 
 /* ================= v6.6：分頁 ================= */
 var TAB_KEY = 'ozp-karaoke-tab-v1', curTab = 'song';
-var TAB_NAMES = ['song', 'rec', 'post', 'tpl', 'set'];
+var TAB_NAMES = ['song', 'rec', 'seg', 'post', 'tpl', 'set'];   // v9.6：六個分頁
 var TAB_ALIAS = { echo: 'post', mix: 'post', fx: 'post', pitch: 'rec' };            // 舊程式／舊測試用的名字
-var TAB_MIGRATE = { echo: 'post', mix: 'song', fx: 'post', pitch: 'rec', set: 'song' };   // 舊版記住的分頁 → 新分頁
+var TAB_MIGRATE = { echo: 'post', mix: 'song', fx: 'post', pitch: 'rec' };   // v9.6：設定成為正式分頁   // 舊版記住的分頁 → 新分頁
 function showTab(name, user) {
   const raw = name; name = TAB_ALIAS[name] || name;
-  if (name === 'set') { setOpen(); return; }
-  if (['song', 'rec', 'post', 'tpl'].indexOf(name) < 0) name = 'song';
-  setClose();
+  if (TAB_NAMES.indexOf(name) < 0) name = 'song';   // v9.6：設定是一般分頁
   curTab = name;
   document.querySelectorAll('[data-tabpanel]').forEach((p) => p.classList.toggle('active', p.dataset.tabpanel === name));
   document.querySelectorAll('#tabs [data-tab]').forEach((b) => { const s = b.dataset.tab === name; b.classList.toggle('sel', s); b.setAttribute('aria-selected', s ? 'true' : 'false'); });
@@ -3270,12 +3287,9 @@ new MutationObserver(() => {
   else if (curTab === 'post') showTab('rec');      // 開始錄音：回到錄音分頁
 }).observe($('mixCard'), { attributes: true, attributeFilter: ['hidden'] });
 (() => { const vis = !$('mixCard').hidden; $('dlCard').hidden = !vis; $('postToTpl').hidden = !vis; })();   // v8.2：一開始（還沒錄音）模板最下方顯示提示
-function setOpen() {
-  $('setSheet').hidden = false; $('gearBtn').classList.add('sel'); document.body.style.overflow = 'hidden'; slotsRender();
-}
-function setClose() { if ($('setSheet').hidden) return; $('setSheet').hidden = true; $('gearBtn').classList.remove('sel'); if ($('help').hidden) document.body.style.overflow = ''; }
-$('gearBtn').addEventListener('click', () => { if ($('setSheet').hidden) setOpen(); else setClose(); });
-$('setClose').addEventListener('click', setClose);
+function setOpen() { showTab('set', true); slotsRender(); }   // v9.6：設定改成分頁
+function setClose() {}
+$('gearBtn').addEventListener('click', () => showTab('set', true));
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('help').hidden) setClose(); });
 function secOpen(id) { const d = $(id); if (d && !d.open) d.open = true; }
 function bestRender() {
@@ -4102,7 +4116,7 @@ document.addEventListener('keydown', (e) => { if ($('help').hidden) return; if (
   let t = null; try { t = localStorage.getItem(TAB_KEY); } catch (e) {}
   const m = TAB_MIGRATE[t] || t;      // 舊版記住的分頁換成新分頁
   if (m && t !== m) { try { localStorage.setItem(TAB_KEY, m); } catch (e) {} }
-  showTab(['song', 'rec', 'post', 'tpl'].indexOf(m) >= 0 ? m : 'song');
+  showTab(TAB_NAMES.indexOf(m) >= 0 ? m : 'song');
   tplInit();
   let seen = null; try { seen = localStorage.getItem(HELP_KEY); } catch (e) {}
   if (!seen) { try { localStorage.setItem(HELP_CLOSED_KEY, 'pending'); } catch (e) {} helpBtnSync(); setTimeout(() => helpOpen(0), 600); }
@@ -4735,6 +4749,12 @@ $('postToTpl').addEventListener('click', () => { showTab('tpl', true); window.sc
 
 /* ================= v6.8：改版歷程（新版本只要在最前面加一筆） ================= */
 var CHANGELOG = [   // 新 → 舊；tag：新增 / 優化 / 修正 / 調整
+  { v: 'v9.6', date: '2027/01', head: '分頁重整：四個分頁＋設定齒輪，改成六個分頁', items: [
+    ['調整', '分頁從「歌曲」「錄音」「後製」「模板」＋⚙️ 改成六個：「🎵 歌曲」「🎤 錄音」「🎯 段落」「🎚️ 後製」「🖼️ 匯出」「⚙️ 設定」，每一頁只做一件事，手機上不用一直往下滑。'],
+    ['調整', '「🎯 段落」分頁：點句跳唱、A-B 循環、只錄這段（A→B）、補錄 A–B 段都在這裡。錄音中段落卡會暫時出現在「錄音」分頁最上面，點某一句倒回重錄不用切分頁。'],
+    ['調整', '「🖼️ 匯出」分頁：原本的「模板」分頁，畫面模板、比例、背景照片、標題和所有下載（MP4、WAV、人聲）都在這裡。'],
+    ['調整', '「⚙️ 設定」改成分頁：延遲校正、我的設定（三組常用設定）、使用說明、清除照片與模板、改版歷程。'],
+    ['調整', '功能都沒有減少，操作方式也和之前一樣，只是重新分類。'] ] },
   { v: 'v9.5', date: '2027/01', head: '音準區：小球跟著音樂彈跳，音準判斷更穩、音條更乾淨', items: [
     ['優化', '即時音準判斷更寬鬆、更平滑：呼吸聲、吸氣聲和底噪會被忽略；聲音要穩定一小段才開始顯示；短暫停頓會先保持上一個音再淡出；並加上平滑處理、排除突然的八度跳動。「嚴格」判定放寬到 ±70 音分，分數也用同樣標準。延遲校正不變。'],
     ['修正', '拿掉穿過小球的垂直直線。'],
@@ -5728,7 +5748,7 @@ takeAddFromCurrent = function () {
   return tk;
 };
 $('pick').addEventListener('change', () => { CW = null; });
-$('goRecAB').addEventListener('click', () => { showTab('rec', true); try { $('abCard').scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) {} });
+$('goRecAB').addEventListener('click', () => { showTab('seg', true); try { $('abCard').scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) {} });
 
 /* --- 預覽下方的影片式進度條（點一下或拖曳跳轉、播放／暫停） --- */
 var PB = { drag: false, frac: 0, id: null };
@@ -5791,6 +5811,20 @@ vid.addEventListener('click', () => { if (!recording && !punchOn) pbToggle(); })
 
 lyrListRender(); takesRender(); punchUi(); abUi(); pbUi();
 
-</script>
-</body>
+
+/* ================= v9.6：分頁重整 ================= */
+/* 段落卡平常在「段落」分頁；錄音中（含補錄）暫時移到「錄音」分頁最上面，點句倒回重錄不用切分頁 */
+(function () {
+  const card = $('abCard'), segPanel = document.querySelector('[data-tabpanel=seg]'), recPanel = document.querySelector('[data-tabpanel=rec]');
+  function abPlace() {
+    const on = document.body.classList.contains('is-rec');
+    if (on) { if (card.parentNode !== recPanel) recPanel.insertBefore(card, recPanel.firstChild); }
+    else if (card.parentNode !== segPanel) segPanel.insertBefore(card, segPanel.firstChild);
+    if (on && curTab === 'seg') showTab('rec');
+  }
+  new MutationObserver(abPlace).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  abPlace();
+  const g = $('goSeg'); if (g) g.addEventListener('click', () => { showTab('seg', true); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+})();
+</script></body>
 </html>

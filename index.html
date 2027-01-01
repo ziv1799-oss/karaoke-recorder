@@ -13,7 +13,7 @@
 <meta property="og:image" content="https://ziv1799-oss.github.io/karaoke-recorder/img/og-cover.png">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
-<!-- version: v9.3 (2612-v9.3) -->
+<!-- version: v9.4 (2701-v9.4) -->
 <style>
   :root { color-scheme: light; --ink: #2b2d42; --muted: #667085; --accent: #7c6cf0; }
   * { box-sizing: border-box; }
@@ -93,10 +93,10 @@
   #meterMsg { min-height: 1.3em; font-size: 13px; line-height: 1.3; margin-top: 2px; color: var(--muted); }
   /* 音準動態 */
   #pitchNote { margin: 4px 2px 0; font-size: 11.5px; line-height: 1.35; color: var(--muted); text-align: center; }
-  #pitchBox { background: #0b1024; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 14px rgba(20,25,60,.25); }
-  #pitchCv { display: block; width: 100%; height: 118px; }
-  .prow { display: flex; align-items: center; gap: 8px; padding: 4px 10px 6px; color: #c9d6ff; font-size: 13px; font-variant-numeric: tabular-nums; }
-  .prow #pHint { flex: 1; min-width: 0; color: #8fa3d6; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #pitchBox { background: #16102a; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 16px rgba(40,24,30,.28), inset 0 0 0 1.5px rgba(226,190,124,.62), inset 0 0 0 3px rgba(255,236,200,.06); }
+  #pitchCv { display: block; width: 100%; height: 124px; }
+  .prow { display: flex; align-items: center; gap: 8px; padding: 4px 10px 6px; color: #f1dfc0; font-size: 13px; font-variant-numeric: tabular-nums; }
+  .prow #pHint { flex: 1; min-width: 0; color: #c9b08c; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .prow #pScore { color: #ffd54a; font-weight: 700; }
   .prow #pTier { font-size: 15px; line-height: 1; }
   .prow button { margin: 0; padding: 5px 10px; font-size: 13px; background: #ef4d5a; color: #fff; border-radius: 9px; }
@@ -1032,7 +1032,7 @@
     <div id="countLine" class="count">🎤 已累計練唱 <b id="cnt">…</b> 次</div>
     <div class="credit">Made with <span class="heart">♥</span> by <b>OZ/P</b></div>
     <div class="loc">📍 Tainan, Taiwan</div>
-    <div class="ver" style="margin-top:6px;font-size:12px;opacity:.55;letter-spacing:.5px">版本 2612-v9.3</div>
+    <div class="ver" style="margin-top:6px;font-size:12px;opacity:.55;letter-spacing:.5px">版本 2701-v9.4</div>
   </footer>
   <div id="toast" role="status" aria-live="assertive" hidden></div>
 </main>
@@ -2806,7 +2806,7 @@ function pitchLoop() {
   P.raf = 0;
   if (recording) pitchLiveStep();
   if (!$('pitchBox').hidden) { pitchDraw(); pitchInfo(); }
-  if (recording || pv.playing || (!vid.paused && !vid.ended) || P.analysing) P.raf = requestAnimationFrame(pitchLoop);
+  if (recording || pv.playing || (!vid.paused && !vid.ended) || P.analysing || (P.visAnim && !$('pitchBox').hidden)) P.raf = requestAnimationFrame(pitchLoop);
 }
 function mmss(t) { t = Math.max(0, t || 0); const m = Math.floor(t / 60), s = Math.floor(t % 60); return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0'); }
 function pitchInfo() {
@@ -2820,20 +2820,37 @@ function pitchInfo() {
 }
 function pill(g, x0, x1, y, h) { const r = Math.min(h / 2, Math.max(0, (x1 - x0) / 2)); g.beginPath(); g.moveTo(x0 + r, y - h / 2); g.lineTo(x1 - r, y - h / 2); g.arc(x1 - r, y, r, -Math.PI / 2, Math.PI / 2); g.lineTo(x0 + r, y + h / 2); g.arc(x0 + r, y, r, Math.PI / 2, Math.PI * 1.5); g.closePath(); }
 const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+/* v9.4：音準區改成「發光球＋膠囊音條」的動態風格（只改畫面，音高、分數、資料都沿用原本的） */
+const PB_PAL = [   // 依音高輪流上色：粉紅、琥珀、金黃、薄荷、天藍、紫羅蘭、珊瑚…
+  ['#ffb3c4', '#f2607f', '#b8304f'], ['#ffd39a', '#f2a04a', '#b8681e'], ['#fff0a6', '#f2cc4e', '#b8901c'],
+  ['#b8f0d2', '#4fcf9a', '#238a62'], ['#b6e2ff', '#5aa8f0', '#2a68b8'], ['#dcc6ff', '#9a78ee', '#6244b8'],
+  ['#ffc2a8', '#f27a5e', '#b8442e'], ['#f6c8ff', '#d070e0', '#8c3a9c'], ['#d8f2a8', '#a6cf4e', '#6a8e1e'],
+  ['#a8f0ee', '#46c4c4', '#1e8286'], ['#ffe0b0', '#f6b860', '#c07c28'], ['#ffb8dc', '#ee6aae', '#b03678']
+];
+function pbPal(m) { return PB_PAL[((Math.round(m) % 12) + 12) % 12]; }
+function pbRgba(hex, a) { const n = parseInt(hex.slice(1), 16); return 'rgba(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')'; }
+const PB_STARS = (() => { const a = []; let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }; for (let i = 0; i < 34; i++) a.push([rnd(), rnd(), 0.4 + rnd() * 0.9, rnd() * 6.28]); return a; })();
 function pitchDraw() {
   const cv = $('pitchCv'); if ($('pitchBox').hidden) return;
   const dpr = Math.min(3, window.devicePixelRatio || 1), w = cv.clientWidth, h = cv.clientHeight;
   if (!w || !h) return;
   if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
   const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const bg = g.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, '#0b1024'); bg.addColorStop(1, '#141c3c');
+  const now = performance.now() / 1000;
+  const V = P.vis || (P.vis = { y: null, a: 0, hit: 0, last: now, trail: [], spark: [], px: null, py: null });
+  const dt = clamp(now - V.last, 0, 0.1); V.last = now;
+  // 夜空玻璃底：暖色調的深紫夜空＋細小星點
+  const bg = g.createLinearGradient(0, 0, w * 0.3, h); bg.addColorStop(0, '#1d1533'); bg.addColorStop(0.55, '#17112b'); bg.addColorStop(1, '#221530');
   g.fillStyle = bg; g.fillRect(0, 0, w, h);
+  const glowBg = g.createRadialGradient(w / 3, h * 0.5, 0, w / 3, h * 0.5, w * 0.55); glowBg.addColorStop(0, 'rgba(255,190,120,.07)'); glowBg.addColorStop(1, 'rgba(255,190,120,0)');
+  g.fillStyle = glowBg; g.fillRect(0, 0, w, h);
+  for (const s of PB_STARS) { const tw = 0.35 + 0.3 * Math.sin(now * 1.3 + s[3]); g.fillStyle = 'rgba(255,236,205,' + tw.toFixed(3) + ')'; g.beginPath(); g.arc(s[0] * w, s[1] * h, s[2], 0, Math.PI * 2); g.fill(); }
+
   const mode = pitchMode(), T = pitchTime(mode), tr = pitchTr(mode), hasT = !!(P.targets && P.targets.length);
-  // 使用者的線（錄音中：即時；試聽：錄音分析結果）
+  // 使用者的聲音（錄音中：即時；試聽：錄音分析結果）——和舊版相同的資料
   const user = [];
   if (mode === 'rec') { for (const p of P.hist) if (p.t >= T - 2.5 && p.t <= T) user.push({ t: p.t, m: p.d != null ? p.d : p.m, hit: p.hit }); }
   else if (mode === 'pv' && P.take) { for (let t = T - 2.4; t <= T; t += 0.02) user.push(pvDisp(t, tr)); }
-  // 音域：有導唱就配合整首歌；沒有就跟著使用者的聲音
   let lo, hi;
   if (hasT) { lo = P.lo + tr - 2; hi = P.hi + tr + 2; }
   else {
@@ -2843,70 +2860,144 @@ function pitchDraw() {
     lo = P.viewLo; hi = lo + 18;
   }
   if (hi - lo < 12) { const c = (hi + lo) / 2; lo = c - 6; hi = c + 6; }
-  const pad = 8, rowH = (h - 2 * pad) / (hi - lo), Y = (m) => h - pad - (m - lo) * rowH;
+  const pad = 10, rowH = (h - 2 * pad) / (hi - lo), Y = (m) => h - pad - (m - lo) * rowH;
   const PPS = w / 7, X0 = w / 3, X = (t) => X0 + (t - T) * PPS;
-  // 譜線
+  // 淡淡的音高橫線（不標音名）
+  const step = rowH >= 7 ? 1 : rowH >= 3.5 ? 2 : 3;
   g.lineWidth = 1;
-  for (let k = Math.ceil(lo); k <= hi; k++) {
-    if (hasT ? k % 3 !== 0 : k % 12 !== 0 && k % 12 !== 7) continue;
-    g.strokeStyle = !hasT && k % 12 === 0 ? 'rgba(140,180,255,.22)' : 'rgba(120,160,255,.10)';
-    g.beginPath(); g.moveTo(0, Math.round(Y(k)) + 0.5); g.lineTo(w, Math.round(Y(k)) + 0.5); g.stroke();
-    if (!hasT && k % 12 === 0) { g.fillStyle = 'rgba(170,200,255,.55)'; g.font = '10px system-ui, sans-serif'; g.fillText(NOTE_NAMES[((Math.round(k) % 12) + 12) % 12] + (Math.floor(Math.round(k) / 12) - 1), 4, Y(k) - 3); }
+  for (let k = Math.ceil(lo); k <= hi; k += step) {
+    g.strokeStyle = k % 12 === 0 ? 'rgba(255,226,180,.16)' : 'rgba(255,226,180,.075)';
+    g.beginPath(); g.moveTo(8, Math.round(Y(k)) + 0.5); g.lineTo(w - 8, Math.round(Y(k)) + 0.5); g.stroke();
   }
   const fold = (m, ref) => m + 12 * Math.round((ref - m) / 12);
-  const bh = Math.max(5, Math.min(12, rowH * 0.9));
-  // 目標音條
+  const bh = Math.max(9, Math.min(18, rowH * 1.15));
+
+  // 目標音條：光澤膠囊，依音高上色；相鄰的音用細線相連；經過播放線的音發亮；唱過的往左淡出並拖出柔光
   if (hasT) {
-    for (const s of P.targets) {
-      if (s.e < T - 2.6 || s.s > T + 4.8) continue;
-      const x0 = X(s.s), x1 = Math.max(X(s.e), x0 + bh), y = Y(s.m + tr);
-      pill(g, x0, x1, y, bh);
-      g.fillStyle = s.e < T ? 'rgba(255,255,255,.04)' : 'rgba(255,255,255,.08)'; g.fill();
-      g.lineWidth = 1.4; g.strokeStyle = s.e < T ? 'rgba(200,215,240,.35)' : 'rgba(235,242,255,.72)'; g.stroke();
+    const vis = P.targets.filter((s) => s.e >= T - 2.6 && s.s <= T + 4.8);
+    g.lineWidth = 1.2; g.lineCap = 'round';
+    for (let i = 0; i < vis.length - 1; i++) {
+      const a = vis[i], b = vis[i + 1]; if (b.s - a.e > 0.6) continue;
+      const xa = X(a.e), xb = X(b.s), ya = Y(a.m + tr), yb = Y(b.m + tr);
+      if (xb - xa > PPS * 0.6) continue;
+      const fade = Math.min(1, Math.max(0.12, 1 - (T - Math.max(a.e, b.s)) / 2.2));
+      const lg = g.createLinearGradient(0, ya, 0, yb === ya ? yb + 1 : yb); lg.addColorStop(0, pbRgba(pbPal(a.m)[0], 0.55 * fade)); lg.addColorStop(1, pbRgba(pbPal(b.m)[0], 0.55 * fade));
+      g.strokeStyle = lg; g.beginPath(); g.moveTo(xa - 1, ya); g.lineTo(Math.max(xb, xa) + 1, yb); g.stroke();
     }
-    // 唱準的部分亮起來（黃→粉紅）
     const hits = mode === 'pv' ? P.takeHits : P.hits.concat(P.pendingHits || []);
+    for (const s of vis) {
+      const x0 = X(s.s), x1 = Math.max(X(s.e), x0 + bh), y = Y(s.m + tr), pal = pbPal(s.m);
+      const cur = s.s <= T && T <= s.e, past = s.e < T;
+      let alpha = 1;
+      if (past) alpha = Math.max(0.1, 1 - (T - s.e) / 2.0 * 0.9);
+      else if (s.s > T) alpha = 0.95;
+      if (past) {   // 柔光拖尾
+        const sx = Math.max(x0 - 46, x0 - (T - s.e) * PPS * 0.6 - 10);
+        const sg = g.createLinearGradient(sx, 0, x0 + bh, 0); sg.addColorStop(0, pbRgba(pal[1], 0)); sg.addColorStop(1, pbRgba(pal[1], 0.38 * alpha));
+        g.fillStyle = sg; pill(g, sx, x0 + bh, y, bh * 0.55); g.fill();
+      }
+      g.save(); g.globalAlpha = alpha;
+      if (cur) { g.shadowColor = pbRgba(pal[0], 0.95); g.shadowBlur = 14 + 3 * Math.sin(now * 5); }
+      pill(g, x0, x1, y, bh);
+      const gr = g.createLinearGradient(0, y - bh / 2, 0, y + bh / 2);
+      gr.addColorStop(0, pal[0]); gr.addColorStop(0.42, pal[1]); gr.addColorStop(1, pal[2]);
+      g.fillStyle = gr; g.fill();
+      g.shadowBlur = 0;
+      g.lineWidth = 1; g.strokeStyle = cur ? 'rgba(255,250,235,.9)' : 'rgba(255,245,225,.38)'; g.stroke();
+      // 上緣高光（玻璃光澤）
+      if (x1 - x0 > bh * 1.2) { g.fillStyle = 'rgba(255,255,255,.42)'; pill(g, x0 + bh * 0.45, x1 - bh * 0.45, y - bh * 0.24, Math.max(1.5, bh * 0.2)); g.fill(); }
+      g.restore();
+    }
+    // 唱準的部分：膠囊上緣加一層暖金光，保留原本「唱準會亮起來」的回饋
     for (const s of hits) {
       if (s.e < T - 2.6 || s.s > T + 0.05) continue;
       const e = mode === 'pv' ? Math.min(s.e, T) : s.e; if (e <= s.s) continue;
       const x0 = X(s.s), x1 = Math.max(X(e), x0 + 2), y = Y(s.m);
-      const gr = g.createLinearGradient(x0, 0, x1, 0); gr.addColorStop(0, '#ffd54a'); gr.addColorStop(1, '#ff5fa2');
-      pill(g, x0 - 1, x1 + 1, y, bh + 6); g.fillStyle = 'rgba(255,120,170,.22)'; g.fill();
-      pill(g, x0, x1, y, bh); g.fillStyle = gr; g.fill();
+      g.save(); g.globalCompositeOperation = 'lighter';
+      pill(g, x0, x1, y, bh + 5); g.fillStyle = 'rgba(255,214,110,.20)'; g.fill();
+      g.restore();
     }
   }
-  // 播放線
-  g.fillStyle = 'rgba(0,229,255,.14)'; g.fillRect(X0 - 4, 0, 8, h);
-  g.fillStyle = 'rgba(0,229,255,.95)'; g.fillRect(X0 - 1, 0, 2, h);
-  // 使用者音高線（發光）
+  // 播放線（現在）
+  const pg = g.createLinearGradient(0, 0, 0, h); pg.addColorStop(0, 'rgba(255,232,190,0)'); pg.addColorStop(0.5, 'rgba(255,232,190,.55)'); pg.addColorStop(1, 'rgba(255,232,190,0)');
+  g.fillStyle = 'rgba(255,214,150,.07)'; g.fillRect(X0 - 5, 0, 10, h);
+  g.fillStyle = pg; g.fillRect(X0 - 0.75, 0, 1.5, h);
+
+  // 使用者音高：換算成畫面位置（八度摺疊規則和舊版相同）
+  let pts = [];
   if (user.length) {
-    let prev = null;   // 同一句裡跟著上一點摺疊八度，線才不會上下亂跳；新的一句才對齊目標音
-    const pts = user.map((p) => {
+    let prev = null;
+    pts = user.map((p) => {
       if (!p.m) return null;
       const tg = hasT ? targetAt(p.t, tr) : null; let m = p.m;
-      if (tg != null) m = fold(m, tg);                              // 有目標音：跟目標比（高低八度都算對）
-      else if (prev && p.t - prev.t < 0.12) m = fold(m, prev.m);    // 音和音之間：接著上一點
-      else if (m < lo || m > hi) m = fold(m, (lo + hi) / 2);       // 超出畫面才摺回來
+      if (tg != null) m = fold(m, tg);
+      else if (prev && p.t - prev.t < 0.12) m = fold(m, prev.m);
+      else if (m < lo || m > hi) m = fold(m, (lo + hi) / 2);
       prev = { t: p.t, m };
       return { x: X(p.t), y: clamp(Y(m), 3, h - 3), t: p.t, hit: !!p.hit };
     });
-    const stroke = (lw, col) => {
-      g.lineWidth = lw; g.strokeStyle = col; g.lineCap = 'round'; g.lineJoin = 'round'; g.beginPath(); let pen = false, pt = null;
-      for (const q of pts) { if (!q) { pen = false; pt = null; continue; } if (!pen || (pt && q.t - pt.t > 0.08)) { g.moveTo(q.x, q.y); pen = true; } else g.lineTo(q.x, q.y); pt = q; }
-      g.stroke();
-    };
-    stroke(7, 'rgba(0,229,255,.22)'); stroke(2.5, '#8af7ff');
-    for (const [lw, col] of [[11, 'rgba(255,90,160,.32)'], [3.5, '#ffd54a']]) {      // 唱準的段落：金色加粗
-      g.lineWidth = lw; g.strokeStyle = col; g.beginPath(); let pt = null;
-      for (const q of pts) { if (!q || !q.hit) { pt = null; continue; } if (!pt || q.t - pt.t > 0.08) g.moveTo(q.x, q.y); else g.lineTo(q.x, q.y); pt = q; }
-      g.stroke();
-    }
-    const lastQ = pts[pts.length - 1];
-    if (lastQ && T - lastQ.t < 0.12) {
-      const rg = g.createRadialGradient(X0, lastQ.y, 0, X0, lastQ.y, 11); rg.addColorStop(0, '#ffffff'); rg.addColorStop(0.35, '#7ff6ff'); rg.addColorStop(1, 'rgba(0,229,255,0)');
-      g.fillStyle = rg; g.beginPath(); g.arc(X0, lastQ.y, 11, 0, Math.PI * 2); g.fill();
+  }
+  const live = mode === 'rec' || mode === 'pv';
+  let lastQ = null; for (let i = pts.length - 1; i >= 0; i--) if (pts[i]) { lastQ = pts[i]; break; }
+  const voiced = !!(live && lastQ && T - lastQ.t < 0.14 && pts[pts.length - 1]);
+  // 光球的位置與透明度：有聲音就跟著音高，沒聲音就慢慢變暗、停在原處
+  const targetA = voiced ? 1 : (live ? 0.28 : 0.22);
+  V.a += (targetA - V.a) * (1 - Math.exp(-dt * (voiced ? 14 : 3)));
+  if (voiced) {
+    const ty = lastQ.y;
+    if (V.y == null || V.a < 0.35) V.y = ty; else V.y += (ty - V.y) * (1 - Math.exp(-dt * 22));
+    V.hit += ((lastQ.hit && hasT ? 1 : 0) - V.hit) * (1 - Math.exp(-dt * 10));
+    if (V.px == null || Math.hypot(X0 - V.px, V.y - V.py) > 0.6) { V.trail.push({ x: X0, y: V.y, a: now }); V.px = X0; V.py = V.y; }
+  } else V.hit += (0 - V.hit) * (1 - Math.exp(-dt * 6));
+  if (V.y == null) V.y = h / 2;
+  // 拖尾：過去的聲音留在左邊，越舊越淡（像動態模糊）
+  const trailPts = pts.filter((q) => q && T - q.t < 0.9);
+  if (live && trailPts.length > 1) {
+    g.lineCap = 'round'; g.lineJoin = 'round';
+    for (let i = 1; i < trailPts.length; i++) {
+      const a = trailPts[i - 1], b = trailPts[i]; if (b.t - a.t > 0.08) continue;
+      const age = T - b.t, f = Math.max(0, 1 - age / 0.9);
+      const col = b.hit && hasT ? '255,214,120' : '255,110,140';
+      g.strokeStyle = 'rgba(' + col + ',' + (0.30 * f * f * Math.max(V.a, 0.3)).toFixed(3) + ')'; g.lineWidth = 2 + 9 * f;
+      g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke();
+      g.strokeStyle = 'rgba(255,230,235,' + (0.45 * f * f * Math.max(V.a, 0.3)).toFixed(3) + ')'; g.lineWidth = 1 + 2.2 * f;
+      g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke();
     }
   }
+  const bx = X0, by = V.y, R = 9.5, A = V.a, hitK = hasT ? V.hit : 0;
+  g.save(); g.globalAlpha = clamp(A, 0, 1);
+  // 漣漪圈
+  if (voiced) {
+    for (let i = 0; i < 3; i++) {
+      const ph = (now * 0.85 + i / 3) % 1, rr = R + 3 + ph * 15;
+      g.strokeStyle = 'rgba(255,' + Math.round(150 + 70 * hitK) + ',' + Math.round(170 - 30 * hitK) + ',' + ((1 - ph) * 0.5).toFixed(3) + ')';
+      g.lineWidth = 1.4 * (1 - ph) + 0.4;
+      g.beginPath(); g.ellipse(bx, by, rr * 1.25, rr * 0.8, 0, 0, Math.PI * 2); g.stroke();
+    }
+  }
+  // 外光暈：唱準時更亮、帶金色
+  const haloR = R * (2.6 + 0.9 * hitK);
+  const hg = g.createRadialGradient(bx, by, R * 0.4, bx, by, haloR);
+  hg.addColorStop(0, hitK > 0.5 ? 'rgba(255,226,140,' + (0.55 + 0.2 * hitK).toFixed(2) + ')' : 'rgba(255,120,150,.55)');
+  hg.addColorStop(1, 'rgba(255,120,150,0)');
+  g.fillStyle = hg; g.beginPath(); g.arc(bx, by, haloR, 0, Math.PI * 2); g.fill();
+  // 光澤球
+  const bg2 = g.createRadialGradient(bx - R * 0.35, by - R * 0.4, R * 0.1, bx, by, R);
+  bg2.addColorStop(0, '#ffffff'); bg2.addColorStop(0.28, hitK > 0.5 ? '#ffe7a8' : '#ffc1cf'); bg2.addColorStop(0.7, hitK > 0.5 ? '#f5a85a' : '#f0507a'); bg2.addColorStop(1, hitK > 0.5 ? '#c8702a' : '#b8244c');
+  g.fillStyle = bg2; g.beginPath(); g.arc(bx, by, R, 0, Math.PI * 2); g.fill();
+  g.lineWidth = 1.2; g.strokeStyle = 'rgba(255,240,245,.75)'; g.stroke();
+  g.fillStyle = 'rgba(255,255,255,.85)'; g.beginPath(); g.ellipse(bx - R * 0.32, by - R * 0.42, R * 0.3, R * 0.18, -0.6, 0, Math.PI * 2); g.fill();
+  g.restore();
+  // 唱準的小星星：偶爾冒出、閃一下就消失
+  if (voiced && hitK > 0.6 && Math.random() < dt * 7) V.spark.push({ x: bx + (Math.random() - 0.5) * 34, y: by + (Math.random() - 0.5) * 30, a: now, s: 2 + Math.random() * 2.5 });
+  V.spark = V.spark.filter((k) => now - k.a < 0.7);
+  for (const k of V.spark) {
+    const f = 1 - (now - k.a) / 0.7, sz = k.s * (0.6 + 0.4 * f);
+    g.fillStyle = 'rgba(255,236,170,' + (f * 0.9).toFixed(3) + ')';
+    g.beginPath(); g.moveTo(k.x, k.y - sz * 1.8); g.quadraticCurveTo(k.x, k.y, k.x + sz * 1.8, k.y); g.quadraticCurveTo(k.x, k.y, k.x, k.y + sz * 1.8); g.quadraticCurveTo(k.x, k.y, k.x - sz * 1.8, k.y); g.quadraticCurveTo(k.x, k.y, k.x, k.y - sz * 1.8); g.fill();
+  }
+  // 動畫還沒停下來時繼續畫（光球淡出、漣漪、星點閃爍）
+  P.visAnim = live && (voiced || V.a > 0.24 || V.spark.length > 0);
 }
 $('pshow').addEventListener('change', () => { pitchUi(); pitchDraw(); });
 document.querySelectorAll('#judgeChips button').forEach((b) => b.addEventListener('click', () => { setJudge(b.dataset.j); saveSoon(); }));
@@ -3794,8 +3885,8 @@ var HELP_PAGES = [
   { img: 'help-2', title: '有線耳機與回聲監聽', lines: ['建議戴有線耳機；藍牙耳機延遲比較大。', '到「錄音」分頁，勾選「錄音時耳機聽回聲」。', '即時回聲在部分手機和耳機上會延遲；影響唱歌就先關掉，錄完到「後製」再加。', '覺得回聲來得太晚，把「回聲延遲微調」往左；太早就往右。', '想在耳機裡聽見自己的聲音，勾「🎧 同時聽見自己的原音（乾聲耳返）」；它只送到耳機、不會錄進檔案，有線耳機最即時。'] },
   { img: 'help-3', title: '音量條與爆音', lines: ['錄音時，影片下方會出現音量條。', '綠色正常、黃色快到上限、紅色就是爆音了。', '看到紅色，離麥克風遠一點或小聲一點。', '錄音一律關閉降噪和自動增益，保留乾淨原聲。'] },
   { img: 'help-4', title: '回聲風格與快慢', lines: ['風格在「錄音」分頁的下拉選單選：KTV、溫暖、錄音室、空靈…', '到「後製」→「🎤 回聲細調」，用「回聲量」「長度」「快慢」三條滑桿微調。', '數字越小回聲跟得越緊，越大越拉開。', '錄完在「後製」分頁邊聽邊調，成品一定會加上回聲。'] },
-  { img: 'help-5', title: '開始錄音與音準線', lines: ['按「● 開始錄音」，MV 會從頭播放，跟著唱就好。', '影片下方是 KTV 音準線：色條是導唱的音高，線是你的聲音。', '線對上色條就會得分，右上角即時顯示音準。', '音準線為系統自動分析，僅供練唱參考（原曲伴奏較強或現場版可能會有偏差），實際音準以原曲或個人詮釋為準，放鬆唱就好。', '錄音中可以按「⏸ 暫停」（例如間奏喝水），按「▶ 繼續」就接著錄，不用從頭。提早按「■ 停止」，成品也只到你停止的地方。'] },
-  { img: 'help-6', title: '音準判定與分數', lines: ['到「錄音」分頁的「🎯 音準」選判定方式（寬鬆／標準／嚴格），和分數顯示：等級 SSS+～A-（預設）或百分比。', '音準線會自動平滑；差不多唱準就會吸到色條上變成金色。每首歌都會記住最高分。', '破紀錄時會跳出「🔥 新紀錄！」。', '載入導唱才會有目標音條和分數。'] },
+  { img: 'help-5', title: '開始錄音與音準線', lines: ['按「● 開始錄音」，MV 會從頭播放，跟著唱就好。', '影片下方是 KTV 音準區：彩色膠囊是導唱的音高，發光的小球是你的聲音。', '小球對上膠囊就會得分，右上角即時顯示音準。', '音準線為系統自動分析，僅供練唱參考（原曲伴奏較強或現場版可能會有偏差），實際音準以原曲或個人詮釋為準，放鬆唱就好。', '錄音中可以按「⏸ 暫停」（例如間奏喝水），按「▶ 繼續」就接著錄，不用從頭。提早按「■ 停止」，成品也只到你停止的地方。'] },
+  { img: 'help-6', title: '音準判定與分數', lines: ['到「錄音」分頁的「🎯 音準」選判定方式（寬鬆／標準／嚴格），和分數顯示：等級 SSS+～A-（預設）或百分比。', '音準線會自動平滑；差不多唱準就會吸到膠囊上，小球變成金色。每首歌都會記住最高分。', '破紀錄時會跳出「🔥 新紀錄！」。', '載入導唱才會有目標音條和分數。'] },
   { img: 'help-7', title: '爆音修復與降噪', lines: ['錄完後在「後製」分頁，會顯示偵測到幾處爆音、在哪個時間。', '勾選「🩹 爆音修復」，試聽和下載都會套用。', '原始錄音不會被改動，隨時可以關掉。', '「後製」→「🎛️ 修音」修飾唇齒音、呼吸聲，選「自然」最保險。', '風扇、冷氣聲：先到「錄音」分頁錄 5 秒環境音，再開「去除背景噪音」。', '滑桿旁的 －／＋ 可以一格一格微調，按住會連續調。'] },
   { img: 'help-8', title: '畫面模板與照片', lines: ['到「模板」分頁，選唱盤、風景、簡約播放器或拍立得。', '按「上傳我的照片」，用自己的照片當唱片中央或背景；也可以選內建背景。', '歌詞檔在「歌曲」或這裡選都可以（共用同一份），畫面就會顯示歌詞。', '點畫面可以播放／暫停；下載影片時會套用這個畫面。'] },
   { img: 'help-9', title: '試聽、下載與儲存', lines: ['錄完會自動打開「後製」分頁，按 ▶ 試聽；人聲和伴奏會自動平衡，也可以自己調。', '滿意了就到「模板」分頁最下方，按「🎬 下載翻唱影片」，或下載 WAV 混音、只下載人聲。', '檔案會存在手機的「下載」資料夾。', '錄音只存在你的手機裡，不會上傳。'] },
@@ -4509,6 +4600,10 @@ $('postToTpl').addEventListener('click', () => { showTab('tpl', true); window.sc
 
 /* ================= v6.8：改版歷程（新版本只要在最前面加一筆） ================= */
 var CHANGELOG = [   // 新 → 舊；tag：新增 / 優化 / 修正 / 調整
+  { v: 'v9.4', date: '2027/01', head: '音準區換成發光小球和彩色膠囊的動態風格', items: [
+    ['調整', '影片下方的音準區改成夜空玻璃風格：暖紫色夜空底、細金邊，目標音變成依音高上色的光澤膠囊，相鄰的音用細線相連，經過播放線的音會發亮，唱過的會往左淡出並留下柔光。'],
+    ['調整', '你的聲音改成一顆發光的小球，停在播放線上、跟著音高上下移動，後面拖著柔和的光尾和漣漪；唱準時小球變成金色並冒出小星星，沒出聲時小球會慢慢變暗、停在原處。偏高或偏低只從小球的位置看出來。'],
+    ['調整', '拿掉音名標示，只留下淡淡的音高橫線。音高判斷、吸附、分數和等級都和以前一樣。'] ] },
   { v: 'v9.3', date: '2026/12', head: '設定段落和錄音在同一頁，唱錯點一下歌詞就重錄', items: [
     ['調整', '「點句跳唱・A-B 段落」和「補錄」合併成一張卡片，搬到「🎤 錄音」分頁：設 A／B 點、循環、只錄一段、補錄和錄音都在同一頁完成，不用切來切去。'],
     ['新增', '「🎯 只錄這段（A→B）」：倒數 3 秒後從 A 點開始錄、到 B 點自動停；存下來的版本、試聽、音準分數和下載的 MP4 都只有這一段，模板上的歌詞和進度條也只算這段。'],

@@ -7,20 +7,20 @@
 <meta name="description" content="你的伴奏・你的聲音・你的舞台｜免下載、免註冊、錄音不上傳，打開就能開唱。">
 <link rel="icon" type="image/png" sizes="192x192" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/favicon.png">
-<meta name="theme-color" content="#cfe7fb">
+<meta name="theme-color" content="#0d0e15">
 <meta property="og:title" content="OZ/P STUDIO｜隨身練唱錄音室">
 <meta property="og:description" content="你的伴奏・你的聲音・你的舞台｜免下載、免註冊、錄音不上傳，打開就能開唱。">
 <meta property="og:image" content="https://ziv1799-oss.github.io/karaoke-recorder/img/og-cover.png">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
-<!-- version: v9.6 (2701-v9.6) -->
+<!-- version: v9.7 (2701-v9.7) -->
 <style>
-  :root { color-scheme: light; --ink: #2b2d42; --muted: #667085; --accent: #7c6cf0; }
+  :root { color-scheme: dark; --ink: #f3f4f8; --muted: #9aa0b4; --accent: #ef4d5a; --surface: #161822; --surface2: #1f2232; --border: rgba(255,255,255,.09); }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
-  html { background: #eaf8f3; }
+  html { background: #0c0d13; }
   body { margin: 0; font-family: system-ui, -apple-system, "Noto Sans TC", sans-serif; color: var(--ink); min-height: 100vh;
-    background: linear-gradient(160deg, #cdf2e2 0%, #cfe7fb 50%, #e4d9fa 100%) fixed; }
+    background: radial-gradient(120% 80% at 50% 0%, #1a1828 0%, #0e0f16 55%, #0a0b10 100%) fixed; }
   main { position: relative; z-index: 1; max-width: 640px; margin: 0 auto; padding: 16px 14px 140px; }
   h1 { font-size: 22px; margin: 6px 2px 12px; letter-spacing: .5px; }
   /* v8.1：品牌標誌 */
@@ -616,6 +616,241 @@
   .segRecNote { margin: 4px 4px 8px; }
   body.is-rec .segRecNote, body.is-rec #goSeg { display: none; }
   @media (max-width: 360px) { #tabs button, #tabs button.gear { font-size: 12.5px; } #tabs button .tIco { font-size: 16px; } }
+
+  /* ===== v9.7：深色質感主題＋三步驟流程（選歌 → 錄音 → 後製／匯出） ===== */
+  .notes span { opacity: .06 !important; color: #ff8a9b; }
+  main { padding: 12px 14px 110px; }
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; padding-right: 0; }
+  .brand h1 { color: #fff; font-size: 18px; }
+  .brandSub { color: #9aa0b4; }
+  .beta { background: rgba(239,77,90,.18); color: #ff7a8a; border: 1px solid rgba(239,77,90,.35); }
+  .topActions { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+  .iconTopBtn { display: inline-flex; align-items: center; justify-content: center; gap: 4px; height: 36px; min-width: 36px; padding: 0 10px; margin: 0; border-radius: 999px;
+    background: #1b1d2b; color: #d8dce9; border: 1px solid rgba(255,255,255,.1); font-size: 14px; font-weight: 600; cursor: pointer; }
+  .iconTopBtn:active { background: #26293d; }
+  #helpBtn.helpbtn { position: static !important; top: auto !important; right: auto !important; padding: 0 10px; height: 36px; min-width: 36px; border-radius: 999px;
+    background: #1b1d2b; color: #d8dce9; border: 1px solid rgba(255,255,255,.1); box-shadow: none; font-size: 13.5px; }
+  #helpBtn .hbLong { display: none !important; }
+
+  /* 卡片與控制項深色化 */
+  .card, .takeWrap, details.sec { background: #161822 !important; color: #f3f4f8 !important; border: 1px solid rgba(255,255,255,.08) !important;
+    box-shadow: 0 6px 22px rgba(0,0,0,.35) !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  h2, .secT, .tkT, .histTitle, label.row { color: #f5f6fa !important; }
+  .muted, .hint, .foot p, .histStats, .histFoot, #pbCur, #pbDur, .abTime, .vuHead, .vuScale { color: #9aa0b4 !important; }
+  .sep { border-color: rgba(255,255,255,.08) !important; }
+  button, .file { background: #232638; color: #eef0f6; border: 1px solid rgba(255,255,255,.08); }
+  .file { background: #1e2131; box-shadow: inset 0 0 0 1px rgba(239,77,90,.35); color: #ffb3be; }
+  button.primary, button.nrBtn.main, .impBtn { background: linear-gradient(135deg, #f3536a, #e23b57) !important; color: #fff !important; border: 0 !important;
+    box-shadow: 0 6px 18px rgba(239,77,90,.34) !important; }
+  button.ok { background: #2c3149 !important; color: #fff !important; border: 1px solid rgba(255,255,255,.12) !important; }
+  button.small { background: #222536; color: #d5d9e8; }
+  button.step { background: #232638 !important; color: #ff8c9b !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.1) !important; }
+  button.step:active, button.step.held { background: #31354e !important; }
+  .fineRow button { background: #232638 !important; color: #ffb38a !important; box-shadow: inset 0 0 0 1px rgba(255,179,138,.28) !important; }
+  label.row b.val { background: rgba(239,77,90,.16) !important; color: #ff8a9b !important; }
+  input[type=range] { accent-color: #ef4d5a; }
+  input.txt, select, #dlName { background: #11131c !important; color: #f3f4f8 !important; border: 1px solid rgba(255,255,255,.14) !important; }
+  .chips button { background: #222536 !important; color: #cfd4e4 !important; border: 1px solid rgba(255,255,255,.08) !important; }
+  .chips button.sel { background: #ef4d5a !important; color: #fff !important; border-color: #ef4d5a !important; }
+  .fbtn { background: #1d2030 !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.09) !important; color: #f3f4f8 !important; }
+  .fbtn small { color: #9aa0b4 !important; }
+  .impBtn { border-radius: 16px; }
+  .impBtn small { color: rgba(255,255,255,.85) !important; }
+  .status { background: #1a1c29 !important; color: #d7dce9 !important; border: 1px solid rgba(255,255,255,.07); }
+  .calBadge { background: #222536 !important; color: #9aa0b4 !important; }
+  .calBadge.ok { background: rgba(34,197,94,.16) !important; color: #6ee7b7 !important; }
+  details.sub { background: #12141e !important; border: 1px solid rgba(255,255,255,.07); }
+  details.sub > summary { color: #ff98a7 !important; }
+  .warnNote { background: rgba(245,158,11,.12) !important; color: #fcd34d !important; border-color: rgba(245,158,11,.28) !important; }
+  .clip { background: rgba(239,77,90,.12) !important; border-color: rgba(239,77,90,.3) !important; color: #ffd0d7 !important; }
+  .nextStep { background: linear-gradient(135deg, #f3536a, #e23b57) !important; color: #fff !important; border: 0 !important; font-weight: 700; width: 100%; padding: 14px 16px; border-radius: 999px; box-shadow: 0 6px 18px rgba(239,77,90,.32); }
+  .tipsLink { background: #1c1f2e !important; color: #ffb3be !important; border: 1px solid rgba(255,255,255,.08) !important; }
+  a.dl { background: #222536 !important; color: #9ec5ff !important; border: 1px solid rgba(158,197,255,.22); }
+  .histHead { background: #1d2030 !important; color: #f3f4f8 !important; }
+  .histSum { background: rgba(239,77,90,.18) !important; color: #ff8a9b !important; }
+  .histList li { border-color: rgba(255,255,255,.08) !important; color: #cfd4e4 !important; }
+  .brow { border-color: rgba(255,255,255,.08) !important; color: #e2e6f0 !important; }
+  .takeBar button { background: #222536 !important; color: #e2e6f0 !important; border: 1px solid rgba(255,255,255,.08); }
+  .takeBar button.sel { background: #ef4d5a !important; color: #fff !important; border-color: #ef4d5a !important; }
+  .gtog { background: #232638 !important; color: #cfd4e4 !important; }
+  .gtog.on { background: #ef4d5a !important; color: #fff !important; }
+  .abBar { background: #222536 !important; }
+  .abFill { background: #ef4d5a !important; }
+  .abHead { background: #fff !important; border-color: #ef4d5a !important; }
+  .abRow button, .abPickRow button { background: #222536 !important; color: #e4e7f0 !important; }
+  .abRow button.on, .abPickRow button.on { background: #ef4d5a !important; color: #fff !important; }
+  #pbTrack::before { background: #2b2f44 !important; }
+  #pbFill { background: linear-gradient(90deg, #ff7c8d, #ef4d5a) !important; }
+  #pbPlay { background: #ef4d5a !important; box-shadow: 0 3px 10px rgba(239,77,90,.4) !important; }
+  #pbKnob { box-shadow: 0 1px 4px rgba(0,0,0,.5), inset 0 0 0 4px #ef4d5a !important; }
+
+  /* 舞台卡片深色質感 */
+  #stage { background: radial-gradient(120% 100% at 20% 0%, #261d34 0%, #151724 60%, #11131d 100%) !important; color: #f3f4f8 !important;
+    border: 1px solid rgba(255,255,255,.09) !important; box-shadow: 0 10px 28px rgba(0,0,0,.42) !important; }
+  .stName { color: #fff !important; }
+  .stSub, .stTag, .stFree, .stIndie { color: #b4b9ce !important; }
+  .stHr { background: rgba(255,255,255,.12) !important; }
+  #bubble { background: #23263a !important; color: #f5f6fa !important; border: 1px solid rgba(255,255,255,.12); box-shadow: 0 6px 18px rgba(0,0,0,.45) !important; }
+  #bubble::after { border-right-color: #23263a !important; }
+
+  /* 頁尾 */
+  .foot .hi { color: #fff !important; }
+  .foot .count { background: #222536 !important; color: #ff9aa8 !important; }
+  .foot .credit { color: #8c92a8 !important; }
+  .foot .credit .heart { color: #ef4d5a !important; }
+  .foot .credit b { color: #d5d9e8 !important; }
+  .foot .loc { color: #9aa0b4 !important; }
+  .foot .ver { color: #7a8096 !important; }
+
+  /* 三步驟分頁列 */
+  #tabs { display: grid !important; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 5px; margin: 10px 0 12px;
+    background: #141620 !important; border: 1px solid rgba(255,255,255,.08); border-radius: 16px; }
+  #tabs button { flex-direction: row !important; gap: 6px !important; padding: 10px 6px !important; border-radius: 12px !important;
+    background: transparent !important; color: #9aa0b4 !important; border: 0 !important; font-size: 14.5px !important; font-weight: 700; margin: 0 !important; }
+  #tabs button.sel { background: #ef4d5a !important; color: #fff !important; box-shadow: 0 4px 12px rgba(239,77,90,.35); }
+  #tabs button .tIco { font-size: 16px; }
+
+  /* 隱藏舊的佔位 recbar（仍保留 DOM 與按鈕供邏輯與測試呼叫） */
+  .recbar.legacyRecbar { padding: 8px 12px; margin: 6px 0 8px; }
+  .recbar.legacyRecbar .flex { display: none; }
+  .recbar.legacyRecbar #status { margin: 0; font-size: 13px; padding: 6px 10px; }
+  body.is-rec .recbar.legacyRecbar { display: none; }
+
+  /* 步驟二：錄音前選擇列（唱整首 / 唱這段）與大歌詞預覽 */
+  .modeSwitch { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 10px; }
+  .modeSwitch button { margin: 0; padding: 11px 10px; border-radius: 14px; font-size: 15px; font-weight: 700; background: #1d2030; color: #c9cee0; border: 1px solid rgba(255,255,255,.08); }
+  .modeSwitch button.sel { background: rgba(239,77,90,.18); color: #ff8a9b; border-color: #ef4d5a; }
+  .segBadgeBar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px; margin: 0 0 10px;
+    border-radius: 12px; background: rgba(239,77,90,.13); border: 1px solid rgba(239,77,90,.35); color: #ffd1d8; font-size: 13.5px; font-weight: 600; }
+  .segBadgeBar button { margin: 0; padding: 5px 10px; font-size: 12.5px; border-radius: 999px; background: rgba(255,255,255,.1); color: #fff; }
+  .recQuickBar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+  .recQuickBar button { margin: 0; padding: 8px 12px; font-size: 13.5px; border-radius: 999px; }
+  #recLyrStage { background: #12141e; border: 1px solid rgba(255,255,255,.08); border-radius: 18px; padding: 14px 10px; margin: 0 0 12px; min-height: 220px; }
+  .lyrList { max-height: 300px; background: transparent !important; border: 0 !important; padding: 4px 0 !important; }
+  .lyrList button { background: transparent !important; color: #9ea4ba !important; border: 0 !important; border-radius: 12px; padding: 10px 10px; font-size: 17px; text-align: center; justify-content: center; }
+  .lyrList button .lt { font-size: 11px; color: #676d84 !important; margin-right: 4px; }
+  .lyrList button .lx { text-align: center; }
+  .lyrList button.cur { background: rgba(239,77,90,.16) !important; color: #ff6b7d !important; font-size: 20px; font-weight: 800; }
+  .lyrList button.inAB { box-shadow: inset 3px 0 0 #ef4d5a !important; color: #f3f4f8 !important; }
+  #recMainCtaWrap { margin: 12px 0 14px; text-align: center; }
+  #recMainBtn { width: 100%; padding: 16px 20px; border-radius: 999px; font-size: 18px; font-weight: 800; letter-spacing: .5px;
+    background: linear-gradient(135deg, #f5576c, #e03752) !important; color: #fff !important; border: 0 !important; box-shadow: 0 8px 24px rgba(239,77,90,.42) !important; }
+  #recMainBtn:disabled { opacity: .4; }
+  #recAdvDetails { margin-top: 12px; }
+  #recAdvDetails > summary { padding: 12px 14px; font-weight: 700; color: #cfd4e4; cursor: pointer; }
+
+  /* 錄音中極簡全畫面（body.is-rec） */
+  body.is-rec .topbar, body.is-rec #tabs, body.is-rec .foot, body.is-rec #recPreControls, body.is-rec #recMainCtaWrap, body.is-rec #recAdvDetails, body.is-rec #pbar { display: none !important; }
+  body.is-rec main { padding: 6px 12px 116px !important; }
+  body.is-rec #stageWrap { position: sticky; top: 0; z-index: 12; margin: 0 -12px 8px; padding: 8px 12px 6px;
+    background: rgba(12,13,19,.96) !important; border-bottom: 1px solid rgba(255,255,255,.08); box-shadow: 0 8px 24px rgba(0,0,0,.55); }
+  body.is-rec #vid, body.is-rec #tplCv, body.is-rec #lyrCv, body.is-rec #stage { display: none !important; }
+  #recTopMeta { display: none; align-items: center; justify-content: space-between; gap: 8px; margin: 4px 2px 2px; font-size: 13px; color: #d5d9e8; }
+  body.is-rec #recTopMeta { display: flex; }
+  #recTimeBadge { display: inline-flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; font-weight: 700; color: #fff; }
+  #recTimeBadge .recDot { width: 8px; height: 8px; border-radius: 50%; background: #ef4d5a; box-shadow: 0 0 8px #ef4d5a; animation: pulseDot 1.1s infinite; }
+  @keyframes pulseDot { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
+  #recTopSkip { display: flex; gap: 5px; }
+  #recTopSkip button { margin: 0; padding: 4px 9px; font-size: 12px; border-radius: 999px; background: #222536; color: #d5d9e8; min-height: 28px; }
+  body.is-rec #vuLive { margin: 4px 2px 0; }
+  body.is-rec #vuLive .vuHead, body.is-rec #vuLive .vuScale { display: none; }
+  body.is-rec #vuLive .vuTrack { height: 7px; border-radius: 999px; }
+  body.is-rec #recLyrStage { background: transparent; border: 0; padding: 6px 2px; min-height: 52vh; }
+  body.is-rec .lyrList { max-height: 56vh; }
+  body.is-rec .lyrList button { font-size: 19px; padding: 12px 8px; }
+  body.is-rec .lyrList button.cur { font-size: 23px; color: #ff6b7d !important; background: rgba(239,77,90,.14) !important; }
+  body.is-rec #lyrRecHint { display: block; text-align: center; color: #ff98a7 !important; font-size: 12.5px; margin: 6px 0 0; }
+
+  /* 錄音中底部五顆圖示列 */
+  #recDock { display: none; position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+    background: rgba(16,18,27,.97); border-top: 1px solid rgba(255,255,255,.1);
+    padding: 10px 12px calc(12px + env(safe-area-inset-bottom));
+    grid-template-columns: repeat(5, 1fr); align-items: center; gap: 4px; max-width: 640px; margin: 0 auto; }
+  body.is-rec #recDock { display: grid; }
+  #recDock button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    background: transparent !important; border: 0 !important; color: #cfd4e4; margin: 0; padding: 6px 2px; font-size: 12px; font-weight: 600; }
+  #recDock button .dIco { font-size: 21px; line-height: 1.1; }
+  #recDock button.on { color: #ff7a8a; }
+  #recDock #dockPause { width: 58px; height: 58px; border-radius: 50%; margin: 0 auto; background: #2c3046 !important; color: #fff !important;
+    border: 2px solid rgba(255,255,255,.16) !important; font-size: 22px; }
+  #recDock #dockDone { color: #6ee7b7; }
+  #recDock #dockDone .dIco { color: #6ee7b7; }
+
+  /* 步驟三：後製（編輯 / 模板） */
+  #postSubTabs { display: grid; grid-template-columns: 1fr 1fr; gap: 0; margin: 10px 0 12px; border-bottom: 1px solid rgba(255,255,255,.1); }
+  #postSubTabs button { background: transparent !important; border: 0 !important; border-radius: 0 !important; color: #8c92a8; font-size: 16px; font-weight: 700; padding: 10px 8px; margin: 0; position: relative; }
+  #postSubTabs button.sel { color: #fff; }
+  #postSubTabs button.sel::after { content: ""; position: absolute; left: 28%; right: 28%; bottom: 0; height: 3px; border-radius: 999px; background: #ef4d5a; }
+  #postToolRow { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin: 0 0 12px; }
+  #postToolRow button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 9px 2px; margin: 0;
+    border-radius: 14px; background: #1a1c29; color: #cfd4e4; border: 1px solid rgba(255,255,255,.07); font-size: 11px; font-weight: 600; white-space: nowrap; }
+  #postToolRow button .ptIco { font-size: 19px; line-height: 1.1; }
+  #postToolRow button.sel { background: rgba(239,77,90,.18); color: #ff8a9b; border-color: #ef4d5a; }
+  .toolDrawer { margin-bottom: 12px; }
+  .toolDrawer[hidden] { display: none !important; }
+  #postVolBox { padding: 12px 14px; margin: 0 0 12px; }
+  #postVolBox label.row { margin-top: 6px; font-size: 14px; }
+  #fxPresetTitle { font-size: 14px; font-weight: 700; color: #d8dce9; margin: 4px 2px 8px; }
+  #fxPresetGrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 0 0 14px; }
+  #fxPresetGrid button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 10px 4px; margin: 0;
+    border-radius: 14px; background: #1a1c29; color: #d8dce9; border: 1.5px solid rgba(255,255,255,.08); font-size: 12.5px; font-weight: 700; }
+  #fxPresetGrid button .fpBadge { width: 42px; height: 42px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+  #fxPresetGrid button.sel { border-color: #ef4d5a; background: rgba(239,77,90,.14); color: #fff; box-shadow: 0 0 0 1px rgba(239,77,90,.35); }
+  #postActionBar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 14px 0 8px; }
+  #postActionBar .pSideBtn { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 12px; margin: 0;
+    border-radius: 14px; background: #1b1e2c; color: #cfd4e4; font-size: 12px; font-weight: 600; min-width: 62px; }
+  #postActionBar #openExportBtn { flex: 1 1 auto; padding: 14px 16px; border-radius: 999px; font-size: 16px; font-weight: 800; margin: 0; }
+
+  /* 模板縮圖格（3 欄於 390px） */
+  #tplGrid { display: grid !important; grid-template-columns: repeat(3, 1fr) !important; gap: 8px !important; }
+  #tplGrid button { background: #1a1d2b !important; color: #e2e6f0 !important; border: 1.5px solid rgba(255,255,255,.08) !important; border-radius: 12px !important; padding: 5px !important; margin: 0 !important; }
+  #tplGrid button.sel { border-color: #ef4d5a !important; box-shadow: 0 0 0 2px rgba(239,77,90,.35) !important; background: rgba(239,77,90,.14) !important; }
+  #tplGrid button canvas { border-radius: 8px; width: 100%; height: auto; display: block; }
+  #tplGrid button span { display: block; margin-top: 4px; font-size: 12px; font-weight: 600; color: #d8dce9; text-align: center; }
+
+  /* 通用深色 Bottom Sheet Modal（唱片段 / 調音台 / 匯出 / 設定） */
+  .sheetBackdrop { position: fixed; inset: 0; z-index: 55; background: rgba(0,0,0,.72); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+    display: flex; align-items: flex-end; justify-content: center; }
+  .sheetBackdrop[hidden] { display: none !important; }
+  .sheetPanel { width: 100%; max-width: 520px; max-height: 88vh; overflow-y: auto; overscroll-behavior: contain;
+    background: #131520; color: #f3f4f8; border-top-left-radius: 22px; border-top-right-radius: 22px;
+    border-top: 1px solid rgba(255,255,255,.12); padding: 14px 16px calc(18px + env(safe-area-inset-bottom));
+    box-shadow: 0 -10px 36px rgba(0,0,0,.6); }
+  .sheetHead { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .sheetHead h3 { margin: 0; font-size: 17px; font-weight: 800; color: #fff; }
+  .sheetCloseBtn { width: 34px; height: 34px; padding: 0; margin: 0; border-radius: 50%; background: #232638; color: #d8dce9; font-size: 16px; }
+
+  /* 唱片段 Sheet 歌詞與標記線 */
+  #segLyrList { max-height: 52vh; overflow-y: auto; overscroll-behavior: contain; margin: 6px 0 12px; padding: 4px 0; }
+  .segLine { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; padding: 10px 8px; margin: 0;
+    background: transparent !important; border: 0 !important; color: #5f657c; font-size: 17px; font-weight: 600; text-align: center; cursor: pointer; }
+  .segLine.inRange { color: #f5f6fa; font-weight: 700; }
+  .segLine .st { font-size: 11px; color: #676d84; font-variant-numeric: tabular-nums; }
+  .segMarkerRow { display: flex; align-items: center; gap: 8px; margin: 2px 0; padding: 2px 0; user-select: none; touch-action: none; }
+  .segPill { flex: 0 0 auto; padding: 3px 11px; border-radius: 999px; font-size: 12px; font-weight: 800; color: #fff; cursor: ns-resize; }
+  .segPill.start { background: #ef4d5a; }
+  .segPill.end { background: #38bdf8; color: #0a1420; }
+  .segDash { flex: 1 1 auto; border-top: 1.5px dashed #ef4d5a; opacity: .8; }
+  .segDash.end { border-top-color: #38bdf8; }
+  .segDot { width: 9px; height: 9px; border-radius: 50%; background: #ef4d5a; flex: 0 0 auto; }
+  .segDot.end { background: #38bdf8; }
+  .segMoveBtns { display: flex; gap: 4px; flex: 0 0 auto; }
+  .segMoveBtns button { width: 28px; height: 26px; padding: 0; margin: 0; border-radius: 8px; font-size: 12px; background: #232638; color: #fff; }
+  .segFooterBtns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+  .segFooterBtns button { margin: 0; padding: 13px 12px; border-radius: 999px; font-size: 15.5px; font-weight: 800; }
+
+  /* 設定 Sheet 與 dlSheet / help 深色化 */
+  #setSheet { position: fixed !important; inset: 0 !important; z-index: 56 !important; background: rgba(0,0,0,.72) !important;
+    display: flex !important; align-items: flex-end; justify-content: center; height: auto !important; }
+  #setSheet[hidden] { display: none !important; }
+  #setSheet .setInner { width: 100%; max-width: 520px; max-height: 88vh; overflow-y: auto; background: #131520;
+    border-top-left-radius: 22px; border-top-right-radius: 22px; border-top: 1px solid rgba(255,255,255,.12);
+    padding: 14px 14px calc(20px + env(safe-area-inset-bottom)); }
+  #dlSheet .dlCard2 { background: #161822 !important; color: #f3f4f8 !important; border: 1px solid rgba(255,255,255,.12); }
+  #help { background: #10121b !important; color: #f3f4f8 !important; }
+  #help .hhead { background: #161822 !important; border-bottom: 1px solid rgba(255,255,255,.08); }
+  #help .hnav { background: #161822 !important; border-top: 1px solid rgba(255,255,255,.08); }
+
 </style>
 </head>
 <body>
@@ -631,8 +866,11 @@
         <div class="brandSub">隨身練唱錄音室</div>
       </div>
     </div>
+    <div class="topActions">
+      <button type="button" id="gearBtn" class="iconTopBtn" aria-label="設定">⚙️ 設定</button>
+      <button id="helpBtn" type="button" class="helpbtn" aria-label="使用說明"><span class="hbIco">❓</span><span class="hbShort">說明</span><span class="hbLong" hidden>第一次使用？<br>請看說明</span></button>
+    </div>
   </div>
-  <button id="helpBtn" type="button" class="helpbtn" aria-label="使用說明"><span class="hbIco">❓</span><span class="hbShort">說明</span><span class="hbLong" hidden>第一次使用？<br>請看說明</span></button>
 
   <div id="iabBanner" hidden role="alert">
     <span class="iabTxt">偵測到你正在使用 App 內建瀏覽器，錄音或下載可能會異常。建議點右上角選單改用 Chrome 或 Safari 開啟。</span>
@@ -661,6 +899,14 @@
     <span id="pbDur">0:00</span>
   </div>
   <div id="underVid">
+    <div id="recTopMeta">
+      <span id="recTimeBadge"><span class="recDot"></span><span id="recElapsed">00:00 / 00:00</span></span>
+      <span id="recTopSkip">
+        <button type="button" id="recSkip5Top">+5秒</button>
+        <button type="button" id="recSkipLyrTop" hidden>下一句</button>
+        <button type="button" id="recOutroTop">自動結尾</button>
+      </span>
+    </div>
     <div id="vuLive" hidden>
       <div class="vuHead"><span>🎙️ 收音音量</span><span id="vuDb"><span id="vuZone">—</span></span></div>
       <div class="vuTrack" role="meter" aria-label="即時收音音量"><div id="vuMask"></div><div id="vuPeak"></div></div>
@@ -679,7 +925,7 @@
   </div>
   </div>
 
-  <div class="card recbar">
+  <div class="card recbar legacyRecbar">
     <div class="flex">
       <button id="rec" class="primary" disabled>● 開始錄音</button>
       <button id="pauseBtn" type="button" hidden>⏸ 暫停</button>
@@ -696,13 +942,10 @@
     <div id="status" class="status muted">先選擇一支伴奏 MV。</div>
   </div>
 
-  <div id="tabs" role="tablist" aria-label="主要分頁">
-    <button type="button" role="tab" data-tab="song" class="sel" aria-selected="true"><span class="tIco" aria-hidden="true">🎵</span><span class="tLab">歌曲</span></button>
-    <button type="button" role="tab" data-tab="rec" aria-selected="false"><span class="tIco" aria-hidden="true">🎤</span><span class="tLab">錄音</span></button>
-    <button type="button" role="tab" data-tab="seg" id="tabBtnSeg" aria-selected="false"><span class="tIco" aria-hidden="true">🎯</span><span class="tLab">段落</span></button>
-    <button type="button" role="tab" data-tab="post" id="tabBtnPost" aria-selected="false"><span class="tIco" aria-hidden="true">🎚️</span><span class="tLab">後製</span></button>
-    <button type="button" role="tab" data-tab="tpl" aria-selected="false"><span class="tIco" aria-hidden="true">🖼️</span><span class="tLab">匯出</span></button>
-    <button type="button" role="tab" data-tab="set" id="gearBtn" class="gear" aria-selected="false"><span class="tIco" aria-hidden="true">⚙️</span><span class="tLab">設定</span></button>
+  <div id="tabs" role="tablist" aria-label="主要步驟">
+    <button type="button" role="tab" data-tab="song" class="sel" aria-selected="true"><span class="tIco" aria-hidden="true">🎵</span><span class="tLab">1. 選歌</span></button>
+    <button type="button" role="tab" data-tab="rec" aria-selected="false"><span class="tIco" aria-hidden="true">🎤</span><span class="tLab">2. 錄音</span></button>
+    <button type="button" role="tab" data-tab="post" id="tabBtnPost" aria-selected="false"><span class="tIco" aria-hidden="true">🎚️</span><span class="tLab">3. 後製</span></button>
   </div>
 
   <div class="tabpanel active" data-tabpanel="song" role="tabpanel">
@@ -753,11 +996,34 @@
       <p class="hint">伴奏是音檔（沒有字幕）時，選了歌詞檔，上方畫面會在播放和錄音時即時顯示歌詞；想換成唱盤、風景等畫面，到「模板」分頁選。這裡和「模板」分頁用的是同一份歌詞。</p>
     </div>
 
-    <button type="button" class="nextStep" id="goRecAB">📜 點句跳唱、🔁 A-B 循環、🎯 只錄一段、✂️ 補錄，都在「🎯 段落」分頁 →</button>
+    <button type="button" class="nextStep" id="goRecAB">🎤 選好歌了？前往「2. 錄音」開唱 →</button>
   </div>
 
   <div class="tabpanel" data-tabpanel="rec" role="tabpanel">
-    <button type="button" class="nextStep" id="goSeg">🎯 點句跳唱、🔁 A-B 循環、🎯 只錄這段、✂️ 補錄，都在「🎯 段落」分頁 →</button>
+    <div id="recPreControls">
+      <div class="modeSwitch" role="group" aria-label="錄音範圍">
+        <button type="button" id="pickWholeBtn" class="sel">🎵 唱整首</button>
+        <button type="button" id="pickSegBtn">✂️ 唱這段</button>
+      </div>
+      <div id="segModeBadge" class="segBadgeBar" hidden>
+        <span id="segModeTxt">🎯 已選片段</span>
+        <span><button type="button" id="segModeEdit">修改</button> <button type="button" id="segModeClear">改唱整首</button></span>
+      </div>
+      <div class="recQuickBar">
+        <button type="button" id="vuTestQuick">🎙️ 試麥克風</button>
+        <button type="button" id="preMixerBtn">🎛️ 調音台</button>
+      </div>
+    </div>
+    <div id="recLyrStage">
+      <div id="recLyrSlot"></div>
+    </div>
+    <div id="recMainCtaWrap">
+      <button type="button" id="recMainBtn" disabled>● 點擊開始錄製</button>
+    </div>
+    <details class="card" id="recAdvDetails">
+      <summary>⚙️ 進階錄音設定（麥克風測試・版本・環境音・音準判定）</summary>
+      <div style="margin-top:8px">
+    <button type="button" class="nextStep" id="goSeg" hidden>前往段落</button>
     <div class="card" id="vuCard">
       <h2>🎙️ 收音音量（開唱前先試兩句）</h2>
       <div class="vuRow"><button type="button" id="vuTest" class="nrBtn">🎙️ 試麥克風（不錄音）</button></div>
@@ -830,10 +1096,11 @@
       </div>
       <div id="gradeDemo" class="gdemo" aria-hidden="true"></div>
     </div>
-
+      </div>
+    </details>
   </div>
 
-  <div class="tabpanel" data-tabpanel="seg" role="tabpanel">
+  <div class="tabpanel" data-tabpanel="seg" role="tabpanel" hidden>
     <div class="card" id="abCard">
       <h2>🎯 點句跳唱・A-B 段落・補錄</h2>
       <div class="abBar" id="abBar" role="slider" aria-label="歌曲進度（點一下跳轉）"><div class="abFill" id="abFill"></div><div class="abBand" id="abBand" hidden></div><div class="abHead" id="abHead"></div></div>
@@ -860,9 +1127,15 @@
   </div>
 
   <div class="tabpanel" data-tabpanel="post" role="tabpanel">
-    <div id="postEmpty" class="card">
-      <p class="muted">🎚️ 錄完一首歌，這裡會自動打開：試聽、調音量、修音、加回聲，再下載。<br>修音和回聲現在就能先設定好，會自動記住。</p>
+    <div id="postEmpty" class="card" style="text-align:center">
+      <p class="muted">🎚️ 錄完一首歌按「完成」，就會直接進到這裡調音、選模板並匯出。</p>
+      <button type="button" id="postGoRecBtn" class="primary" style="border-radius:999px;margin-top:6px">🎤 前往錄音</button>
     </div>
+    <div id="postSubTabs" role="tablist" aria-label="後製分頁">
+      <button type="button" role="tab" data-ptab="edit" class="sel" aria-selected="true">編輯</button>
+      <button type="button" role="tab" data-ptab="tpl" aria-selected="false">模板</button>
+    </div>
+    <div id="postEditPane">
     <div id="mixCard" hidden>
       <div class="takeWrap" id="takeWrapPost" hidden><div class="tkT">🎞️ 錄音版本（點一下切換比較）</div><div class="takeBar" data-takebar></div></div>
       <details class="sec" id="secPlay" open>
@@ -904,6 +1177,47 @@
 
         </div>
       </details>
+    </div>
+    <div id="postToolRow" role="group" aria-label="後製工具">
+      <button type="button" data-tool="punch"><span class="ptIco">✂️</span><span>片段重錄</span></button>
+      <button type="button" data-tool="align"><span class="ptIco">⏱️</span><span>延遲調整</span></button>
+      <button type="button" data-tool="nr"><span class="ptIco">🔇</span><span>降噪</span></button>
+      <button type="button" data-tool="eq"><span class="ptIco">🎚️</span><span>均衡器</span></button>
+      <button type="button" data-tool="echo"><span class="ptIco">🎤</span><span>回聲</span></button>
+      <button type="button" data-tool="trim"><span class="ptIco">📐</span><span>裁剪片段</span></button>
+    </div>
+    <div id="toolDrawers">
+      <div id="drawerPunch" class="toolDrawer" hidden><div id="punchSlot"></div></div>
+      <div id="drawerAlign" class="toolDrawer" hidden><div id="alignSlot"></div></div>
+      <div id="drawerNr" class="toolDrawer" hidden></div>
+      <div id="drawerEq" class="toolDrawer" hidden></div>
+      <div id="drawerEcho" class="toolDrawer" hidden></div>
+      <div id="drawerTrim" class="toolDrawer card" hidden>
+        <h2 style="margin:0 0 8px">📐 裁剪片段（只匯出這一段）</h2>
+        <p class="hint" style="margin:0 0 8px">拖曳設定開始與結束位置，試聽與匯出都會只保留這一段。</p>
+        <label class="row" for="trimStart">開始時間<b id="trimStartV" class="val">0:00</b></label>
+        <input id="trimStart" type="range" min="0" max="100" step="0.5" value="0">
+        <label class="row" for="trimEnd">結束時間<b id="trimEndV" class="val">0:00</b></label>
+        <input id="trimEnd" type="range" min="0" max="100" step="0.5" value="100">
+        <div class="flex" style="margin-top:8px">
+          <button type="button" id="trimApplyBtn" class="primary">套用裁剪</button>
+          <button type="button" id="trimResetBtn">還原整首</button>
+        </div>
+        <div id="trimMsg" class="hint" style="margin-top:6px"></div>
+      </div>
+    </div>
+    <div class="card" id="fxPresetCard">
+      <div id="fxPresetTitle">✨ 音效風格</div>
+      <div id="fxPresetGrid" role="group" aria-label="音效預設">
+        <button type="button" data-fxp="orig"><span class="fpBadge" style="background:linear-gradient(135deg,#2b2f45,#1e2133)">🎙️</span><span>原聲</span></button>
+        <button type="button" data-fxp="studio"><span class="fpBadge" style="background:linear-gradient(135deg,#2b4c7e,#1b2e4d)">🎧</span><span>錄音棚</span></button>
+        <button type="button" data-fxp="ktv" class="sel"><span class="fpBadge" style="background:linear-gradient(135deg,#8a2c5a,#4a1936)">🎤</span><span>卡拉OK</span></button>
+        <button type="button" data-fxp="echo"><span class="fpBadge" style="background:linear-gradient(135deg,#4f3688,#291d4a)">🏛️</span><span>回聲</span></button>
+        <button type="button" data-fxp="warm"><span class="fpBadge" style="background:linear-gradient(135deg,#9a4e26,#4f2514)">🔥</span><span>溫暖</span></button>
+        <button type="button" data-fxp="bright"><span class="fpBadge" style="background:linear-gradient(135deg,#2e6f73,#17393d)">✨</span><span>明亮</span></button>
+        <button type="button" data-fxp="party"><span class="fpBadge" style="background:linear-gradient(135deg,#a33248,#4d1624)">🎉</span><span>派對</span></button>
+        <button type="button" data-fxp="airy"><span class="fpBadge" style="background:linear-gradient(135deg,#5a3d8c,#261b42)">🌌</span><span>空靈</span></button>
+      </div>
     </div>
     <details class="sec" id="fxCard">
       <summary><span class="secT">🎛️ 修音</span><span class="secTag" id="fxTag"></span><span id="fxBusy" class="secBusy"></span></summary>
@@ -963,14 +1277,21 @@
         </div>
       </div>
     </details>
-    <button type="button" id="postToTpl" class="nextStep" hidden>調好音了？前往「匯出」選畫面與下載 →</button>
+    <button type="button" id="postToTpl" class="nextStep" hidden>前往「模板」選畫面 →</button>
+    </div>
+    <div id="postTplPane" hidden></div>
+    <div id="postActionBar">
+      <button type="button" id="postRetakeBtn" class="pSideBtn"><span>🔄</span><span>重錄</span></button>
+      <button type="button" id="openExportBtn" class="primary">下一步・匯出作品 →</button>
+      <button type="button" id="postBestBtn" class="pSideBtn"><span>🏆</span><span>紀錄</span></button>
+    </div>
     <details class="sec" id="secBest">
       <summary><span class="secT">🏆 我的最高紀錄</span></summary>
       <div class="secBody"><div id="bestList" class="muted">還沒有紀錄，載入導唱、錄一首歌就會出現分數。</div></div>
     </details>
   </div>
 
-  <div class="tabpanel" data-tabpanel="tpl" role="tabpanel">
+  <div class="tabpanel" data-tabpanel="tpl" role="tabpanel" hidden>
     <div class="card" id="tplCard">
       <h2>🖼️ 畫面模板</h2>
       <p class="hint">選一個模板，影片區會即時換成這個畫面；下載翻唱影片時也會用它。「預設」就是原本的 MV。</p>
@@ -1029,7 +1350,9 @@
 
 
 
-  <div class="tabpanel" id="setSheet" data-tabpanel="set" role="tabpanel">
+  <div id="setSheet" role="dialog" aria-modal="true" aria-label="設定" hidden>
+    <div class="setInner">
+      <div class="sheetHead"><h3>⚙️ 設定</h3><button type="button" id="setCloseBtn" class="sheetCloseBtn" aria-label="關閉設定">✕</button></div>
     <div class="card" id="calCard">
       <h2>⏱️ 錄音延遲校正（測一次就記住）</h2>
       <p class="muted">外接麥克風或手機錄音常有幾十毫秒固定延遲。測一次後會自動記住，以後每次錄完都自動對齊伴奏！</p>
@@ -1071,7 +1394,7 @@
     </div>
 
     </div>
-  
+    </div>
   </div>
 
   <footer class="card foot">
@@ -1081,7 +1404,7 @@
     <div id="countLine" class="count">🎤 已累計練唱 <b id="cnt">…</b> 次</div>
     <div class="credit">Made with <span class="heart">♥</span> by <b>OZ/P</b></div>
     <div class="loc">📍 Tainan, Taiwan</div>
-    <div class="ver" style="margin-top:6px;font-size:12px;opacity:.55;letter-spacing:.5px">版本 2701-v9.6</div>
+    <div class="ver" style="margin-top:6px;font-size:12px;opacity:.55;letter-spacing:.5px">版本 2701-v9.7</div>
   </footer>
   <div id="toast" role="status" aria-live="assertive" hidden></div>
 </main>
@@ -1105,6 +1428,84 @@
     <div class="dlBtns"><button type="button" id="dlCancel">取消</button><button type="button" id="dlOk">確認下載</button></div>
   </div>
 </div>
+
+<div id="recDock" role="toolbar" aria-label="錄音控制列">
+  <button type="button" id="dockMon"><span class="dIco">🎧</span><span>耳返</span></button>
+  <button type="button" id="dockMixer"><span class="dIco">🎛️</span><span>調音台</span></button>
+  <button type="button" id="dockPause" aria-label="暫停錄音">⏸</button>
+  <button type="button" id="dockRetake"><span class="dIco">🔄</span><span>重錄</span></button>
+  <button type="button" id="dockDone"><span class="dIco">✔️</span><span>完成</span></button>
+</div>
+
+<div id="segSheet" class="sheetBackdrop" role="dialog" aria-modal="true" aria-label="唱片段" hidden>
+  <div class="sheetPanel">
+    <div class="sheetHead">
+      <h3>唱片段</h3>
+      <button type="button" id="segSheetClose" class="sheetCloseBtn" aria-label="關閉">✕</button>
+    </div>
+    <p class="hint" id="segSheetHint" style="margin:0 0 8px">拖曳或調整「開始」「結束」標記，或直接點歌詞選擇要唱的範圍。</p>
+    <div id="segLyrList" role="list"></div>
+    <div id="segFallbackTime" hidden>
+      <label class="row" for="segStartRange">開始時間<b id="segStartRangeV" class="val">0:00</b></label>
+      <input id="segStartRange" type="range" min="0" max="100" step="0.5" value="0">
+      <label class="row" for="segEndRange">結束時間<b id="segEndRangeV" class="val">0:00</b></label>
+      <input id="segEndRange" type="range" min="0" max="100" step="0.5" value="100">
+    </div>
+    <div class="segFooterBtns">
+      <button type="button" id="segConfirmBtn" class="primary">唱這段</button>
+      <button type="button" id="segWholeBtn">唱整首</button>
+    </div>
+  </div>
+</div>
+
+<div id="mixerSheet" class="sheetBackdrop" role="dialog" aria-modal="true" aria-label="調音台" hidden>
+  <div class="sheetPanel">
+    <div class="sheetHead">
+      <h3>🎛️ 調音台</h3>
+      <button type="button" id="mixerCloseBtn" class="sheetCloseBtn" aria-label="關閉">✕</button>
+    </div>
+    <div id="mixerKeyRow" class="key" style="margin:4px 0 10px">
+      <span>升降調</span>
+      <button type="button" id="mxKeyDown">－</button>
+      <span id="mxKeyV">原調</span>
+      <button type="button" id="mxKeyUp">＋</button>
+    </div>
+    <label class="row" for="mxAccVol">伴奏播放音量<b id="mxAccVolV" class="val">100%</b></label>
+    <input id="mxAccVol" type="range" min="0" max="100" value="100">
+    <div id="mxGuideWrap">
+      <label class="row" for="mxGuideVol">導唱音量<b id="mxGuideVolV" class="val">0%</b></label>
+      <input id="mxGuideVol" type="range" min="0" max="100" value="0">
+    </div>
+    <label class="row" for="mxEchoSel">🎤 回聲風格</label>
+    <select id="mxEchoSel">
+      <option value="off">關</option><option value="soft">🌿 輕柔</option><option value="ktv">🎤 KTV</option><option value="hall">🏛️ 大廳</option>
+      <option value="warm">🔥 溫暖</option><option value="studio">🎧 錄音室</option><option value="airy">✨ 空靈</option>
+    </select>
+    <div class="sep" style="margin:12px 0"></div>
+    <label class="muted" style="display:block;margin:6px 0"><input type="checkbox" id="mxEmonDry"> 🎧 乾聲耳返（聽見自己原音）</label>
+    <label class="muted" style="display:block;margin:6px 0"><input type="checkbox" id="mxEmon"> 🎤 回聲耳返（耳機聽回聲）</label>
+    <div id="mxDryVolWrap" hidden>
+      <label class="row" for="mxDryVol">原音耳返音量<b id="mxDryVolV" class="val">70%</b></label>
+      <input id="mxDryVol" type="range" min="0" max="150" value="70">
+    </div>
+    <div id="mxEchoVolWrap" hidden>
+      <label class="row" for="mxEchoVol">回聲監聽音量<b id="mxEchoVolV" class="val">80%</b></label>
+      <input id="mxEchoVol" type="range" min="0" max="100" value="80">
+    </div>
+    <button type="button" id="mixerDoneBtn" class="primary" style="width:100%;border-radius:999px;margin-top:12px">完成</button>
+  </div>
+</div>
+
+<div id="exportSheet" class="sheetBackdrop" role="dialog" aria-modal="true" aria-label="匯出作品" hidden>
+  <div class="sheetPanel">
+    <div class="sheetHead">
+      <h3>⬇️ 匯出作品</h3>
+      <button type="button" id="exportCloseBtn" class="sheetCloseBtn" aria-label="關閉">✕</button>
+    </div>
+    <div id="exportSlot"></div>
+  </div>
+</div>
+
 <script id="psSrc" type="text/plain">
 function __ps(chs, sr, semis, onProg) {
   var r = Math.pow(2, semis / 12);           // 時間拉長倍率 = 音高倍率
@@ -3265,31 +3666,38 @@ slotsRender();
 
 /* ================= v6.6：分頁 ================= */
 var TAB_KEY = 'ozp-karaoke-tab-v1', curTab = 'song';
-var TAB_NAMES = ['song', 'rec', 'seg', 'post', 'tpl', 'set'];   // v9.6：六個分頁
-var TAB_ALIAS = { echo: 'post', mix: 'post', fx: 'post', pitch: 'rec' };            // 舊程式／舊測試用的名字
-var TAB_MIGRATE = { echo: 'post', mix: 'song', fx: 'post', pitch: 'rec' };   // v9.6：設定成為正式分頁   // 舊版記住的分頁 → 新分頁
+var TAB_NAMES = ['song', 'rec', 'post'];   // v9.7：三步驟（選歌 / 錄音 / 後製）
+var TAB_ALIAS = { echo: 'post', mix: 'post', fx: 'post', pitch: 'rec', seg: 'rec', tpl: 'post' };
+var TAB_MIGRATE = { echo: 'post', mix: 'song', fx: 'post', pitch: 'rec', seg: 'rec', tpl: 'post', set: 'song' };
 function showTab(name, user) {
-  const raw = name; name = TAB_ALIAS[name] || name;
-  if (TAB_NAMES.indexOf(name) < 0) name = 'song';   // v9.6：設定是一般分頁
+  const raw = name;
+  if (raw === 'set') { setOpen(); return; }
+  name = TAB_ALIAS[name] || name;
+  if (TAB_NAMES.indexOf(name) < 0) name = 'song';
   curTab = name;
   document.querySelectorAll('[data-tabpanel]').forEach((p) => p.classList.toggle('active', p.dataset.tabpanel === name));
   document.querySelectorAll('#tabs [data-tab]').forEach((b) => { const s = b.dataset.tab === name; b.classList.toggle('sel', s); b.setAttribute('aria-selected', s ? 'true' : 'false'); });
-  if (raw === 'fx') secOpen('fxCard'); else if (raw === 'echo') secOpen('echoCard');
+  if (raw === 'tpl' && window.__setPostTab) window.__setPostTab('tpl');
+  else if ((raw === 'fx' || raw === 'echo') && window.__setPostTab) {
+    window.__setPostTab('edit');
+    if (window.__openPostTool) window.__openPostTool(raw === 'fx' ? 'eq' : 'echo');
+  }
   if (user) { try { localStorage.setItem(TAB_KEY, name); } catch (e) {} }
-  if (name === 'post') bestRender();
-  if (name === 'tpl') { tplThumbsDirty = true; tplThumbsRefresh(); }
+  if (name === 'post') { bestRender(); tplThumbsDirty = true; tplThumbsRefresh(); }
+  if (window.__v97SyncUi) window.__v97SyncUi();
 }
 document.querySelectorAll('#tabs [data-tab]').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab, true)));
 new MutationObserver(() => {
   const vis = !$('mixCard').hidden;
   $('dlCard').hidden = !vis; $('postToTpl').hidden = !vis; $('postEmpty').hidden = vis;
-  if (vis) showTab('post');
-  else if (curTab === 'post') showTab('rec');      // 開始錄音：回到錄音分頁
+  if (vis) { showTab('post'); if (window.__setPostTab) window.__setPostTab('edit'); }
+  else if (curTab === 'post') showTab('rec');
+  if (window.__v97SyncUi) window.__v97SyncUi();
 }).observe($('mixCard'), { attributes: true, attributeFilter: ['hidden'] });
-(() => { const vis = !$('mixCard').hidden; $('dlCard').hidden = !vis; $('postToTpl').hidden = !vis; })();   // v8.2：一開始（還沒錄音）模板最下方顯示提示
-function setOpen() { showTab('set', true); slotsRender(); }   // v9.6：設定改成分頁
-function setClose() {}
-$('gearBtn').addEventListener('click', () => showTab('set', true));
+(() => { const vis = !$('mixCard').hidden; $('dlCard').hidden = !vis; $('postToTpl').hidden = !vis; })();
+function setOpen() { $('setSheet').hidden = false; slotsRender(); }
+function setClose() { $('setSheet').hidden = true; }
+$('gearBtn').addEventListener('click', () => setOpen());
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('help').hidden) setClose(); });
 function secOpen(id) { const d = $(id); if (d && !d.open) d.open = true; }
 function bestRender() {
@@ -4749,6 +5157,12 @@ $('postToTpl').addEventListener('click', () => { showTab('tpl', true); window.sc
 
 /* ================= v6.8：改版歷程（新版本只要在最前面加一筆） ================= */
 var CHANGELOG = [   // 新 → 舊；tag：新增 / 優化 / 修正 / 調整
+  { v: 'v9.7', date: '2027/01', head: '深色質感主題＋三步驟錄音流程（選歌 → 錄音 → 後製／匯出）', items: [
+    ['調整', '全站換上深色護眼介面（近黑底色、暖灰文字、珊瑚粉紅重點色），久看歌詞不刺眼；匯出影片與模板的歌詞配色維持原樣。'],
+    ['調整', '六個分頁精簡成「1. 選歌」「2. 錄音」「3. 後製」三步驟，延遲校正、我的設定與改版歷程收進右上角 ⚙️ 設定。'],
+    ['新增', '錄音前可先選「唱整首」或「唱這段」：點「唱這段」會彈出「唱片段」歌詞清單，可拖曳或點選開始／結束標記，直接只錄那一段。'],
+    ['優化', '錄音中改成極簡大歌詞畫面：上方保留精簡的彈跳球音準條與經過時間，點任意一句歌詞一樣從前 3 秒重錄，底部五顆圖示（耳返、調音台、暫停、重錄、完成）單手就按得到。'],
+    ['優化', '按「完成」自動進後製頁：上方是預覽＋進度條，下方分「編輯」和「模板」兩頁。「編輯」提供橫排工具圖示（片段重錄、延遲調整、降噪、均衡器、回聲、裁剪片段）、人聲／音樂滑桿與 8 種一鍵音效預設，按「下一步・匯出作品」即可下載 MP4／WAV／人聲。'] ] },
   { v: 'v9.6', date: '2027/01', head: '分頁重整：四個分頁＋設定齒輪，改成六個分頁', items: [
     ['調整', '分頁從「歌曲」「錄音」「後製」「模板」＋⚙️ 改成六個：「🎵 歌曲」「🎤 錄音」「🎯 段落」「🎚️ 後製」「🖼️ 匯出」「⚙️ 設定」，每一頁只做一件事，手機上不用一直往下滑。'],
     ['調整', '「🎯 段落」分頁：點句跳唱、A-B 循環、只錄這段（A→B）、補錄 A–B 段都在這裡。錄音中段落卡會暫時出現在「錄音」分頁最上面，點某一句倒回重錄不用切分頁。'],
@@ -5812,19 +6226,309 @@ vid.addEventListener('click', () => { if (!recording && !punchOn) pbToggle(); })
 lyrListRender(); takesRender(); punchUi(); abUi(); pbUi();
 
 
-/* ================= v9.6：分頁重整 ================= */
-/* 段落卡平常在「段落」分頁；錄音中（含補錄）暫時移到「錄音」分頁最上面，點句倒回重錄不用切分頁 */
+/* ================= v9.7：深色主題＋三步驟錄音流程控制器 ================= */
 (function () {
-  const card = $('abCard'), segPanel = document.querySelector('[data-tabpanel=seg]'), recPanel = document.querySelector('[data-tabpanel=rec]');
-  function abPlace() {
-    const on = document.body.classList.contains('is-rec');
-    if (on) { if (card.parentNode !== recPanel) recPanel.insertBefore(card, recPanel.firstChild); }
-    else if (card.parentNode !== segPanel) segPanel.insertBefore(card, segPanel.firstChild);
-    if (on && curTab === 'seg') showTab('rec');
+  /* 1. 重新安置既有控制區塊到新架構（不改動任何既有 ID 與事件） */
+  $('recLyrSlot').append($('lyrList'), $('lyrListEmpty'), $('lyrRecHint'));
+  $('punchSlot').append($('abCard'));
+  $('alignSlot').append($('secAlign'));
+  $('drawerNr').append($('nrCard'));
+  $('drawerEq').append($('fxCard'));
+  $('drawerEcho').append($('echoCard'));
+  $('postTplPane').append($('tplCard'));
+  $('exportSlot').append($('dlCard'));
+  ['nrCard', 'fxCard', 'echoCard', 'secAlign'].forEach((id) => { const d = $(id); if (d) d.open = true; });
+
+  /* 2. 設定 Sheet 關閉 */
+  $('setCloseBtn').addEventListener('click', setClose);
+  $('setSheet').addEventListener('click', (e) => { if (e.target === $('setSheet')) setClose(); });
+
+  /* 3. 選歌 → 錄音快捷按鈕 */
+  $('goRecAB').addEventListener('click', () => { showTab('rec', true); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  $('postGoRecBtn').addEventListener('click', () => { showTab('rec', true); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  $('vuTestQuick').addEventListener('click', () => $('vuTest').click());
+
+  /* 4. 錄音前選擇：唱整首 / 唱這段 + 唱片段 Sheet */
+  var segOnlyPick = false;
+  var segStartIdx = 0, segEndIdx = 0;
+  function segSyncBadge() {
+    const active = segOnlyPick && abValid();
+    $('pickWholeBtn').classList.toggle('sel', !active);
+    $('pickSegBtn').classList.toggle('sel', active);
+    $('segModeBadge').hidden = !active;
+    if (active) $('segModeTxt').textContent = '🎯 只錄這段：' + fmt(AB.a) + ' → ' + fmt(AB.b);
+    $('recMainBtn').disabled = $('rec').disabled;
+    $('recMainBtn').textContent = active ? '● 開始錄這段（' + fmt(AB.a) + '～' + fmt(AB.b) + '）' : '● 點擊開始錄製';
   }
-  new MutationObserver(abPlace).observe(document.body, { attributes: true, attributeFilter: ['class'] });
-  abPlace();
-  const g = $('goSeg'); if (g) g.addEventListener('click', () => { showTab('seg', true); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  window.__v97SyncUi = segSyncBadge;
+  new MutationObserver(segSyncBadge).observe($('rec'), { attributes: true, attributeFilter: ['disabled'] });
+
+  function segRenderSheet() {
+    const list = $('segLyrList'), fb = $('segFallbackTime');
+    list.replaceChildren();
+    const d = songLen() || 100;
+    if (LYR && LYR.length) {
+      fb.hidden = true; list.hidden = false;
+      if (abValid()) {
+        let si = 0, ei = LYR.length - 1;
+        for (let i = 0; i < LYR.length; i++) { if (LYR[i].s <= AB.a + 0.1) si = i; if (LYR[i].s < AB.b + 0.1) ei = i; }
+        segStartIdx = clamp(si, 0, LYR.length - 1);
+        segEndIdx = clamp(Math.max(ei, segStartIdx), 0, LYR.length - 1);
+      } else {
+        segStartIdx = Math.min(2, LYR.length - 1);
+        segEndIdx = Math.min(segStartIdx + 5, LYR.length - 1);
+      }
+      renderSegLines();
+    } else {
+      list.hidden = true; fb.hidden = false;
+      $('segStartRange').max = d; $('segEndRange').max = d;
+      const a = abValid() ? AB.a : 0, b = abValid() ? AB.b : Math.min(d, 30);
+      $('segStartRange').value = a; $('segEndRange').value = b;
+      $('segStartRangeV').textContent = fmt(a); $('segEndRangeV').textContent = fmt(b);
+    }
+  }
+  function makeMarkerRow(kind) {
+    const row = document.createElement('div'); row.className = 'segMarkerRow'; row.dataset.marker = kind;
+    const pill = document.createElement('span'); pill.className = 'segPill ' + kind; pill.textContent = kind === 'start' ? '開始' : '結束';
+    const dash = document.createElement('span'); dash.className = 'segDash ' + kind;
+    const mv = document.createElement('span'); mv.className = 'segMoveBtns';
+    const up = document.createElement('button'); up.type = 'button'; up.textContent = '▲'; up.setAttribute('aria-label', kind === 'start' ? '開始往上移一句' : '結束往上移一句');
+    const dn = document.createElement('button'); dn.type = 'button'; dn.textContent = '▼'; dn.setAttribute('aria-label', kind === 'start' ? '開始往下移一句' : '結束往下移一句');
+    up.addEventListener('click', (e) => { e.stopPropagation(); moveMarker(kind, -1); });
+    dn.addEventListener('click', (e) => { e.stopPropagation(); moveMarker(kind, 1); });
+    mv.append(up, dn);
+    const dot = document.createElement('span'); dot.className = 'segDot ' + kind;
+    row.append(pill, dash, mv, dot);
+    // Pointer drag support for the pill
+    let dragY = null;
+    pill.addEventListener('pointerdown', (e) => { dragY = e.clientY; try { pill.setPointerCapture(e.pointerId); } catch (err) {} });
+    pill.addEventListener('pointermove', (e) => {
+      if (dragY == null) return;
+      const dy = e.clientY - dragY;
+      if (Math.abs(dy) >= 28) { moveMarker(kind, dy > 0 ? 1 : -1); dragY = e.clientY; }
+    });
+    const endDrag = () => { dragY = null; };
+    pill.addEventListener('pointerup', endDrag); pill.addEventListener('pointercancel', endDrag);
+    return row;
+  }
+  function moveMarker(kind, delta) {
+    if (!LYR || !LYR.length) return;
+    if (kind === 'start') { segStartIdx = clamp(segStartIdx + delta, 0, LYR.length - 1); if (segEndIdx < segStartIdx) segEndIdx = segStartIdx; }
+    else { segEndIdx = clamp(segEndIdx + delta, 0, LYR.length - 1); if (segStartIdx > segEndIdx) segStartIdx = segEndIdx; }
+    renderSegLines();
+  }
+  var segTapMode = 'start';
+  function renderSegLines() {
+    const list = $('segLyrList'); list.replaceChildren();
+    if (!LYR) return;
+    LYR.forEach((L, i) => {
+      if (i === segStartIdx) list.appendChild(makeMarkerRow('start'));
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'segLine' + (i >= segStartIdx && i <= segEndIdx ? ' inRange' : '');
+      b.dataset.i = i;
+      const st = document.createElement('span'); st.className = 'st'; st.textContent = fmt(L.s);
+      const tx = document.createElement('span'); tx.textContent = L.text;
+      b.append(st, tx);
+      b.addEventListener('click', () => {
+        if (segTapMode === 'start') { segStartIdx = i; if (segEndIdx < i) segEndIdx = Math.min(LYR.length - 1, i + 3); segTapMode = 'end'; }
+        else { if (i < segStartIdx) { segEndIdx = segStartIdx; segStartIdx = i; } else segEndIdx = i; segTapMode = 'start'; }
+        renderSegLines();
+      });
+      list.appendChild(b);
+      if (i === segEndIdx) list.appendChild(makeMarkerRow('end'));
+    });
+  }
+  ['segStartRange', 'segEndRange'].forEach((id) => $(id).addEventListener('input', () => {
+    let a = +$('segStartRange').value, b = +$('segEndRange').value;
+    if (a > b) { if (id === 'segStartRange') b = a; else a = b; $('segStartRange').value = a; $('segEndRange').value = b; }
+    $('segStartRangeV').textContent = fmt(a); $('segEndRangeV').textContent = fmt(b);
+  }));
+  function openSegSheet() { segTapMode = 'start'; segRenderSheet(); $('segSheet').hidden = false; }
+  function closeSegSheet() { $('segSheet').hidden = true; }
+  $('pickSegBtn').addEventListener('click', openSegSheet);
+  $('segModeEdit').addEventListener('click', openSegSheet);
+  $('segSheetClose').addEventListener('click', closeSegSheet);
+  $('segSheet').addEventListener('click', (e) => { if (e.target === $('segSheet')) closeSegSheet(); });
+  $('pickWholeBtn').addEventListener('click', () => { segOnlyPick = false; segSyncBadge(); });
+  $('segModeClear').addEventListener('click', () => { segOnlyPick = false; segSyncBadge(); });
+  $('segWholeBtn').addEventListener('click', () => { segOnlyPick = false; AB.a = null; AB.b = null; abUi(); segSyncBadge(); closeSegSheet(); });
+  $('segConfirmBtn').addEventListener('click', () => {
+    const d = songLen() || 100;
+    if (LYR && LYR.length) {
+      const a = Math.max(0, LYR[segStartIdx].s - 0.5);
+      const b = segEndIdx + 1 < LYR.length ? LYR[segEndIdx + 1].s : d;
+      AB.a = a; AB.b = Math.max(a + 1, Math.min(d, b));
+    } else {
+      AB.a = +$('segStartRange').value; AB.b = Math.max(AB.a + 1, +$('segEndRange').value);
+    }
+    segOnlyPick = true; abUi(); segSyncBadge(); closeSegSheet();
+    toast('🎯 已選片段 ' + fmt(AB.a) + ' → ' + fmt(AB.b));
+  });
+
+  /* 5. 主錄製按鈕（依唱整首／唱這段啟動） */
+  $('recMainBtn').addEventListener('click', () => {
+    if (segOnlyPick && abValid()) $('segRecBtn').click();
+    else $('rec').click();
+  });
+
+  /* 6. 錄音中頂部時間與快捷鍵 + 底部五顆圖示列 */
+  $('recSkip5Top').addEventListener('click', () => $('skip5').click());
+  $('recSkipLyrTop').addEventListener('click', () => $('skipLyr').click());
+  $('recOutroTop').addEventListener('click', () => $('outroBtn').click());
+  setInterval(() => {
+    if (!document.body.classList.contains('is-rec')) return;
+    $('recElapsed').textContent = fmt(playPos()) + ' / ' + fmt(songLen());
+    $('recSkipLyrTop').hidden = $('skipLyr').hidden;
+    $('dockPause').textContent = recPaused ? '▶' : '⏸';
+    $('dockPause').setAttribute('aria-label', recPaused ? '繼續錄音' : '暫停錄音');
+    const monOn = ($('emonDry').checked || $('emon').checked) && !$('ec').checked;
+    $('dockMon').classList.toggle('on', monOn);
+  }, 250);
+
+  $('dockMon').addEventListener('click', () => {
+    if ($('ec').checked) { toast('已開啟喇叭回音消除，無法同時開耳返'); return; }
+    const on = !($('emonDry').checked || $('emon').checked);
+    $('emonDry').checked = on; $('emonDry').dispatchEvent(new Event('change'));
+    $('dockMon').classList.toggle('on', on);
+    toast(on ? '🎧 已開啟耳返' : '🎧 已關閉耳返');
+  });
+  $('dockPause').addEventListener('click', () => $('pauseBtn').click());
+  $('dockDone').addEventListener('click', () => $('stop').click());
+  $('dockRetake').addEventListener('click', () => {
+    if (!recording) return;
+    const target = (CW && CW.a != null) ? CW.a : 0;
+    if (LYR && LYR.length && typeof lyrTap === 'function') {
+      // 若在錄音中，從起點重錄：停止並重新開始同一模式
+      const wasSeg = !!(CW && CW.a != null);
+      $('stop').click();
+      setTimeout(() => {
+        showTab('rec');
+        if (wasSeg && abValid()) $('segRecBtn').click(); else $('rec').click();
+      }, 350);
+    } else {
+      $('stop').click();
+      setTimeout(() => { showTab('rec'); $('rec').click(); }, 350);
+    }
+  });
+
+  /* 7. 調音台 Sheet（錄音前／錄音中皆可開） */
+  function syncMixerSheet() {
+    $('mxKeyV').textContent = $('keyV').textContent;
+    $('mxAccVol').value = Math.round((vid.volume || 1) * 100); $('mxAccVolV').textContent = $('mxAccVol').value + '%';
+    const gVol = $('gvol') ? +$('gvol').value : 0;
+    $('mxGuideWrap').hidden = !$('gvol');
+    if ($('gvol')) { $('mxGuideVol').value = gVol; $('mxGuideVolV').textContent = gVol + '%'; }
+    $('mxEchoSel').value = $('echoStyle').value;
+    $('mxEmonDry').checked = $('emonDry').checked;
+    $('mxEmon').checked = $('emon').checked;
+    $('mxDryVolWrap').hidden = !$('emonDry').checked;
+    $('mxEchoVolWrap').hidden = !$('emon').checked;
+    $('mxDryVol').value = $('mdry').value; $('mxDryVolV').textContent = $('mdry').value + '%';
+    $('mxEchoVol').value = $('mvol').value; $('mxEchoVolV').textContent = $('mvol').value + '%';
+  }
+  function openMixer() { syncMixerSheet(); $('mixerSheet').hidden = false; }
+  function closeMixer() { $('mixerSheet').hidden = true; }
+  $('dockMixer').addEventListener('click', openMixer);
+  $('preMixerBtn').addEventListener('click', openMixer);
+  $('mixerCloseBtn').addEventListener('click', closeMixer);
+  $('mixerDoneBtn').addEventListener('click', closeMixer);
+  $('mixerSheet').addEventListener('click', (e) => { if (e.target === $('mixerSheet')) closeMixer(); });
+  $('mxKeyDown').addEventListener('click', () => { $('keyDown').click(); setTimeout(syncMixerSheet, 60); });
+  $('mxKeyUp').addEventListener('click', () => { $('keyUp').click(); setTimeout(syncMixerSheet, 60); });
+  $('mxAccVol').addEventListener('input', () => { vid.volume = +$('mxAccVol').value / 100; $('mxAccVolV').textContent = $('mxAccVol').value + '%'; });
+  $('mxGuideVol').addEventListener('input', () => { if ($('gvol')) { $('gvol').value = $('mxGuideVol').value; $('gvol').dispatchEvent(new Event('input')); $('mxGuideVolV').textContent = $('mxGuideVol').value + '%'; } });
+  $('mxEchoSel').addEventListener('change', () => { $('echoStyle').value = $('mxEchoSel').value; $('echoStyle').dispatchEvent(new Event('change')); });
+  $('mxEmonDry').addEventListener('change', () => { $('emonDry').checked = $('mxEmonDry').checked; $('emonDry').dispatchEvent(new Event('change')); syncMixerSheet(); });
+  $('mxEmon').addEventListener('change', () => { $('emon').checked = $('mxEmon').checked; $('emon').dispatchEvent(new Event('change')); syncMixerSheet(); });
+  $('mxDryVol').addEventListener('input', () => { $('mdry').value = $('mxDryVol').value; $('mdry').dispatchEvent(new Event('input')); $('mxDryVolV').textContent = $('mxDryVol').value + '%'; });
+  $('mxEchoVol').addEventListener('input', () => { $('mvol').value = $('mxEchoVol').value; $('mvol').dispatchEvent(new Event('input')); $('mxEchoVolV').textContent = $('mxEchoVol').value + '%'; });
+
+  /* 8. 後製：編輯 / 模板子分頁 + 橫排工具圖示 + 裁剪片段 + 音效預設格 + 匯出 Sheet */
+  function setPostTab(which) {
+    const isTpl = which === 'tpl';
+    document.querySelectorAll('#postSubTabs [data-ptab]').forEach((b) => {
+      const s = b.dataset.ptab === which; b.classList.toggle('sel', s); b.setAttribute('aria-selected', s ? 'true' : 'false');
+    });
+    $('postEditPane').hidden = isTpl;
+    $('postTplPane').hidden = !isTpl;
+    if (isTpl) { tplThumbsDirty = true; tplThumbsRefresh(); }
+  }
+  window.__setPostTab = setPostTab;
+  document.querySelectorAll('#postSubTabs [data-ptab]').forEach((b) => b.addEventListener('click', () => setPostTab(b.dataset.ptab)));
+  $('postToTpl').addEventListener('click', () => setPostTab('tpl'));
+
+  const TOOL_MAP = { punch: 'drawerPunch', align: 'drawerAlign', nr: 'drawerNr', eq: 'drawerEq', echo: 'drawerEcho', trim: 'drawerTrim' };
+  let activeTool = null;
+  function openPostTool(name) {
+    activeTool = (activeTool === name) ? null : name;
+    document.querySelectorAll('#postToolRow [data-tool]').forEach((b) => b.classList.toggle('sel', b.dataset.tool === activeTool));
+    Object.keys(TOOL_MAP).forEach((k) => { $(TOOL_MAP[k]).hidden = (k !== activeTool); });
+    if (activeTool === 'trim') syncTrimUi();
+  }
+  window.__openPostTool = openPostTool;
+  document.querySelectorAll('#postToolRow [data-tool]').forEach((b) => b.addEventListener('click', () => openPostTool(b.dataset.tool)));
+
+  /* 裁剪片段工具 */
+  function syncTrimUi() {
+    const d = (vocalBuffer ? vocalBuffer.duration : songLen()) || 60;
+    $('trimStart').max = d; $('trimEnd').max = d;
+    const a = CW ? CW.a : 0, b = CW ? CW.b : d;
+    $('trimStart').value = a; $('trimEnd').value = b;
+    $('trimStartV').textContent = fmt(a); $('trimEndV').textContent = fmt(b);
+  }
+  ['trimStart', 'trimEnd'].forEach((id) => $(id).addEventListener('input', () => {
+    let a = +$('trimStart').value, b = +$('trimEnd').value;
+    if (a > b) { if (id === 'trimStart') b = a; else a = b; $('trimStart').value = a; $('trimEnd').value = b; }
+    $('trimStartV').textContent = fmt(a); $('trimEndV').textContent = fmt(b);
+  }));
+  $('trimApplyBtn').addEventListener('click', () => {
+    const a = +$('trimStart').value, b = +$('trimEnd').value;
+    if (b - a < 1) { $('trimMsg').textContent = '裁剪範圍至少要 1 秒。'; return; }
+    AB.a = a; AB.b = b; CW = { a, b }; abUi();
+    $('trimMsg').textContent = '已設定裁剪範圍：' + fmt(a) + ' → ' + fmt(b);
+    toast('📐 已套用裁剪 ' + fmt(a) + '～' + fmt(b));
+  });
+  $('trimResetBtn').addEventListener('click', () => {
+    CW = null; syncTrimUi(); $('trimMsg').textContent = '已還原為整首。';
+  });
+
+  /* 8 種音效預設格 */
+  const FX_PRESETS_V97 = {
+    orig:   { pol: 'off',     echo: 'off' },
+    studio: { pol: 'studio',  echo: 'studio' },
+    ktv:    { pol: 'ktv',     echo: 'ktv' },
+    echo:   { pol: 'natural', echo: 'hall' },
+    warm:   { pol: 'natural', echo: 'warm',   wm: 55, bt: 15 },
+    bright: { pol: 'ktv',     echo: 'soft',   bt: 65, wm: 10 },
+    party:  { pol: 'ktv',     echo: 'hall',   eamt: 58 },
+    airy:   { pol: 'natural', echo: 'airy' },
+  };
+  document.querySelectorAll('#fxPresetGrid [data-fxp]').forEach((b) => b.addEventListener('click', () => {
+    const k = b.dataset.fxp, cfg = FX_PRESETS_V97[k]; if (!cfg) return;
+    document.querySelectorAll('#fxPresetGrid [data-fxp]').forEach((x) => x.classList.toggle('sel', x === b));
+    polSetPreset(cfg.pol, true);
+    if (cfg.wm != null) { $('fxon_wm').checked = true; $('fx_wm').value = cfg.wm; }
+    if (cfg.bt != null) { $('fxon_bt').checked = true; $('fx_bt').value = cfg.bt; }
+    polUi(); polishSoon();
+    echoSetPreset(cfg.echo);
+    if (cfg.eamt != null) { $('eamt').value = cfg.eamt; echoChanged(); }
+    toast('✨ 已套用「' + b.textContent.trim() + '」音效');
+  }));
+
+  /* 後製底部列：重錄 / 下一步匯出 / 紀錄 */
+  $('postRetakeBtn').addEventListener('click', () => { showTab('rec', true); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  $('postBestBtn').addEventListener('click', () => { const d = $('secBest'); d.open = !d.open; d.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); });
+  function openExport() { $('dlCard').hidden = false; $('exportSheet').hidden = false; }
+  function closeExport() { $('exportSheet').hidden = true; }
+  $('openExportBtn').addEventListener('click', openExport);
+  $('exportCloseBtn').addEventListener('click', closeExport);
+  $('exportSheet').addEventListener('click', (e) => { if (e.target === $('exportSheet')) closeExport(); });
+
+  /* 錄音狀態切換自動跳到錄音頁 */
+  new MutationObserver(() => {
+    if (document.body.classList.contains('is-rec') && curTab !== 'rec') showTab('rec');
+  }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+
+  segSyncBadge();
 })();
 </script></body>
 </html>

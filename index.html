@@ -13,7 +13,7 @@
 <meta property="og:image" content="https://ziv1799-oss.github.io/karaoke-recorder/img/og-cover.png">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
-<!-- version: v9.7 (2701-v9.7) -->
+<!-- version: v9.8 (2701-v9.8) -->
 <style>
   :root { color-scheme: dark; --ink: #f3f4f8; --muted: #9aa0b4; --accent: #ef4d5a; --surface: #161822; --surface2: #1f2232; --border: rgba(255,255,255,.09); }
   * { box-sizing: border-box; }
@@ -851,6 +851,14 @@
   #help .hhead { background: #161822 !important; border-bottom: 1px solid rgba(255,255,255,.08); }
   #help .hnav { background: #161822 !important; border-top: 1px solid rgba(255,255,255,.08); }
 
+
+  /* ===== v9.8：模板分類篩選列 ===== */
+  #tplCatChips { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 6px; margin: 4px 0 10px; padding-bottom: 2px; scrollbar-width: none; }
+  #tplCatChips::-webkit-scrollbar { display: none; }
+  #tplCatChips button { flex: 0 0 auto; margin: 0; padding: 6px 13px; border-radius: 999px; font-size: 13px; font-weight: 700;
+    background: #1e2131 !important; color: #b5bad0 !important; border: 1px solid rgba(255,255,255,.08) !important; }
+  #tplCatChips button.sel { background: #ef4d5a !important; color: #fff !important; border-color: #ef4d5a !important; }
+
 </style>
 </head>
 <body>
@@ -1295,6 +1303,14 @@
     <div class="card" id="tplCard">
       <h2>🖼️ 畫面模板</h2>
       <p class="hint">選一個模板，影片區會即時換成這個畫面；下載翻唱影片時也會用它。「預設」就是原本的 MV。</p>
+      <div id="tplCatChips" role="group" aria-label="模板分類">
+        <button type="button" data-cat="all" class="sel">全部</button>
+        <button type="button" data-cat="classic">經典</button>
+        <button type="button" data-cat="festive">節慶</button>
+        <button type="button" data-cat="retro">復古</button>
+        <button type="button" data-cat="nature">自然</button>
+        <button type="button" data-cat="neon">霓虹</button>
+      </div>
       <div class="tplgrid" id="tplGrid" role="group" aria-label="畫面模板"></div>
       <div class="muted" style="margin:10px 0 2px">畫面比例</div>
       <div class="chips j3" id="tplRatio" role="group" aria-label="畫面比例">
@@ -1404,7 +1420,7 @@
     <div id="countLine" class="count">🎤 已累計練唱 <b id="cnt">…</b> 次</div>
     <div class="credit">Made with <span class="heart">♥</span> by <b>OZ/P</b></div>
     <div class="loc">📍 Tainan, Taiwan</div>
-    <div class="ver" style="margin-top:6px;font-size:12px;opacity:.55;letter-spacing:.5px">版本 2701-v9.7</div>
+    <div class="ver" style="margin-top:6px;font-size:12px;opacity:.55;letter-spacing:.5px">版本 2701-v9.8</div>
   </footer>
   <div id="toast" role="status" aria-live="assertive" hidden></div>
 </main>
@@ -3809,7 +3825,25 @@ function builtinBg(id, W, H) {
 /* ================= v6.6：畫面模板 ================= */
 var TPL_KEY = 'ozp-karaoke-tpl-v1';
 var TPL = { id: 'default', ratio: '16:9', bg: 'sunset', title: '', sub: '', exp: true, photo: null, stamp: 0 };
-var TPL_LIST = [['default', '預設'], ['vinyl', '唱盤'], ['scenery', '風景'], ['player', '簡約播放器'], ['polaroid', '拍立得']];
+var TPL_LIST = [
+  ['default', '預設', 'classic'],
+  ['vinyl', '唱盤', 'classic'],
+  ['scenery', '風景', 'nature'],
+  ['player', '簡約播放器', 'classic'],
+  ['polaroid', '拍立得', 'classic'],
+  ['newyear', '跨年煙火', 'festive'],
+  ['spring', '春節燈籠', 'festive'],
+  ['xmas', '聖誕夜雪', 'festive'],
+  ['vcr', '復古 VCR', 'retro'],
+  ['sticky', '便利貼', 'retro'],
+  ['cassette', '卡帶回憶', 'retro'],
+  ['cyber', '賽博晶片', 'neon'],
+  ['neon', '霓虹流光', 'neon'],
+  ['ink', '高山流水', 'nature'],
+  ['beach', '夏日海岸', 'nature'],
+  ['starry', '星空月夜', 'nature'],
+  ['glass', '柔霧卡片', 'classic']
+];
 var BG_LIST = [['photo', '我的照片'], ['sunset', '夕陽'], ['stars', '星空'], ['aurora', '極光'], ['pastel', '粉彩']];
 var VINYL_W = 2 * Math.PI / 9;   // 約 9 秒轉一圈                         // 唱盤轉速（弧度／秒）
 var tplDirty = true, tplThumbsDirty = true, tplArmV = 0, LYR = null;
@@ -4118,7 +4152,309 @@ function tplDefaultThumb(g, W, H) {
   g.fillStyle = 'rgba(255,255,255,.9)'; g.beginPath(); const s = Math.min(W, H) * 0.14; g.moveTo(W / 2 - s * .7, H / 2 - s); g.lineTo(W / 2 + s * 1.1, H / 2); g.lineTo(W / 2 - s * .7, H / 2 + s); g.closePath(); g.fill();
   tplText(g, 'MV', W / 2, H * 0.78, Math.min(W, H) * 0.14, W * 0.8, 'rgba(255,255,255,.7)');
 }
-var TPL_FN = { vinyl: tplVinyl, scenery: tplScenery, player: tplPlayer, polaroid: tplPolaroid };
+
+/* ================= v9.8：12 款原創 Canvas 繪製模板（支援 9:16 / 1:1 / 16:9，遵守 v9.2 ≥7% 歌詞字級） ================= */
+function tplCommonLyr(g, W, H, st, topFrac, botFrac, darkText, titleY, titleCol, subCol) {
+  const u = Math.min(W, H) / 720;
+  tplText(g, st.title, W / 2, H * titleY, 38 * u, W * 0.84, titleCol || '#fff', { w: '800', shadow: darkText ? 0 : 10 * u });
+  if (st.sub) tplSubText(g, st, W / 2, H * (titleY + 0.06), 22 * u, W * 0.82, subCol || (darkText ? 'rgba(40,42,58,.75)' : 'rgba(255,255,255,.78)'), { w: '500', shadow: darkText ? 0 : 6 * u });
+  if (st.hasLyrics) {
+    tplLyrics(g, st, W / 2, 0, W * 0.9, 0, !!darkText, 0, { k: 1.02, box: { top: H * topFrac, bot: H * botFrac, at: 0.5 } });
+  }
+  tplBrand(g, W / 2, H - 22 * u, 16 * u, darkText ? '#333' : '#fff', 0.42);
+}
+
+/* 1. 跨年煙火 */
+function tplNewYear(g, W, H, st) {
+  const u = Math.min(W, H) / 720, t = st.t || 0;
+  const bg = g.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, '#070918'); bg.addColorStop(0.55, '#131636'); bg.addColorStop(1, '#261433');
+  g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  // Stars
+  for (let i = 0; i < 42; i++) {
+    const sx = ((i * 197.3) % 1) * W, sy = ((i * 93.7) % 0.72) * H;
+    const tw = 0.35 + 0.65 * Math.abs(Math.sin(t * 1.8 + i));
+    g.fillStyle = 'rgba(255,244,210,' + tw.toFixed(2) + ')';
+    g.beginPath(); g.arc(sx, sy, (1.2 + (i % 3) * 0.9) * u, 0, Math.PI * 2); g.fill();
+  }
+  // Animated firework bursts
+  const bursts = [[0.22, 0.24, '#ff6b8b', 0], [0.78, 0.20, '#ffd166', 1.1], [0.52, 0.32, '#5ce1e6', 2.2]];
+  bursts.forEach(([bx, by, col, ph]) => {
+    const p = ((t * 0.55 + ph) % 1.6) / 1.6;
+    const rad = (24 + p * 115) * u, alpha = Math.max(0, 1 - p * 1.05);
+    g.save(); g.translate(W * bx, H * by); g.globalAlpha = alpha;
+    for (let k = 0; k < 16; k++) {
+      const a = (k / 16) * Math.PI * 2;
+      g.strokeStyle = col; g.lineWidth = 2.6 * u;
+      g.beginPath(); g.moveTo(Math.cos(a) * rad * 0.45, Math.sin(a) * rad * 0.45);
+      g.lineTo(Math.cos(a) * rad, Math.sin(a) * rad); g.stroke();
+      g.fillStyle = '#fff'; g.beginPath(); g.arc(Math.cos(a) * rad, Math.sin(a) * rad, 2.5 * u, 0, Math.PI * 2); g.fill();
+    }
+    g.restore();
+  });
+  tplText(g, 'HAPPY NEW YEAR', W / 2, H * 0.10, 22 * u, W * 0.8, '#ffd166', { w: '800', shadow: 8 * u });
+  tplCommonLyr(g, W, H, st, 0.36, 0.88, false, 0.18, '#fff7df', '#ffd166');
+}
+
+/* 2. 春節燈籠 */
+function tplSpring(g, W, H, st) {
+  const u = Math.min(W, H) / 720, t = st.t || 0;
+  const bg = g.createRadialGradient(W * 0.5, H * 0.35, 30 * u, W * 0.5, H * 0.5, Math.max(W, H) * 0.8);
+  bg.addColorStop(0, '#b91c2c'); bg.addColorStop(0.65, '#7f101d'); bg.addColorStop(1, '#3d070e');
+  g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  // Gold frame border
+  const pad = 22 * u; g.strokeStyle = 'rgba(255,215,120,.55)'; g.lineWidth = 2.5 * u;
+  rr(g, pad, pad, W - pad * 2, H - pad * 2, 16 * u); g.stroke();
+  // Swaying lanterns
+  [0.16, 0.84].forEach((lx, idx) => {
+    const sw = Math.sin(t * 1.6 + idx * 1.4) * 0.09;
+    g.save(); g.translate(W * lx, pad); g.rotate(sw);
+    g.strokeStyle = '#ffd166'; g.lineWidth = 2.5 * u; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, 42 * u); g.stroke();
+    g.fillStyle = '#e62e3d'; g.beginPath(); g.ellipse(0, 74 * u, 36 * u, 42 * u, 0, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = '#ffd166'; g.lineWidth = 2 * u; g.stroke();
+    g.fillStyle = '#ffd166'; g.fillRect(-16 * u, 30 * u, 32 * u, 9 * u); g.fillRect(-14 * u, 112 * u, 28 * u, 8 * u);
+    g.beginPath(); g.moveTo(0, 120 * u); g.lineTo(0, 152 * u); g.stroke();
+    g.restore();
+  });
+  // Gold dust
+  for (let i = 0; i < 24; i++) {
+    const gx = ((i * 137.5 + t * 8) % W), gy = ((i * 89.3 + t * 18) % H);
+    g.fillStyle = 'rgba(255,220,130,.38)'; g.beginPath(); g.arc(gx, gy, (1.8 + (i % 3)) * u, 0, Math.PI * 2); g.fill();
+  }
+  tplCommonLyr(g, W, H, st, 0.34, 0.88, false, 0.16, '#ffe7a0', '#ffd166');
+}
+
+/* 3. 聖誕夜雪 */
+function tplXmas(g, W, H, st) {
+  const u = Math.min(W, H) / 720, t = st.t || 0;
+  const bg = g.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, '#0a2220'); bg.addColorStop(0.6, '#143830'); bg.addColorStop(1, '#2b1318');
+  g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  // Subtle pine tree silhouette at bottom center
+  g.save(); g.fillStyle = 'rgba(15, 58, 44, .55)';
+  const cx = W / 2, base = H * 0.94, tw = Math.min(W, H) * 0.42;
+  for (let tier = 0; tier < 3; tier++) {
+    const y0 = base - (tier * 0.16 + 0.36) * H * 0.65, w0 = tw * (1 - tier * 0.22);
+    g.beginPath(); g.moveTo(cx, y0 - 70 * u); g.lineTo(cx - w0 / 2, y0 + 60 * u); g.lineTo(cx + w0 / 2, y0 + 60 * u); g.closePath(); g.fill();
+  }
+  // Twinkling ornaments
+  const cols = ['#ffd166', '#ff5964', '#7bf1a8', '#fff'];
+  for (let i = 0; i < 14; i++) {
+    const ox = cx + Math.sin(i * 2.1) * tw * 0.32, oy = H * (0.58 + (i % 5) * 0.07);
+    g.globalAlpha = 0.45 + 0.55 * Math.abs(Math.sin(t * 2.5 + i));
+    g.fillStyle = cols[i % cols.length]; g.beginPath(); g.arc(ox, oy, 4.5 * u, 0, Math.PI * 2); g.fill();
+  }
+  g.restore();
+  // Falling snow
+  for (let i = 0; i < 40; i++) {
+    const sx = ((i * 73.1 + Math.sin(t + i) * 14) % W + W) % W;
+    const sy = ((i * 59.7 + t * (28 + (i % 4) * 10)) % H);
+    g.fillStyle = 'rgba(255,255,255,.72)'; g.beginPath(); g.arc(sx, sy, (1.8 + (i % 3) * 1.1) * u, 0, Math.PI * 2); g.fill();
+  }
+  tplText(g, '❄ MERRY CHRISTMAS ❄', W / 2, H * 0.10, 20 * u, W * 0.8, '#ffd166', { w: '700' });
+  tplCommonLyr(g, W, H, st, 0.32, 0.86, false, 0.18, '#fff', '#ffd8d8');
+}
+
+/* 4. 復古 VCR */
+function tplVcr(g, W, H, st) {
+  const u = Math.min(W, H) / 720, t = st.t || 0;
+  g.drawImage(tplBlurBg(W, H), 0, 0);
+  g.fillStyle = 'rgba(18, 22, 30, .42)'; g.fillRect(0, 0, W, H);
+  // Scanlines
+  g.fillStyle = 'rgba(0,0,0,.18)';
+  for (let y = 0; y < H; y += Math.max(3, Math.round(4 * u))) g.fillRect(0, y, W, 1.5);
+  // Viewfinder brackets
+  const m = 28 * u, bl = 34 * u;
+  g.strokeStyle = 'rgba(255,255,255,.78)'; g.lineWidth = 3 * u;
+  [[m, m, 1, 1], [W - m, m, -1, 1], [m, H - m, 1, -1], [W - m, H - m, -1, -1]].forEach(([x, y, dx, dy]) => {
+    g.beginPath(); g.moveTo(x, y + dy * bl); g.lineTo(x, y); g.lineTo(x + dx * bl, y); g.stroke();
+  });
+  // Blinking REC + Timecode
+  const blink = Math.floor(t * 2) % 2 === 0;
+  if (blink) { g.fillStyle = '#ff3b4e'; g.beginPath(); g.arc(m + 22 * u, m + 24 * u, 7 * u, 0, Math.PI * 2); g.fill(); }
+  tplText(g, 'REC', m + 56 * u, m + 24 * u, 20 * u, 90 * u, '#fff', { w: '800', align: 'left' });
+  const mm = String(Math.floor(t / 60)).padStart(2, '0'), ss = String(Math.floor(t % 60)).padStart(2, '0');
+  tplText(g, 'SP  00:' + mm + ':' + ss, W - m - 14 * u, m + 24 * u, 19 * u, 220 * u, '#e5f9db', { w: '700', align: 'right' });
+  tplCommonLyr(g, W, H, st, 0.34, 0.86, false, 0.20, '#fff7c2', '#d7e2f0');
+}
+
+/* 5. 便利貼 */
+function tplSticky(g, W, H, st) {
+  const u = Math.min(W, H) / 720;
+  const bg = g.createLinearGradient(0, 0, W, H);
+  bg.addColorStop(0, '#1e2430'); bg.addColorStop(1, '#10131c');
+  g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  // Subtle raindrop bokeh
+  for (let i = 0; i < 20; i++) {
+    g.fillStyle = 'rgba(255,255,255,.06)';
+    g.beginPath(); g.arc(((i * 97) % 1) * W, ((i * 61) % 1) * H, (8 + (i % 5) * 6) * u, 0, Math.PI * 2); g.fill();
+  }
+  // Tilted sticky note paper
+  const nw = Math.min(W * 0.86, H * 0.82), nh = Math.min(H * 0.72, nw * 1.18);
+  const nx = (W - nw) / 2, ny = (H - nh) / 2;
+  g.save(); g.translate(W / 2, H / 2); g.rotate(-0.025); g.translate(-W / 2, -H / 2);
+  g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 24 * u; g.shadowOffsetY = 12 * u;
+  g.fillStyle = '#fff7d6'; rr(g, nx, ny, nw, nh, 10 * u); g.fill();
+  g.shadowColor = 'transparent';
+  // Ruled lines
+  g.strokeStyle = 'rgba(180,155,95,.22)'; g.lineWidth = 1.5;
+  for (let y = ny + 76 * u; y < ny + nh - 24 * u; y += 38 * u) { g.beginPath(); g.moveTo(nx + 22 * u, y); g.lineTo(nx + nw - 22 * u, y); g.stroke(); }
+  // Masking tape on top
+  g.fillStyle = 'rgba(245, 198, 120, .82)'; g.fillRect(W / 2 - 54 * u, ny - 16 * u, 108 * u, 30 * u);
+  g.restore();
+  tplText(g, st.title, W / 2, ny + 54 * u, 34 * u, nw * 0.82, '#3a3428', { w: '800' });
+  if (st.sub) tplSubText(g, st, W / 2, ny + 92 * u, 20 * u, nw * 0.8, '#6e6450', { w: '600' });
+  if (st.hasLyrics) tplLyrics(g, st, W / 2, 0, nw * 0.88, 0, true, 0, { k: 1.0, box: { top: ny + nh * 0.28, bot: ny + nh * 0.90, at: 0.5 } });
+  tplBrand(g, W / 2, H - 22 * u, 16 * u, '#fff', 0.4);
+}
+
+/* 6. 卡帶回憶 */
+function tplCassette(g, W, H, st) {
+  const u = Math.min(W, H) / 720, t = st.t || 0;
+  const bg = g.createLinearGradient(0, 0, W, H);
+  bg.addColorStop(0, '#231926'); bg.addColorStop(1, '#121520');
+  g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  const cw = Math.min(W * 0.80, 480 * u), ch = cw * 0.62, cx = (W - cw) / 2, cy = H * 0.10;
+  g.fillStyle = '#2d3142'; rr(g, cx, cy, cw, ch, 18 * u); g.fill();
+  g.strokeStyle = 'rgba(255,255,255,.18)'; g.lineWidth = 2.5 * u; g.stroke();
+  // Label strip
+  g.fillStyle = '#f8e5c0'; rr(g, cx + cw * 0.08, cy + ch * 0.11, cw * 0.84, ch * 0.46, 10 * u); g.fill();
+  g.fillStyle = '#ef4d5a'; g.fillRect(cx + cw * 0.08, cy + ch * 0.44, cw * 0.84, ch * 0.08);
+  tplText(g, st.title, W / 2, cy + ch * 0.28, 26 * u, cw * 0.74, '#2a2630', { w: '800' });
+  // Spinning tape reels
+  [0.32, 0.68].forEach((rx) => {
+    const x = cx + cw * rx, y = cy + ch * 0.72, r = ch * 0.15;
+    g.save(); g.translate(x, y); g.rotate(t * 2.2);
+    g.fillStyle = '#151722'; g.beginPath(); g.arc(0, 0, r, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = '#ffd166'; g.lineWidth = 3 * u;
+    for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3; g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(a) * r * 0.78, Math.sin(a) * r * 0.78); g.stroke(); }
+    g.restore();
+  });
+  if (st.hasLyrics) tplLyrics(g, st, W / 2, 0, W * 0.9, 0, false, 0, { k: 1.02, box: { top: cy + ch + 20 * u, bot: H - 48 * u, at: 0.5 } });
+  tplBrand(g, W / 2, H - 22 * u, 16 * u, '#fff', 0.4);
+}
+
+/* 7. 賽博晶片 */
+function tplCyber(g, W, H, st) {
+  const u = Math.min(W, H) / 720, t = st.t || 0;
+  const bg = g.createLinearGradient(0, 0, W, H);
+  bg.addColorStop(0, '#09071a'); bg.addColorStop(0.5, '#130b2e'); bg.addColorStop(1, '#071b2e');
+  g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  // Perspective grid lines at bottom
+  g.strokeStyle = 'rgba(0, 240, 255, .18)'; g.lineWidth = 1.5;
+  for (let i = 0; i <= 8; i++) { const y = H * 0.65 + (H * 0.35) * Math.pow(i / 8, 1.5); g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
+  for (let i = -4; i <= 4; i++) { g.beginPath(); g.moveTo(W / 2 + i * W * 0.08, H * 0.65); g.lineTo(W / 2 + i * W * 0.35, H); g.stroke(); }
+  // Neon cyber frame
+  const p = 24 * u;
+  const gr = g.createLinearGradient(0, 0, W, H); gr.addColorStop(0, '#00f5ff'); gr.addColorStop(1, '#ff2e97');
+  g.strokeStyle = gr; g.lineWidth = 3 * u; rr(g, p, p, W - p * 2, H - p * 2, 18 * u); g.stroke();
+  // Animated EQ bars
+  const bars = 18, bw = (W * 0.56) / bars, bx0 = W * 0.22, by0 = H * 0.29;
+  for (let i = 0; i < bars; i++) {
+    const bh = (8 + 26 * Math.abs(Math.sin(t * 4.2 + i * 0.55))) * u;
+    g.fillStyle = i % 2 ? '#00f5ff' : '#ff2e97';
+    g.fillRect(bx0 + i * bw, by0 - bh, bw * 0.62, bh);
+  }
+  tplCommonLyr(g, W, H, st, 0.36, 0.88, false, 0.14, '#e0fbff', '#ff79c6');
+}
+
+/* 8. 霓虹流光 */
+function tplNeon(g, W, H, st) {
+  const u = Math.min(W, H) / 720, t = st.t || 0;
+  g.fillStyle = '#08070f'; g.fillRect(0, 0, W, H);
+  // Glowing pulsing concentric neon rings
+  const cx = W / 2, cy = H * 0.42;
+  [['#ff2e97', 0], ['#00e5ff', 1.4], ['#a855f7', 2.8]].forEach(([col, ph], idx) => {
+    const r = (90 + idx * 46 + Math.sin(t * 2.2 + ph) * 14) * u;
+    g.save(); g.strokeStyle = col; g.lineWidth = (4 - idx * 0.8) * u;
+    g.shadowColor = col; g.shadowBlur = 24 * u; g.globalAlpha = 0.7;
+    g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.stroke(); g.restore();
+  });
+  tplCommonLyr(g, W, H, st, 0.34, 0.88, false, 0.14, '#fff', '#ff85c0');
+}
+
+/* 9. 高山流水（水墨） */
+function tplInk(g, W, H, st) {
+  const u = Math.min(W, H) / 720;
+  const bg = g.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, '#f4f0e6'); bg.addColorStop(0.6, '#e6e1d3'); bg.addColorStop(1, '#d2cec2');
+  g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  // Layered ink mountains
+  [[0.72, '#9ca3a8', 0.35], [0.80, '#626b73', 0.55], [0.89, '#2e353b', 0.78]].forEach(([yf, col, al], idx) => {
+    g.save(); g.globalAlpha = al; g.fillStyle = col; g.beginPath(); g.moveTo(0, H);
+    for (let x = 0; x <= W; x += W / 12) {
+      const y = H * yf - Math.sin((x / W) * Math.PI * (1.4 + idx * 0.6) + idx) * (65 - idx * 12) * u;
+      g.lineTo(x, y);
+    }
+    g.lineTo(W, H); g.closePath(); g.fill(); g.restore();
+  });
+  // Red traditional seal stamp
+  const s = 34 * u; g.fillStyle = '#c0392b'; rr(g, W - s - 28 * u, 28 * u, s, s, 4 * u); g.fill();
+  tplText(g, '唱', W - s / 2 - 28 * u, 28 * u + s / 2, 20 * u, s, '#fff', { w: '800' });
+  tplCommonLyr(g, W, H, st, 0.30, 0.80, true, 0.14, '#1f2428', '#525a60');
+}
+
+/* 10. 夏日海岸 */
+function tplBeach(g, W, H, st) {
+  const u = Math.min(W, H) / 720, t = st.t || 0;
+  const bg = g.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, '#0ea5e9'); bg.addColorStop(0.45, '#38bdf8'); bg.addColorStop(0.72, '#0284c7'); bg.addColorStop(1, '#f4d09b');
+  g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  // Warm sun
+  const sx = W * 0.8, sy = H * 0.16;
+  const sg = g.createRadialGradient(sx, sy, 8 * u, sx, sy, 90 * u);
+  sg.addColorStop(0, '#fff7cc'); sg.addColorStop(0.4, 'rgba(255,224,130,.7)'); sg.addColorStop(1, 'rgba(255,224,130,0)');
+  g.fillStyle = sg; g.beginPath(); g.arc(sx, sy, 90 * u, 0, Math.PI * 2); g.fill();
+  // Animated ocean waves
+  for (let w = 0; w < 3; w++) {
+    g.fillStyle = w === 2 ? 'rgba(255,255,255,.35)' : 'rgba(14,116,144,.32)';
+    g.beginPath(); g.moveTo(0, H);
+    for (let x = 0; x <= W; x += 24) {
+      const y = H * (0.72 + w * 0.05) + Math.sin(x * 0.015 + t * 2 + w * 1.4) * 10 * u;
+      g.lineTo(x, y);
+    }
+    g.lineTo(W, H); g.closePath(); g.fill();
+  }
+  tplCommonLyr(g, W, H, st, 0.30, 0.82, false, 0.15, '#fff', '#e0f7ff');
+}
+
+/* 11. 星空月夜 */
+function tplStarry(g, W, H, st) {
+  const u = Math.min(W, H) / 720, t = st.t || 0;
+  const bg = g.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, '#050816'); bg.addColorStop(0.55, '#0f1738'); bg.addColorStop(1, '#1d1c42');
+  g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  // Glowing moon
+  const mx = W * 0.78, my = H * 0.18, mr = 38 * u;
+  const mg = g.createRadialGradient(mx, my, mr * 0.5, mx, my, mr * 3.2);
+  mg.addColorStop(0, 'rgba(255,244,200,.45)'); mg.addColorStop(1, 'rgba(255,244,200,0)');
+  g.fillStyle = mg; g.beginPath(); g.arc(mx, my, mr * 3.2, 0, Math.PI * 2); g.fill();
+  g.fillStyle = '#fff5cc'; g.beginPath(); g.arc(mx, my, mr, 0, Math.PI * 2); g.fill();
+  g.fillStyle = '#090e26'; g.beginPath(); g.arc(mx + mr * 0.36, my - mr * 0.12, mr * 0.86, 0, Math.PI * 2); g.fill();
+  // Starfield + constellation
+  for (let i = 0; i < 55; i++) {
+    const sx = ((i * 151.7) % 1) * W, sy = ((i * 83.3) % 0.85) * H;
+    const al = 0.25 + 0.75 * Math.abs(Math.sin(t * 1.4 + i));
+    g.fillStyle = 'rgba(225,235,255,' + al.toFixed(2) + ')';
+    g.beginPath(); g.arc(sx, sy, (1 + (i % 3) * 0.8) * u, 0, Math.PI * 2); g.fill();
+  }
+  tplCommonLyr(g, W, H, st, 0.34, 0.88, false, 0.16, '#fff8e1', '#b8c8ff');
+}
+
+/* 12. 柔霧卡片 */
+function tplGlass(g, W, H, st) {
+  const u = Math.min(W, H) / 720;
+  g.drawImage(tplBlurBg(W, H), 0, 0);
+  const cw = W * 0.88, ch = H * 0.76, cx = (W - cw) / 2, cy = (H - ch) / 2;
+  g.fillStyle = 'rgba(20, 22, 34, .58)'; rr(g, cx, cy, cw, ch, 26 * u); g.fill();
+  g.strokeStyle = 'rgba(255,255,255,.22)'; g.lineWidth = 2 * u; g.stroke();
+  tplText(g, st.title, W / 2, cy + 56 * u, 36 * u, cw * 0.86, '#fff', { w: '800' });
+  if (st.sub) tplSubText(g, st, W / 2, cy + 96 * u, 21 * u, cw * 0.84, 'rgba(255,255,255,.76)', { w: '500' });
+  if (st.hasLyrics) tplLyrics(g, st, W / 2, 0, cw * 0.88, 0, false, 0, { k: 1.02, box: { top: cy + ch * 0.28, bot: cy + ch * 0.90, at: 0.5 } });
+  tplBrand(g, W / 2, H - 22 * u, 16 * u, '#fff', 0.45);
+}
+
+var TPL_FN = { vinyl: tplVinyl, scenery: tplScenery, player: tplPlayer, polaroid: tplPolaroid, newyear: tplNewYear, spring: tplSpring, xmas: tplXmas, vcr: tplVcr, sticky: tplSticky, cassette: tplCassette, cyber: tplCyber, neon: tplNeon, ink: tplInk, beach: tplBeach, starry: tplStarry, glass: tplGlass };
 function tplRender(g, W, H, st) { g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H); g.globalAlpha = 1; (TPL_FN[st.id || TPL.id] || tplDefaultThumb)(g, W, H, st); g.restore(); }
 /* --- 歌詞檔（.lrc / .srt / .ass / .vtt） --- */
 function lyrTime(s) {
@@ -4265,7 +4601,7 @@ function tplApply() {
 }
 function tplBuild() {
   const grid = $('tplGrid'); grid.textContent = '';
-  TPL_LIST.forEach((t) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.t = t[0]; b.id = 'tpl_' + t[0];
+  TPL_LIST.forEach((t) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.t = t[0]; b.dataset.cat = t[2] || 'classic'; b.id = 'tpl_' + t[0];
     const c = document.createElement('canvas'); c.width = 150; c.height = 200; const s = document.createElement('span'); s.textContent = t[1]; b.append(c, s);
     b.addEventListener('click', () => { TPL.id = t[0]; tplSave(); tplApply(); }); grid.appendChild(b); });
   const bg = $('bgGrid'); bg.textContent = '';
@@ -5157,6 +5493,10 @@ $('postToTpl').addEventListener('click', () => { showTab('tpl', true); window.sc
 
 /* ================= v6.8：改版歷程（新版本只要在最前面加一筆） ================= */
 var CHANGELOG = [   // 新 → 舊；tag：新增 / 優化 / 修正 / 調整
+  { v: 'v9.8', date: '2027/01', head: '新增 12 款原創畫面模板與分類篩選', items: [
+    ['新增', '新增 12 款純程式繪製原創模板：跨年煙火、春節燈籠、聖誕夜雪、復古 VCR、便利貼、卡帶回憶、賽博晶片、霓虹流光、高山流水、夏日海岸、星空月夜、柔霧卡片，連同原有 5 款共 17 種畫面可選。'],
+    ['新增', '模板頁加入分類標籤（全部／經典／節慶／復古／自然／霓虹），找風格更快。'],
+    ['優化', '全部新模板都支援 9:16、1:1、16:9 三種比例，並套用 v9.2 大字歌詞規範（字級約為畫面短邊 7% 以上），預覽與匯出一致。'] ] },
   { v: 'v9.7', date: '2027/01', head: '深色質感主題＋三步驟錄音流程（選歌 → 錄音 → 後製／匯出）', items: [
     ['調整', '全站換上深色護眼介面（近黑底色、暖灰文字、珊瑚粉紅重點色），久看歌詞不刺眼；匯出影片與模板的歌詞配色維持原樣。'],
     ['調整', '六個分頁精簡成「1. 選歌」「2. 錄音」「3. 後製」三步驟，延遲校正、我的設定與改版歷程收進右上角 ⚙️ 設定。'],
@@ -6527,6 +6867,16 @@ lyrListRender(); takesRender(); punchUi(); abUi(); pbUi();
   new MutationObserver(() => {
     if (document.body.classList.contains('is-rec') && curTab !== 'rec') showTab('rec');
   }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+
+
+  /* v9.8：模板分類篩選 */
+  document.querySelectorAll('#tplCatChips [data-cat]').forEach((btn) => btn.addEventListener('click', () => {
+    const cat = btn.dataset.cat;
+    document.querySelectorAll('#tplCatChips [data-cat]').forEach((x) => x.classList.toggle('sel', x === btn));
+    document.querySelectorAll('#tplGrid button').forEach((b) => {
+      b.hidden = (cat !== 'all' && b.dataset.cat !== cat);
+    });
+  }));
 
   segSyncBadge();
 })();

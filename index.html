@@ -13,7 +13,7 @@
 <meta property="og:image" content="https://ziv1799-oss.github.io/karaoke-recorder/img/og-cover.png">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
-<!-- version: v9.8 (2701-v9.8) -->
+<!-- version: v9.9 (2701-v9.9) -->
 <style>
   :root { color-scheme: dark; --ink: #f3f4f8; --muted: #9aa0b4; --accent: #ef4d5a; --surface: #161822; --surface2: #1f2232; --border: rgba(255,255,255,.09); }
   * { box-sizing: border-box; }
@@ -859,6 +859,50 @@
     background: #1e2131 !important; color: #b5bad0 !important; border: 1px solid rgba(255,255,255,.08) !important; }
   #tplCatChips button.sel { background: #ef4d5a !important; color: #fff !important; border-color: #ef4d5a !important; }
 
+
+  /* ===== v9.9：歌詞搜尋＋清唱／自彈自唱提詞機 ===== */
+  #lyrSearchCard .lsRow { display: flex; gap: 6px; align-items: center; margin: 6px 0; }
+  #lyrSearchCard .lsRow input { flex: 1 1 auto; min-width: 0; padding: 11px 12px; border-radius: 12px; font-size: 16px; }
+  #lyrSearchCard .lsRow button { flex: 0 0 auto; margin: 0; padding: 11px 16px; border-radius: 12px; font-weight: 700; }
+  #lsResults { margin: 6px 0 2px; max-height: 300px; overflow-y: auto; overscroll-behavior: contain; }
+  #lsResults:empty { display: none; }
+  .lsItem { display: flex; align-items: center; gap: 8px; width: 100%; margin: 0 0 6px; padding: 10px 12px; text-align: left; border-radius: 12px; background: #1d2030; }
+  .lsItem .lsMain { flex: 1 1 auto; min-width: 0; }
+  .lsItem .lsT { display: block; font-weight: 700; color: #f3f4f8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lsItem .lsA { display: block; font-size: 13px; color: #9aa0b4; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lsItem .lsMeta { flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; font-size: 12px; color: #9aa0b4; font-variant-numeric: tabular-nums; }
+  .lsTag { padding: 1px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
+  .lsTag.sync { background: rgba(110,231,183,.16); color: #6ee7b7; }
+  .lsTag.plain { background: rgba(255,255,255,.08); color: #c9cee0; }
+  .lsTag.none { background: rgba(239,77,90,.14); color: #ff98a7; }
+  #lsStatus { min-height: 18px; font-size: 13.5px; }
+  .lsCredit { font-size: 12px; color: #7a8096; margin: 6px 0 0; }
+  .lsCredit a { color: #9ec5ff; }
+  #lsPaste { width: 100%; min-height: 110px; margin-top: 6px; padding: 10px; border-radius: 12px; font-size: 15px; font-family: inherit; resize: vertical; }
+  #acapCard .acapRow { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  #acapToggle { margin: 0; padding: 10px 14px; border-radius: 999px; font-weight: 700; }
+  #acapToggle.on { background: #ef4d5a !important; color: #fff !important; }
+  body.acap #pickWholeBtn, body.acap #pickSegBtn { opacity: .45; }
+  #teleBox { display: none; }
+  body.acap-rec #teleBox { display: flex; flex-direction: column; justify-content: center; min-height: 50vh; padding: 10px 6px 4px; touch-action: pan-y; -webkit-tap-highlight-color: transparent; user-select: none; }
+  body.acap-rec #recLyrSlot { display: none !important; }
+  body.acap #pitchBox, body.acap #pitchNote { display: none !important; }
+  #teleCur { font-size: 30px; line-height: 1.35; font-weight: 800; color: #ff6b7d; text-align: center; padding: 8px 4px; overflow-wrap: anywhere; }
+  #teleNext { font-size: 20px; line-height: 1.35; font-weight: 600; color: #8d93aa; text-align: center; padding: 6px 4px; margin-top: 10px; overflow-wrap: anywhere; }
+  #teleNext2 { font-size: 16px; color: #5f657c; text-align: center; padding: 2px 4px; }
+  .teleCtl { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+  .teleCtl button { margin: 0; padding: 9px 14px; border-radius: 999px; font-size: 14px; font-weight: 700; }
+  #teleIdx { font-size: 13px; color: #9aa0b4; font-variant-numeric: tabular-nums; min-width: 52px; text-align: center; }
+  .teleVoice { margin: 12px 4px 0; padding: 8px 12px; border-radius: 14px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.07); font-size: 13.5px; }
+  .teleVoice label { display: flex; align-items: center; gap: 6px; font-weight: 700; color: #e2e6f0; }
+  .teleVoice .tvRow { display: flex; align-items: center; gap: 8px; margin-top: 4px; color: #9aa0b4; }
+  .teleVoice .tvRow input { flex: 1; }
+  body.acap-rec #recTopSkip { display: none !important; }
+  #teleHint { text-align: center; font-size: 12.5px; color: #ff98a7; margin: 8px 0 0; }
+  #acapLrcBox { margin: 8px 0 0; padding: 10px 12px; border-radius: 14px; background: #1a1c29; border: 1px solid rgba(255,255,255,.08); }
+  #acapLrcBox p { margin: 0 0 6px; font-size: 13.5px; color: #c9cee0; }
+  #acapLrcBox button { margin: 2px 6px 2px 0; }
+
 </style>
 </head>
 <body>
@@ -1004,6 +1048,30 @@
       <p class="hint">伴奏是音檔（沒有字幕）時，選了歌詞檔，上方畫面會在播放和錄音時即時顯示歌詞；想換成唱盤、風景等畫面，到「模板」分頁選。這裡和「模板」分頁用的是同一份歌詞。</p>
     </div>
 
+    <div class="card" id="lyrSearchCard">
+      <h2 style="margin:0 0 4px">🔎 搜尋歌詞</h2>
+      <p class="hint" style="margin:0">輸入歌名或歌手，從線上歌詞庫找歌詞（只取得歌詞，不含音訊或影片）。</p>
+      <div class="lsRow">
+        <input id="lsQuery" type="search" placeholder="例如：大魚 周深" autocomplete="off" enterkeyhint="search" aria-label="搜尋歌詞">
+        <button type="button" id="lsBtn" class="primary">搜尋</button>
+      </div>
+      <div id="lsStatus" class="muted" aria-live="polite"></div>
+      <div id="lsResults" role="list"></div>
+      <details class="sub" id="lsPasteBox">
+        <summary>📋 自己貼上歌詞（備用）</summary>
+        <textarea id="lsPaste" placeholder="把歌詞貼在這裡，一行一句。有時間軸的 LRC 也可以直接貼。" aria-label="貼上歌詞"></textarea>
+        <button type="button" id="lsPasteBtn">使用貼上的歌詞</button>
+      </details>
+      <p class="lsCredit">歌詞來源：<a href="https://lrclib.net" target="_blank" rel="noopener">LRCLIB</a>（公開歌詞庫）・也可以照舊用上方「選擇歌詞檔」匯入 .lrc</p>
+    </div>
+    <div class="card" id="acapCard">
+      <div class="acapRow">
+        <div><b>🎤 清唱／自彈自唱</b><div class="hint" style="margin:2px 0 0">不用伴奏也能錄音，錄音中用提詞機看歌詞、點一下換下一句。</div></div>
+        <button type="button" id="acapToggle" aria-pressed="false">開啟</button>
+      </div>
+      <p class="hint" id="acapStat" style="margin:6px 0 0"></p>
+    </div>
+
     <button type="button" class="nextStep" id="goRecAB">🎤 選好歌了？前往「2. 錄音」開唱 →</button>
   </div>
 
@@ -1024,6 +1092,21 @@
     </div>
     <div id="recLyrStage">
       <div id="recLyrSlot"></div>
+      <div id="teleBox" aria-live="polite">
+        <div id="teleCur"></div>
+        <div id="teleNext"></div>
+        <div id="teleNext2"></div>
+        <div class="teleCtl">
+          <button type="button" id="teleBack">↩ 上一句</button>
+          <span id="teleIdx"></span>
+          <button type="button" id="teleFwd">下一句 ↪</button>
+        </div>
+        <div class="teleVoice">
+          <label><input type="checkbox" id="teleVoiceOn"> 🎙️ 聲控換句（唱完停頓一下自動換下一句）</label>
+          <div class="tvRow"><span>停頓</span><input type="range" id="teleSil" min="0.3" max="1.5" step="0.1" value="0.5" aria-label="停頓多久換句"><b id="teleSilV" class="val">0.5 秒</b></div>
+        </div>
+        <p id="teleHint">點歌詞區或按「下一句」換句・「上一句」或往下滑可退回・藍牙翻頁器／方向鍵也可以</p>
+      </div>
     </div>
     <div id="recMainCtaWrap">
       <button type="button" id="recMainBtn" disabled>● 點擊開始錄製</button>
@@ -1357,6 +1440,12 @@
       <a id="dlVox" class="dl" hidden>只下載人聲（乾聲）</a>
       <a id="dlVoxEcho" class="dl" href="#" hidden>只下載人聲（含回聲）</a>
     </div>
+    <div id="acapLrcBox" hidden>
+      <p>📝 這次清唱／自彈自唱的歌詞時間軸（依你換句的時間記錄），後製、模板和 MP4 都會用它。</p>
+      <button type="button" id="dlLrcBtn" class="ok">📝 下載歌詞時間軸（LRC）</button>
+      <button type="button" id="lrcEditBtn">✏️ 微調時間</button>
+      <div id="lrcEdit" hidden></div>
+    </div>
     <a id="dlMixLink" class="dl" hidden>WAV 沒有自動下載的話，點這裡</a>
 
         </div>
@@ -1420,7 +1509,7 @@
     <div id="countLine" class="count">🎤 已累計練唱 <b id="cnt">…</b> 次</div>
     <div class="credit">Made with <span class="heart">♥</span> by <b>OZ/P</b></div>
     <div class="loc">📍 Tainan, Taiwan</div>
-    <div class="ver" style="margin-top:6px;font-size:12px;opacity:.55;letter-spacing:.5px">版本 2701-v9.8</div>
+    <div class="ver" style="margin-top:6px;font-size:12px;opacity:.55;letter-spacing:.5px">版本 2701-v9.9</div>
   </footer>
   <div id="toast" role="status" aria-live="assertive" hidden></div>
 </main>
@@ -5493,6 +5582,12 @@ $('postToTpl').addEventListener('click', () => { showTab('tpl', true); window.sc
 
 /* ================= v6.8：改版歷程（新版本只要在最前面加一筆） ================= */
 var CHANGELOG = [   // 新 → 舊；tag：新增 / 優化 / 修正 / 調整
+  { v: 'v9.9', date: '2027/01', head: '歌詞搜尋＋清唱／自彈自唱提詞機', items: [
+    ['新增', '「1. 選歌」新增「🔎 搜尋歌詞」：輸入歌名或歌手，從 LRCLIB 公開歌詞庫找歌詞，只取得歌詞、不含音訊或影片。結果會列出歌名、歌手、長度和有沒有時間軸，點一下就載入；也可以自己貼上歌詞，原本的歌詞檔匯入照舊可用。'],
+    ['新增', '「🎤 清唱／自彈自唱」模式：不用伴奏就能錄音，長度不限，按「完成」才結束。這個模式不顯示導引球、目標音條和分數。'],
+    ['新增', '提詞機：錄音中目前這句放大顯示，下一句較小放在下面。點歌詞區、按「下一句」、藍牙翻頁器或鍵盤方向鍵換下一句；「上一句」、往下滑或方向鍵左可退回。'],
+    ['新增', '「聲控換句」（預設關閉）：這一句唱了約 1 秒以上、之後停頓約 0.5 秒就自動換下一句，停頓長度可調。'],
+    ['新增', '記錄每次換句的時間，自動產生這次演唱的歌詞時間軸（LRC）；後製、模板和匯出的大字歌詞影片都會照你唱的節奏換句，也可以下載這份 LRC 或微調每句時間。'] ] },
   { v: 'v9.8', date: '2027/01', head: '新增 12 款原創畫面模板與分類篩選', items: [
     ['新增', '新增 12 款純程式繪製原創模板：跨年煙火、春節燈籠、聖誕夜雪、復古 VCR、便利貼、卡帶回憶、賽博晶片、霓虹流光、高山流水、夏日海岸、星空月夜、柔霧卡片，連同原有 5 款共 17 種畫面可選。'],
     ['新增', '模板頁加入分類標籤（全部／經典／節慶／復古／自然／霓虹），找風格更快。'],
@@ -6879,6 +6974,300 @@ lyrListRender(); takesRender(); punchUi(); abUi(); pbUi();
   }));
 
   segSyncBadge();
+})();
+
+/* ================= v9.9：歌詞搜尋＋清唱／自彈自唱提詞機 ================= */
+var ACAP = { on: false, took: false, dest: null, osc: null, lines: [], synced: false, title: '', artist: '',
+  idx: 0, starts: [], marks: [], lrc: '', sung: 0, lastVoice: 0, voiced: false, lineAt: 0, lastTick: 0 };
+(function () {
+  const $id = (id) => document.getElementById(id);
+  const esc = (s) => String(s == null ? '' : s);
+  function lrcTime(t) { t = Math.max(0, t); let m = Math.floor(t / 60), s = t - m * 60; if (s >= 59.995) { m++; s = 0; } return '[' + String(m).padStart(2, '0') + ':' + s.toFixed(2).padStart(5, '0') + ']'; }
+  function fmtDur(d) { d = Math.round(+d || 0); return d ? Math.floor(d / 60) + ':' + String(d % 60).padStart(2, '0') : '—'; }
+
+  /* ---------- 歌詞搜尋（LRCLIB） ---------- */
+  let lsJob = 0;
+  function lsStatus(t) { $id('lsStatus').textContent = t || ''; }
+  async function lsSearch() {
+    const q = $id('lsQuery').value.trim();
+    if (!q) { lsStatus('請先輸入歌名或歌手。'); return; }
+    const job = ++lsJob, box = $id('lsResults'); box.replaceChildren();
+    lsStatus('搜尋中…');
+    let data;
+    try {
+      const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 12000);
+      const r = await fetch('https://lrclib.net/api/search?q=' + encodeURIComponent(q), { signal: ctl.signal, headers: { 'Lrclib-Client': 'OZP STUDIO karaoke-recorder (https://ziv1799-oss.github.io/karaoke-recorder/)' } });
+      clearTimeout(tm);
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      data = await r.json();
+    } catch (e) {
+      if (job !== lsJob) return;
+      lsStatus('連不上歌詞庫，請檢查網路後再試一次，或改用「選擇歌詞檔」／貼上歌詞。');
+      return;
+    }
+    if (job !== lsJob) return;
+    if (!Array.isArray(data) || !data.length) { lsStatus('找不到「' + q + '」的歌詞，換個關鍵字試試，或自己貼上歌詞。'); return; }
+    lsStatus('找到 ' + data.length + ' 筆，點一下就能載入歌詞。');
+    data.slice(0, 20).forEach((it) => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'lsItem'; b.setAttribute('role', 'listitem');
+      const main = document.createElement('span'); main.className = 'lsMain';
+      const t = document.createElement('span'); t.className = 'lsT'; t.textContent = esc(it.trackName || it.name || '（無歌名）');
+      const a = document.createElement('span'); a.className = 'lsA'; a.textContent = esc(it.artistName || '未知歌手') + (it.albumName ? '・' + it.albumName : '');
+      main.append(t, a);
+      const meta = document.createElement('span'); meta.className = 'lsMeta';
+      const d = document.createElement('span'); d.textContent = fmtDur(it.duration);
+      const tag = document.createElement('span'); tag.className = 'lsTag';
+      if (it.instrumental) { tag.classList.add('none'); tag.textContent = '純音樂'; }
+      else if (it.syncedLyrics) { tag.classList.add('sync'); tag.textContent = '有時間軸'; }
+      else if (it.plainLyrics) { tag.classList.add('plain'); tag.textContent = '只有歌詞'; }
+      else { tag.classList.add('none'); tag.textContent = '無歌詞'; }
+      meta.append(d, tag); b.append(main, meta);
+      b.addEventListener('click', () => lsPick(it));
+      box.appendChild(b);
+    });
+  }
+  function plainToLines(txt) {
+    return String(txt || '').replace(/^\uFEFF/, '').split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+  }
+  function applyLines(lines, synced, title, artist, L) {
+    ACAP.lines = lines.slice(); ACAP.synced = !!synced; ACAP.title = title || ''; ACAP.artist = artist || '';
+    if (synced && L) lyrSet(L, title || '歌詞');
+    else lyrSet(lines.map((tx, i) => ({ s: i * 4, e: i * 4 + 4, text: tx })), (title || '歌詞') + '（無時間軸）');
+    if (title && !TPL.title) { TPL.title = title; $('tplTitle').value = title; tplDirty = true; }
+    if (artist && !TPL.sub) { TPL.sub = artist; $('tplSub').value = artist; tplDirty = true; }
+    lyrListRender();
+  }
+  function lsPick(it) {
+    const title = it.trackName || it.name || '歌詞', artist = it.artistName || '';
+    if (it.instrumental) { lsStatus('這筆是純音樂，沒有歌詞。'); return; }
+    if (it.syncedLyrics) {
+      const L = parseLyrics(it.syncedLyrics);
+      if (L.length) { applyLines(L.map((x) => x.text), true, title, artist, L); lsStatus('已載入「' + title + '」' + (artist ? '－' + artist : '') + '（' + L.length + ' 句，含時間軸）。'); return; }
+    }
+    const lines = plainToLines(it.plainLyrics);
+    if (!lines.length) { lsStatus('這筆沒有歌詞內容，換一筆試試。'); return; }
+    applyLines(lines, false, title, artist, null);
+    lsStatus('已載入「' + title + '」' + (artist ? '－' + artist : '') + '（' + lines.length + ' 句，沒有時間軸；清唱提詞機會照你換句的時間記錄）。');
+  }
+  $id('lsBtn').addEventListener('click', lsSearch);
+  $id('lsQuery').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); lsSearch(); } });
+  $id('lsPasteBtn').addEventListener('click', () => {
+    const txt = $id('lsPaste').value;
+    const L = parseLyrics(txt);
+    if (L.length) { applyLines(L.map((x) => x.text), true, TPL.title || '貼上的歌詞', '', L); lsStatus('已使用貼上的歌詞（' + L.length + ' 句，含時間軸）。'); return; }
+    const lines = plainToLines(txt);
+    if (!lines.length) { lsStatus('還沒有貼上歌詞。'); return; }
+    applyLines(lines, false, TPL.title || '貼上的歌詞', '', null);
+    lsStatus('已使用貼上的歌詞（' + lines.length + ' 句）。');
+  });
+
+  /* ---------- 清唱模式開關 ---------- */
+  function acapUi() {
+    document.body.classList.toggle('acap', ACAP.on);
+    const b = $id('acapToggle'); b.classList.toggle('on', ACAP.on); b.setAttribute('aria-pressed', ACAP.on ? 'true' : 'false'); b.textContent = ACAP.on ? '✓ 已開啟' : '開啟';
+    $id('acapStat').textContent = ACAP.on ? '清唱模式：不用伴奏，按「2. 錄音」→「開始清唱錄音」。錄音長度不限，唱完按「完成」。' : '';
+    refreshRecBtn();
+    segSyncSafe();
+    pitchUi();
+  }
+  function segSyncSafe() { try { if (window.__v97SyncUi) window.__v97SyncUi(); } catch (e) {} }
+  $id('acapToggle').addEventListener('click', () => { ACAP.on = !ACAP.on; acapUi(); if (ACAP.on) showTab('rec', true); });
+  const refreshRecBtn0 = refreshRecBtn;
+  refreshRecBtn = function () { refreshRecBtn0(); if (ACAP.on && !recording && !shifting && !exporting) { $('rec').disabled = false; } if (ACAP.on) segSyncSafe(); };
+  const songDur0 = songDur;
+  songDur = function () { if (ACAP.on && !activeAcc) return recording ? Math.max(playPos(), 0) : (vocalBuffer ? vocalBuffer.duration : 0); return songDur0(); };
+  $('pick').addEventListener('change', () => { if (ACAP.on) { ACAP.on = false; acapUi(); } });
+
+  function clockAttach() {
+    const c = getCtx();
+    if (!ACAP.dest) {
+      ACAP.dest = c.createMediaStreamDestination();
+      const g = c.createGain(); g.gain.value = 0; ACAP.osc = c.createOscillator(); ACAP.osc.connect(g); g.connect(ACAP.dest); ACAP.osc.start();
+    }
+    try { vid.pause(); } catch (e) {}
+    if (vid.getAttribute('src')) { vid.removeAttribute('src'); try { vid.load(); } catch (e) {} }
+    vid.srcObject = ACAP.dest.stream;
+    srcFile = null; srcIsVideo = false;
+  }
+  function clockDetach() {
+    if (vid.srcObject) { try { vid.pause(); } catch (e) {} vid.srcObject = null; }
+  }
+  // 錄音鍵：清唱模式先接上靜音時鐘，並記住目前歌詞
+  $('rec').addEventListener('click', () => {
+    if (!ACAP.on) { if (vid.srcObject) clockDetach(); return; }
+    if (!ACAP.lines.length && LYR && LYR.length) { ACAP.lines = LYR.map((x) => x.text); ACAP.synced = true; }
+    clockAttach();
+    ACAP.idx = 0; ACAP.starts = [0]; ACAP.marks = [{ i: 0, t: 0 }]; ACAP.sung = 0; ACAP.voiced = false; ACAP.lineAt = 0; ACAP.lastTick = 0;
+    setTimeout(() => { document.body.classList.add('acap-rec'); teleRender(); }, 0);
+  }, true);
+
+  /* ---------- 提詞機 ---------- */
+  function teleLines() { return ACAP.lines.length ? ACAP.lines : (LYR ? LYR.map((x) => x.text) : []); }
+  function teleRender() {
+    const Ls = teleLines(), i = ACAP.idx;
+    $id('teleCur').textContent = Ls.length ? (i < Ls.length ? Ls[i] : '（歌詞結束）') : '（尚未載入歌詞，可到「1. 選歌」搜尋或匯入）';
+    $id('teleNext').textContent = Ls[i + 1] || '';
+    $id('teleNext2').textContent = Ls[i + 2] || '';
+    $id('teleIdx').textContent = Ls.length ? Math.min(i + 1, Ls.length) + ' / ' + Ls.length : '';
+  }
+  function teleNow() { return Math.max(0, recording ? playPos() : 0); }
+  function teleResetVoice() { ACAP.sung = 0; ACAP.voiced = false; ACAP.lineAt = teleNow(); }
+  function teleNext() {
+    if (!recording || !document.body.classList.contains('acap-rec')) return;
+    const Ls = teleLines(); if (ACAP.idx >= Ls.length) return;
+    ACAP.idx++;
+    const t = teleNow(); ACAP.starts[ACAP.idx] = t; ACAP.marks.push({ i: ACAP.idx, t });
+    teleResetVoice(); teleRender();
+  }
+  function teleBack() {
+    if (!recording || !document.body.classList.contains('acap-rec')) return;
+    if (ACAP.idx <= 0) return;
+    ACAP.idx--;
+    ACAP.marks = ACAP.marks.filter((m) => m.i <= ACAP.idx);
+    ACAP.starts = ACAP.starts.slice(0, ACAP.idx + 1);
+    teleResetVoice(); teleRender();
+  }
+  window.__tele = { next: teleNext, back: teleBack, state: () => ({ idx: ACAP.idx, starts: ACAP.starts.slice(), marks: ACAP.marks.slice(), on: ACAP.on, lines: teleLines().length }) };
+  $id('teleBox').addEventListener('click', (e) => {
+    if (e.target.closest('button, input, label, .teleVoice')) return;
+    teleNext();
+  });
+  $id('teleFwd').addEventListener('click', teleNext);
+  $id('teleBack').addEventListener('click', teleBack);
+  let swY = null, swX = null;
+  $id('teleBox').addEventListener('pointerdown', (e) => { swY = e.clientY; swX = e.clientX; });
+  $id('teleBox').addEventListener('pointerup', (e) => {
+    if (swY == null) return;
+    const dy = e.clientY - swY, dx = e.clientX - swX; swY = null;
+    if (dy > 60 && Math.abs(dx) < 80) { teleBack(); ACAP.swipeBack = true; setTimeout(() => { ACAP.swipeBack = false; }, 400); }
+    else if (dy < -60 && Math.abs(dx) < 80) teleNext();
+  });
+  $id('teleBox').addEventListener('click', (e) => { if (ACAP.swipeBack) { e.stopImmediatePropagation(); } }, true);
+  document.addEventListener('keydown', (e) => {
+    if (!recording || !document.body.classList.contains('acap-rec')) return;
+    const tag = (e.target && e.target.tagName) || ''; if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (['PageDown', 'ArrowRight', ' ', 'Spacebar', 'ArrowDown', 'MediaTrackNext', 'AudioVolumeDown', 'VolumeDown'].includes(e.key)) { e.preventDefault(); teleNext(); }
+    else if (['PageUp', 'ArrowLeft', 'ArrowUp', 'MediaTrackPrevious', 'AudioVolumeUp', 'VolumeUp'].includes(e.key)) { e.preventDefault(); teleBack(); }
+  });
+  $id('teleSil').addEventListener('input', () => { $id('teleSilV').textContent = (+$id('teleSil').value).toFixed(1) + ' 秒'; });
+
+  // 聲控換句：這一句累積出聲 ≥ 1 秒，之後安靜 ≥ 設定秒數 → 下一句
+  setInterval(() => {
+    const on = recording && document.body.classList.contains('acap-rec');
+    if (!on) { ACAP.lastTick = 0; return; }
+    const now = performance.now(); const dt = ACAP.lastTick ? Math.min(0.3, (now - ACAP.lastTick) / 1000) : 0; ACAP.lastTick = now;
+    if (!$id('teleVoiceOn').checked || recPaused || !meter) return;
+    const lvl = meter.level || 0;
+    const speaking = lvl > 0.035;
+    const t = teleNow();
+    if (speaking) { ACAP.sung += dt; ACAP.voiced = true; ACAP.lastVoice = t; }
+    else if (ACAP.voiced && ACAP.sung >= 1.0 && t - ACAP.lastVoice >= +$id('teleSil').value) teleNext();
+  }, 60);
+
+  /* ---------- 完成後：產生這次的 LRC ---------- */
+  function buildLrc() {
+    const Ls = teleLines(); if (!Ls.length) return '';
+    const dur = vocalBuffer ? vocalBuffer.duration : teleNow();
+    const rows = [];
+    for (let i = 0; i < Ls.length; i++) {
+      const s = ACAP.starts[i];
+      if (s == null) break;
+      const nx = ACAP.starts[i + 1];
+      rows.push({ s, e: nx != null ? nx : Math.max(s + 0.5, dur), text: Ls[i] });
+    }
+    ACAP.timed = rows;
+    let out = '[ti:' + (ACAP.title || tplTitle()) + ']\n[ar:' + (ACAP.artist || '') + ']\n';
+    rows.forEach((r) => { out += lrcTime(r.s) + r.text + '\n'; });
+    const last = rows.length ? rows[rows.length - 1].e : dur;
+    out += lrcTime(last) + '\n';
+    return out;
+  }
+  function applyTimed() {
+    if (!ACAP.timed || !ACAP.timed.length) return;
+    LYR = ACAP.timed.map((r) => ({ s: r.s, e: r.e, text: r.text }));
+    const tx = '這次演唱的時間軸（' + LYR.length + ' 句）';
+    $('lyrName').textContent = tx; $('lyrName1').textContent = tx;
+    tplDirty = true; lyrDirty = true; lyrListRender();
+  }
+  const finishRecording0 = finishRecording;
+  finishRecording = async function () {
+    const wasAcap = document.body.classList.contains('acap-rec') || (ACAP.on && !activeAcc);
+    document.body.classList.remove('acap-rec');
+    await finishRecording0.apply(this, arguments);
+    if (wasAcap) {
+      ACAP.took = true;
+      // 把最後一句的結束時間補上
+      ACAP.lrc = buildLrc();
+      applyTimed();
+      if (TPL.id === 'default') { TPL.id = 'starry'; tplSave(); }
+      TPL.exp = true; tplApply(); refreshExportUi();
+      $('acapLrcBox').hidden = !ACAP.lrc;
+      clockDetach();
+      setStatus('清唱錄好了！已依照你換句的時間做好歌詞時間軸，可以到「模板」挑畫面後匯出影片。');
+    } else { ACAP.took = false; $('acapLrcBox').hidden = true; }
+  };
+  // 清唱沒有來源影片：允許用模板匯出 MP4
+  const refreshExportUi0 = refreshExportUi;
+  refreshExportUi = function () { refreshExportUi0(); if (ACAP.took && vocalBuffer && tplExportOn()) $('vxBox').hidden = false; };
+  $('dlVid').addEventListener('click', (e) => {
+    if (ACAP.took && !srcFile && vocalBuffer && !tplExportOn()) { TPL.exp = true; if (TPL.id === 'default') TPL.id = 'starry'; tplApply(); }
+  }, true);
+  const dlVidClickGuard = () => {};
+  // 原本的 click 會檢查 srcFile，這裡在沒有來源檔時改走模板匯出
+  $('dlVid').addEventListener('click', async function (e) {
+    if (!(ACAP.took && !srcFile)) return;
+    e.stopImmediatePropagation();
+    if (!vocalBuffer || exporting) return;
+    exporting = true; pvPause();
+    ['dlVid', 'dlMix', 'pick', 'rec'].forEach((id) => $(id).disabled = true);
+    $('dlVid').textContent = '製作中…'; $('dlVidLink').hidden = true;
+    wakeAcquire('export'); $('vxWarn').hidden = false;
+    let res = null;
+    try {
+      vxProgress(0);
+      try { res = await exportTpl(vxProgress); } catch (err) { try { res = await exportTplRealtime(vxProgress); } catch (e2) { res = null; } }
+      if (res) {
+        if (vidUrl) URL.revokeObjectURL(vidUrl);
+        vidUrl = URL.createObjectURL(res.blob);
+        const name = coverName(res.ext);
+        const l = $('dlVidLink'); l.href = vidUrl; l.download = name; l.hidden = false;
+        window.__lastExport = { name, size: res.blob.size, mode: res.mode, vcodec: res.vcodec, acodec: res.acodec, w: res.w, h: res.h, dur: res.dur, tpl: TPL.id };
+        $('vxText').textContent = '影片完成（' + (res.blob.size / 1048576).toFixed(1) + ' MB），請在確認視窗確認檔名後下載：' + name;
+        await saveBlob(res.blob, name, '翻唱影片');
+      } else { $('vxProg').hidden = false; $('vxText').textContent = '影片製作失敗，可以先下載 WAV 混音。'; }
+    } finally {
+      exporting = false; wakeRelease('export'); $('vxWarn').hidden = true;
+      ['dlMix', 'pick', 'rec'].forEach((id) => $(id).disabled = false); $('dlVid').disabled = false; refreshExportUi(); refreshRecBtn();
+    }
+  }, true);
+
+  $id('dlLrcBtn').addEventListener('click', async () => {
+    if (!ACAP.lrc) return;
+    const blob = new Blob(['\uFEFF' + ACAP.lrc], { type: 'text/plain;charset=utf-8' });
+    await saveBlob(blob, (ACAP.title || tplTitle() || '清唱') + '-歌詞.lrc', '歌詞時間軸');
+  });
+  $id('lrcEditBtn').addEventListener('click', () => {
+    const box = $id('lrcEdit'); box.hidden = !box.hidden;
+    if (box.hidden || !ACAP.timed) return;
+    box.replaceChildren();
+    ACAP.timed.forEach((r, i) => {
+      const row = document.createElement('div'); row.className = 'tvRow'; row.style.cssText = 'display:flex;align-items:center;gap:6px;margin:4px 0;font-size:13.5px';
+      const lab = document.createElement('span'); lab.style.cssText = 'flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap'; lab.textContent = r.text;
+      const inp = document.createElement('input'); inp.type = 'number'; inp.step = '0.1'; inp.min = '0'; inp.value = r.s.toFixed(1); inp.style.cssText = 'width:76px;padding:6px;border-radius:8px'; inp.setAttribute('aria-label', '第 ' + (i + 1) + ' 句開始秒數');
+      inp.addEventListener('change', () => {
+        const v = Math.max(0, +inp.value || 0); r.s = v; if (i > 0 && ACAP.timed[i - 1].e > v) ACAP.timed[i - 1].e = v; if (i > 0) ACAP.timed[i - 1].e = Math.max(ACAP.timed[i - 1].s + 0.2, v);
+        let out = '[ti:' + (ACAP.title || tplTitle()) + ']\n[ar:' + (ACAP.artist || '') + ']\n';
+        ACAP.timed.forEach((x) => { out += lrcTime(x.s) + x.text + '\n'; });
+        out += lrcTime(ACAP.timed[ACAP.timed.length - 1].e) + '\n'; ACAP.lrc = out;
+        applyTimed();
+      });
+      const u = document.createElement('span'); u.textContent = '秒';
+      row.append(lab, inp, u); box.appendChild(row);
+    });
+  });
+  // 匯出面板打開時，把 LRC 區塊放進匯出面板
+  const expSlot = $('exportSlot');
+  if (expSlot && $id('acapLrcBox').parentNode !== expSlot) expSlot.appendChild($id('acapLrcBox'));
 })();
 </script></body>
 </html>
